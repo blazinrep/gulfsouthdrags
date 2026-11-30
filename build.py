@@ -1562,6 +1562,30 @@ def build_series(x, tracks):
 
 # Weekend Tow Report public archive
 
+# Tow Report CTA labels are content-driven: the button names the track the
+# linked event belongs to, looked up from tracks.json. (The old hardcoded
+# "Swamp Bottom" / "Great American" labels were correct for edition #1 only
+# and wrong on every edition since.)
+_TRACK_NAME_SUFFIXES = (" International Dragway", " Motorsports Park",
+                        " Raceway Park", " Dragstrip", " Dragway", " Raceway")
+
+
+def track_short_name(name):
+    for suffix in _TRACK_NAME_SUFFIXES:
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
+def intel_label(href, events_by_slug):
+    if href and href.startswith("/events/"):
+        slug = href.strip("/").split("/")[-1]
+        ev = events_by_slug.get(slug)
+        if ev and ev.get("track_name"):
+            return f"View {track_short_name(ev['track_name'])} intel"
+    return "View race intel"
+
+
 def build_tow_report_index(reports):
     reports = sorted(reports, key=lambda r: r["date"], reverse=True)
     latest = reports[0] if reports else None
@@ -1576,13 +1600,19 @@ def build_tow_report_index(reports):
 
     latest_html = ""
     if latest:
+        # An unpublished issue is never marked "Published" — only the
+        # last-checked date shows until the issue is authorized for release.
+        if latest.get("published", True):
+            latest_meta = (f'Published {nice_date(latest["date"])} &middot; '
+                           f'Checked {nice_date(latest.get("checked", latest["date"]))}')
+        else:
+            latest_meta = f'Checked {nice_date(latest.get("checked", latest["date"]))}'
         latest_html = (
             f'<section class="tow-latest-card">'
             f'<span class="tow-report-kicker">Latest edition</span>'
             f'<h2>{e(latest["title"])}</h2>'
             f'<p>{e(latest["preview"])}</p>'
-            f'<p class="tow-report-meta">Published {nice_date(latest["date"])} &middot; '
-            f'Checked {nice_date(latest.get("checked", latest["date"]))}</p>'
+            f'<p class="tow-report-meta">{latest_meta}</p>'
             f'<a class="btn" href="/tow-report/{e(latest["slug"])}/">Read the latest report &rarr;</a>'
             f'</section>'
         )
@@ -1625,7 +1655,7 @@ def build_tow_report_index(reports):
 """ + FOOT
 
 
-def build_tow_report(r):
+def build_tow_report(r, events_by_slug):
     race_rows = ""
     for x in r.get("race_next", []):
         inner = (
@@ -1653,11 +1683,15 @@ def build_tow_report(r):
             f'<p>{e(correction["text"])}</p></section>\n'
         )
 
+    # datePublished is only claimed once the issue is actually published.
+    # An unpublished issue carries its planned release date in `date` and
+    # the date its facts were last verified in `checked`.
+    published = r.get("published", True)
     article = {
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": r["title"],
-        "datePublished": r["date"],
+        **({"datePublished": r["date"]} if published else {}),
         "dateModified": r.get("checked", r["date"]),
         "author": {"@type": "Organization", "name": SITE["name"]},
         "publisher": {"@type": "Organization", "name": SITE["name"]},
@@ -1668,6 +1702,11 @@ def build_tow_report(r):
         ("Weekend Tow Report", "/tow-report/"),
         (r["title"], f'/tow-report/{r["slug"]}/'),
     ])
+    if published:
+        meta_line = (f'Published {nice_date(r["date"])} &middot; '
+                     f'Checked {nice_date(r.get("checked", r["date"]))}')
+    else:
+        meta_line = f'Checked {nice_date(r.get("checked", r["date"]))}'
 
     return head(
         f'{r["title"]} - {SITE["name"]}',
@@ -1687,7 +1726,7 @@ def build_tow_report(r):
 <h1>{e(r["title"])}</h1>
 <p class="tow-web-subject">{e(r["subject"])}</p>
 <p>{e(r["preview"])}</p>
-<p class="tow-report-meta">Published {nice_date(r["date"])} &middot; Checked {nice_date(r.get("checked", r["date"]))}</p>
+<p class="tow-report-meta">{meta_line}</p>
 <p class="tow-web-trust"><strong>Sponsors can buy exposure.</strong> Nobody can buy the truth.</p>
 </div>
 </section>
@@ -1701,14 +1740,14 @@ def build_tow_report(r):
 <section class="section"><h2>Race next</h2><div class="tow-race-list">{race_rows}</div></section>
 <section class="section tow-feature-block">
 <span class="tow-report-kicker">{e(feat["eyebrow"])}</span><h2>{e(feat["title"])}</h2><p>{e(feat["body"])}</p><ul>{feat_bullets}</ul>
-<p><a class="btn" href="{e(feat["href"])}">View Swamp Bottom intel &rarr;</a></p>
+<p><a class="btn" href="{e(feat["href"])}">{e(intel_label(feat["href"], events_by_slug))} &rarr;</a></p>
 </section>
 <section class="tow-report-intel">
 <span class="tow-report-kicker">Racer intel &middot; clarification pending</span><h2>Questions racers are asking</h2><ul>{questions}</ul>
 </section>
 <section class="section">
 <span class="tow-report-kicker tow-blue-kicker">{e(worth["eyebrow"])}</span><h2>{e(worth["title"])}</h2><p>{e(worth["body"])}</p>
-<p><a href="{e(worth["href"])}"><strong>View Great American race intel &rarr;</strong></a></p>
+<p><a href="{e(worth["href"])}"><strong>{e(intel_label(worth["href"], events_by_slug))} &rarr;</strong></a></p>
 </section>
 {founding_partner_slot()}
 {tow_report_signup("tow-report-" + r["slug"], compact=True)}
@@ -1847,8 +1886,9 @@ def main():
     write(os.path.join(OUT, "partners", "index.html"), build_partners(data))
     write(os.path.join(OUT, "thanks", "index.html"), build_thanks(data))
     write(os.path.join(OUT, "tow-report", "index.html"), build_tow_report_index(TOW_REPORTS))
+    events_by_slug = {x["slug"]: x for x in data["events"]}
     for r in TOW_REPORTS:
-        write(os.path.join(OUT, "tow-report", r["slug"], "index.html"), build_tow_report(r))
+        write(os.path.join(OUT, "tow-report", r["slug"], "index.html"), build_tow_report(r, events_by_slug))
     for t in data["tracks"]:
         write(os.path.join(OUT, "tracks", t["slug"], "index.html"),
               build_track(t, data["events"]))
