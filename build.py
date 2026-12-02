@@ -1705,6 +1705,17 @@ def build_tow_report(r, events_by_slug):
             f'<p>{e(correction["text"])}</p></section>\n'
         )
 
+    # Recheck note (optional; rendered only when present). A plain-words
+    # record of what a later recheck could and could not verify — never a
+    # claim that the issue was fully re-verified on that date.
+    recheck = r.get("recheck_note")
+    recheck_html = ""
+    if isinstance(recheck, str) and recheck.strip():
+        recheck_html = (
+            f'<section class="correction"><h2>December 2 recheck</h2>'
+            f'<p>{e(recheck)}</p></section>\n'
+        )
+
     # datePublished is only claimed once the issue is actually published.
     # An unpublished issue carries its planned release date in `date` and
     # the date its facts were last verified in `checked`.
@@ -1773,7 +1784,7 @@ def build_tow_report(r, events_by_slug):
 </section>
 {founding_partner_slot()}
 {tow_report_signup("tow-report-" + r["slug"], compact=True)}
-<section class="correction"><h2>How this report works</h2><p>We publish what we can verify and mark what we cannot. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
+{recheck_html}<section class="correction"><h2>How this report works</h2><p>We publish what we can verify and mark what we cannot. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
 </main>
 """ + FOOT
 
