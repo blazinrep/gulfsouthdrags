@@ -147,6 +147,80 @@
         "date": "2026-11-19",
         "text": "The Gobble Wobble Thursday Test and Tune time was first published here as noon\u20138 PM, from the track's earlier flyer. The newer official flyers (November 16 and November 18) confirm Test and Tune runs noon\u20135 PM, so the time above has been corrected."
       }
+    },
+    {
+      "number": 3,
+      "slug": "edition-3",
+      "date": "2026-12-02",
+      "checked": "2026-11-30",
+      "recheck_note": "December 2 recheck: the official pages for Gulfport, Holiday, No Problem, and Mobile were login-walled and could not be checked \u2014 only Mobile's public Final Meltdown event page was readable, and its advertised purses are unchanged from this issue. The four weekend events were not fully re-verified today; this issue's facts were last fully verified on November 30, 2026.",
+      "title": "Weekend Tow Report #3",
+      "subject": "Jordan wins Bash Saturday's $15K \u2014 four tracks racing Dec 4\u20136",
+      "preview": "Byron Jordan won Saturday's $15,000 BTE KOC main at Gulfport. Dec 4\u20136: Jr. Dragster Nationals, Wreck the Halls, and No Disrespect.",
+      "alert": {
+        "label": "JR. DRAGSTER NATIONALS",
+        "headline": "JR. DRAGSTER 5FT TROPHY NATIONALS, DEC 4\u20136 AT GULFPORT",
+        "body": "The Jr Dragster 5ft Trophy Nationals move to BTE King of the Coast Event 7 at Gulfport Dragway, December 4\u20136, after KOC Event 6 was cancelled for the weather forecast. Full schedule, classes and purse details have not been announced \u2014 confirm with the promoter or Gulfport Dragway before travelling.",
+        "bullets": [
+          "December 4\u20136 at Gulfport Dragway, contested at BTE King of the Coast Event 7.",
+          "Moved from KOC Event 6 (October 30\u2013November 1), cancelled for the adverse weather forecast.",
+          "Schedule, classes and purse details not yet announced.",
+          "Confirm with the promoter or Gulfport Dragway before travelling."
+        ],
+        "href": "/events/jr-dragster-5ft-trophy-nationals-2026/"
+      },
+      "race_next": [
+        {
+          "date": "DEC 4\u20136",
+          "name": "Jr Dragster 5ft Trophy Nationals \u2014 KOC Event 7. Schedule, classes and purse details pending",
+          "where": "Gulfport Dragway - Gulfport, MS",
+          "href": "/events/jr-dragster-5ft-trophy-nationals-2026/"
+        },
+        {
+          "date": "DEC 5",
+          "name": "Wreck the Halls \u2014 demolition drag + swap meet/yard sale, race 12 PM, $500 winner-takes-all, admission $15, race fee free",
+          "where": "Holiday Raceway - Woodstock, AL",
+          "href": "/events/holiday-wreck-the-halls-2026/"
+        },
+        {
+          "date": "DEC 5",
+          "name": "No Disrespect \u2014 Line Up. Gates 10 AM, track hot noon. Anything on 28s $5,000 to win",
+          "where": "No Problem Raceway Park - Belle Rose, LA",
+          "href": "/events/no-problem-no-disrespect-dec-5-2026/"
+        },
+        {
+          "date": "DEC 5",
+          "name": "Final Meltdown Small Tire NT \u2014 28X $6,000, Real Street $1,500, Mean Street $1,250, plus a fourth $750 class (name unconfirmed)",
+          "where": "Mobile International Dragway - Irvington, AL",
+          "href": "https://www.facebook.com/events/7800-park-blvd/final-meltdown-small-tire-nt/1461008999308269/"
+        }
+      ],
+      "feature": {
+        "eyebrow": "DECEMBER 4\u20136",
+        "title": "Four destinations, one weekend \u2014 pick your tow",
+        "body": "Saturday, December 5 is the day. No Problem runs No Disrespect \u2014 Line Up: gates 10 AM, track hot noon, drivers meeting 2 PM, Anything on 28s $5,000 to win. Holiday closes out 2026 with Wreck the Halls: demolition drag plus swap meet and yard sale, race 12 PM, $500 winner-takes-all, admission $15, race fee free. Mobile runs its Final Meltdown Small Tire NT: 28X $6,000 on top. Friday night, No Problem runs a Happy Hour Practice Tree Race in the bar at 7:30 PM ($5). The Jr. Dragster Nationals run all weekend at Gulfport. Midweek note \u2014 Wednesday, December 2: Gulfport runs the 2026 Busch Light King of the Mountain Series Finale (https://gulfsouthdrags.com/events/gulfport-king-of-the-mountain-finale-2026/), a 16-car Top 16 shootout. Gates 5 PM, track hot 6 PM, spectators $10. Announced on Gulfport Dragway's Facebook page, Nov 29 (https://www.facebook.com/gulfportdragway/); the Car & Driver price was cut off in the flyer, so it is not listed here.",
+        "bullets": [
+          "No Problem No Disrespect: gates 10 AM, track hot noon; Anything on 28s $5,000 to win ($300 entry); Outlaw Street $4,000; 5.30 Index and Daily Driver $3,000 each.",
+          "Holiday Wreck the Halls: race 12 PM; $500 winner-takes-all; admission $15; race fee free; sell items $20.",
+          "Mobile Final Meltdown: 28X $6,000 ($150 buy-in); Real Street $1,500; Mean Street $1,250; fourth class $750 (name unconfirmed). Spectators $20, kids 10 and under free.",
+          "Friday Dec 4: Happy Hour Practice Tree Race at No Problem, 7:30 PM, $5 to enter."
+        ],
+        "href": "/events/no-problem-no-disrespect-dec-5-2026/"
+      },
+      "questions": [
+        "Mobile Final Meltdown, Dec 5: a real Facebook event with real purses, but Mobile is not a GulfSouthDrags track yet \u2014 verify directly with the track before you tow. Gate times and the fourth class name are unconfirmed \u2014 the track's own pages disagree, so they are left out here until the track confirms them.",
+        "Jr. Dragster 5ft Trophy Nationals, Dec 4\u20136: schedule, classes and purse details have not been announced. Confirm with the promoter or Gulfport Dragway before travelling.",
+        "Turkey Beach Bash Sunday, Nov 29: results remain unconfirmed \u2014 no results post was visible as of the November 30 check. This issue is not held for them.",
+        "Gulfport Sunday \u201cFREE 5K RACE SUNDAY W/WEATHER PERMITTING\u201d: still ambiguous \u2014 the track has not confirmed what it is. Not listed as a race.",
+        "Swamp Bottom Dragstrip is closed through Friday, December 11, and back open Saturday, December 12. Do not tow there this weekend."
+      ],
+      "worth": {
+        "eyebrow": "LAST TIME OUT",
+        "title": "Turkey Beach Bash: Jordan takes Saturday's $15K",
+        "body": "Friday, November 27: Mike Ledford won the $15,000 BTE KOC main event over Zack Pearce; semi-finalist Justin Albritton; quarter-finalists Kholten Fuller and Ryan Armer. Bikes: Ryan Viviano won over Jeff Miller. Saturday, November 28: Byron Jordan won the $15,000 BTE KOC race over Ryan Armer; semi-finalist Jesse Marceaux; quarter-finalists Travis Barnett and Randy Tanksley. Bikes: Jeff Miller won over Shaun Bizette. Sunday, November 29: results remain unconfirmed \u2014 no results post was visible as of the November 30 check. All results from Gulfport Dragway's official Facebook posts.",
+        "href": "/events/turkey-beach-bash-2026/"
+      },
+      "published": true
     }
   ]
 }
