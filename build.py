@@ -246,6 +246,28 @@ def e(s):
     return html.escape(s or "", quote=True)
 
 
+def linkify_bare_urls(text):
+    """Escape plain text, then wrap bare https:// URLs in anchors.
+
+    Feature-body only (Tow Report edition pages): the data is plain text,
+    so the body is escaped first and bare URLs are then linked. Trailing
+    punctuation (.,;:!?) and a closing paren stay outside the anchor, so
+    a URL in "(...)" or before a comma links cleanly. Matches the site's
+    race-row external links: a plain <a href="..."> with no target/rel.
+    """
+    escaped = e(text)
+
+    def _link(m):
+        url = m.group(0)
+        trail = ""
+        while url and url[-1] in ".,;:!?)":
+            trail = url[-1] + trail
+            url = url[:-1]
+        return f'<a href="{url}">{url}</a>{trail}'
+
+    return re.sub(r"https://[^\s<>\"']+", _link, escaped)
+
+
 def result_row(r):
     """One Winner's Circle / event-page results row.
 
@@ -1739,7 +1761,7 @@ def build_tow_report(r, events_by_slug):
 </section>
 <section class="section"><h2>Race next</h2><div class="tow-race-list">{race_rows}</div></section>
 <section class="section tow-feature-block">
-<span class="tow-report-kicker">{e(feat["eyebrow"])}</span><h2>{e(feat["title"])}</h2><p>{e(feat["body"])}</p><ul>{feat_bullets}</ul>
+<span class="tow-report-kicker">{e(feat["eyebrow"])}</span><h2>{e(feat["title"])}</h2><p>{linkify_bare_urls(feat["body"])}</p><ul>{feat_bullets}</ul>
 <p><a class="btn" href="{e(feat["href"])}">{e(intel_label(feat["href"], events_by_slug))} &rarr;</a></p>
 </section>
 <section class="tow-report-intel">
