@@ -2349,7 +2349,7 @@
   {
    "city": "Gulfport",
    "dates": "Wednesday 2 December 2026",
-   "detail": "The 2026 Busch Light King of the Mountain Series Finale at Gulfport Dragway: the Wednesday-night series closes the season with a 16-car Top 16 Track Championship shootout. Gates open 5 PM, track hot 6 PM. Spectator admission $10. Car & Driver price was not visible in the announcement (flyer text cut off) and is not listed here.",
+   "detail": "The 2026 Busch Light King of the Mountain Series Finale at Gulfport Dragway: the Wednesday-night series closes the season with a 16-car Top 16 Track Championship shootout. Gates open 5 PM, track hot 6 PM. Spectator admission $10. Tech Card $30.\n\nThe 16-car shootout winner is awarded: $1,000, a BTE Transmission Case ($1,200 value), and a 2027 KOM Gold Card.\n\nRace classes: All Run Bracket Busch Light King of the Mountain (footbrake run separate from Electronics for as long as possible), 1/4 Mile Street Bracket, 1/4 Mile Bikes. 1/4 Mile Clocks On. Pro Tree Available. ALL Racers Welcome. Brackets (NO POINTS), Grudge and N/T. FREE Pit Side Parking for Spectators.",
    "end_iso": "2026-12-02",
    "event_type": "drag",
    "major_event": false,
@@ -2358,6 +2358,10 @@
     [
      "Spectator",
      "$10"
+    ],
+    [
+     "Tech card",
+     "$30"
     ]
    ],
    "schedule": [
@@ -2370,13 +2374,13 @@
     "busch-light-king-of-the-mountain"
    ],
    "slug": "gulfport-king-of-the-mountain-finale-2026",
-   "source": "Gulfport Dragway official Facebook post, 29 November 2026, 10:55 AM (flyer text visible: 16-car shootout, gates 5pm, track hot 6pm, spectator $10; caption truncated, Car & Driver price not visible).",
+   "source": "Gulfport Dragway official Facebook post, 29 November 2026, 10:55 AM (flyer text visible: 16-car shootout, gates 5pm, track hot 6pm, spectator $10; caption truncated, Car & Driver price not visible). Gulfport Dragway official Facebook post, 2 December 2026, 9:21 AM (Tech Card $30, spectators $10, free pit-side parking; shootout winner $1,000 + BTE Transmission Case ($1,200 value) + 2027 KOM Gold Card; classes All Run Bracket, 1/4 Mile Street Bracket, 1/4 Mile Bikes).",
    "start_iso": "2026-12-02",
    "state": "MS",
    "summary": "The 2026 Busch Light King of the Mountain Series Finale at Gulfport Dragway, Wednesday December 2: a 16-car Top 16 Track Championship shootout.",
    "track_name": "Gulfport Dragway",
    "track_slug": "gulfport-dragway",
-   "verified": "2026-11-30"
+   "verified": "2026-12-02"
   }
  ],
  "faq": [
