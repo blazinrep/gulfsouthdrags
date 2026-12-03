@@ -152,7 +152,7 @@
       "number": 3,
       "slug": "edition-3",
       "date": "2026-12-02",
-      "checked": "2026-11-30",
+      "checked": "2026-12-03",
       "recheck_note": "December 2 recheck: the official pages for Gulfport, Holiday, No Problem, and Mobile were login-walled and could not be checked \u2014 only Mobile's public Final Meltdown event page was readable, and its advertised purses are unchanged from this issue. The four weekend events were not fully re-verified today; this issue's facts were last fully verified on November 30, 2026.",
       "title": "Weekend Tow Report #3",
       "subject": "Jordan wins Bash Saturday's $15K \u2014 four tracks racing Dec 4\u20136",
@@ -190,7 +190,7 @@
         },
         {
           "date": "DEC 5",
-          "name": "Final Meltdown Small Tire NT \u2014 28X $6,000, Real Street $1,500, Mean Street $1,250, plus a fourth $750 class (name unconfirmed)",
+          "name": "Final Meltdown Small Tire NT \u2014 28X $6,000, Real Street $1,500, Mean Street $1,250, Easy Street $750",
           "where": "Mobile International Dragway - Irvington, AL",
           "href": "https://www.facebook.com/events/7800-park-blvd/final-meltdown-small-tire-nt/1461008999308269/"
         }
@@ -202,13 +202,13 @@
         "bullets": [
           "No Problem No Disrespect: gates 10 AM, track hot noon; Anything on 28s $5,000 to win ($300 entry); Outlaw Street $4,000; 5.30 Index and Daily Driver $3,000 each.",
           "Holiday Wreck the Halls: race 12 PM; $500 winner-takes-all; admission $15; race fee free; sell items $20.",
-          "Mobile Final Meltdown: 28X $6,000 ($150 buy-in); Real Street $1,500; Mean Street $1,250; fourth class $750 (name unconfirmed). Spectators $20, kids 10 and under free.",
+          "Mobile Final Meltdown: 28X $6,000 ($150 entry); Real Street $1,500 ($100); Mean Street $1,250; Easy Street $750. Gates 10 AM, track hot noon. Spectators $20, kids 10 and under free. Overnight parking allowed.",
           "Friday Dec 4: Happy Hour Practice Tree Race at No Problem, 7:30 PM, $5 to enter."
         ],
         "href": "/events/no-problem-no-disrespect-dec-5-2026/"
       },
       "questions": [
-        "Mobile Final Meltdown, Dec 5: a real Facebook event with real purses, but Mobile is not a GulfSouthDrags track yet \u2014 verify directly with the track before you tow. Gate times and the fourth class name are unconfirmed \u2014 the track's own pages disagree, so they are left out here until the track confirms them.",
+        "Mobile Final Meltdown, Dec 5: gates 10 AM, track hot noon; classes confirmed \u2014 28X $6,000, Real Street $1,500, Mean Street $1,250, Easy Street $750. Mobile is not a GulfSouthDrags track yet \u2014 verify directly with the track before you tow.",
         "Jr. Dragster 5ft Trophy Nationals, Dec 4\u20136: schedule, classes and purse details have not been announced. Confirm with the promoter or Gulfport Dragway before travelling.",
         "Turkey Beach Bash Sunday, Nov 29: results remain unconfirmed \u2014 no results post was visible as of the November 30 check. This issue is not held for them.",
         "Gulfport Sunday \u201cFREE 5K RACE SUNDAY W/WEATHER PERMITTING\u201d: still ambiguous \u2014 the track has not confirmed what it is. Not listed as a race.",
@@ -219,6 +219,10 @@
         "title": "Turkey Beach Bash: Jordan takes Saturday's $15K",
         "body": "Friday, November 27: Mike Ledford won the $15,000 BTE KOC main event over Zack Pearce; semi-finalist Justin Albritton; quarter-finalists Kholten Fuller and Ryan Armer. Bikes: Ryan Viviano won over Jeff Miller. Saturday, November 28: Byron Jordan won the $15,000 BTE KOC race over Ryan Armer; semi-finalist Jesse Marceaux; quarter-finalists Travis Barnett and Randy Tanksley. Bikes: Jeff Miller won over Shaun Bizette. Sunday, November 29: results remain unconfirmed \u2014 no results post was visible as of the November 30 check. All results from Gulfport Dragway's official Facebook posts.",
         "href": "/events/turkey-beach-bash-2026/"
+      },
+      "correction": {
+        "date": "2026-12-03",
+        "text": "December 3 update: Mobile gate times and class names confirmed from the track's Dec 1 post."
       },
       "published": true
     }
