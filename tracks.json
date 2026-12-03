@@ -3,7 +3,7 @@
   "anchor": "Hattiesburg, MS",
   "description": "Drag races near you in Mississippi, Louisiana and Alabama \u2014 this weekend's races, drag strips, schedules and the date each listing was last checked.",
   "domain": "gulfsouthdrags.com",
-  "last_checked": "2026-11-30",
+  "last_checked": "2026-12-03",
   "name": "Gulf South Drags",
   "tagline": "Every drag strip in Mississippi, Louisiana and Alabama. Checked every week."
  },
@@ -16,13 +16,13 @@
     "nearby": [],
     "status": "unconfirmed"
    },
-   "caveat": "This track is closed and the land has been sold. Its website, Yelp listing and Facebook page are all still up, which is why other directories still list it as operating.",
+   "caveat": "This track is closed and the land has been sold. Its former website domain has lapsed and now serves unrelated content \u2014 do not follow it. Its Yelp listing and Facebook page are still up, which is why other directories still list it as operating.",
    "city": "Hattiesburg",
    "facebook": "",
    "faq": [
     [
      "Is Hub City Dragway still open?",
-     "No. Hub City Dragway in Hattiesburg is permanently closed and the land has been sold. We confirmed this directly with the track in September 2026. Google Maps also lists the business as permanently closed. Its website and social pages are still online, which is why several directories continue to list it as operating."
+     "No. Hub City Dragway in Hattiesburg is permanently closed and the land has been sold. We confirmed this directly with the track in September 2026. Google Maps also lists the business as permanently closed. Its former website domain now serves unrelated content and its social pages are still online, which is why several directories continue to list it as operating."
     ],
     [
      "What happened to the Hub City Dragway property?",
@@ -42,7 +42,7 @@
    "lon": -89.36,
    "miles": 4,
    "name": "Hub City Dragway",
-   "notes": "Hub City Dragway was a quarter-mile asphalt track in Hattiesburg at about 280 feet elevation, running IHRA ET bracket racing on Saturdays with test and tune on Friday and Sunday.\n\nIt is permanently closed. We confirmed this directly on 12 September 2026, in a reply from one of the numbers published for the track: the track is closed and the land has been sold. Asked when, the reply was \u201cyears ago\u201d. That is a permanent closure, not a pause, and it happened long enough back that the listings still showing it as open have been wrong for a considerable time.\n\nThe public record already pointed that way. Google Maps lists the business as permanently closed. Of the four phone numbers published across various listings, two were disconnected, one rang through to voicemail, and the fourth is the one that replied. The most recent social media activity we could find dates to late 2024, and one national track directory had already listed it as closed.\n\nThe reason this is worth stating plainly: the track's own website is still online, its Yelp listing was updated in 2026, and its Facebook page still carries 971 reviews. Anyone searching for it would reasonably conclude it is still racing. It is not, and the land it sat on is no longer in racing use.\n\nIf you are looking for a track near Hattiesburg, Swamp Bottom Dragstrip in Columbia is about 30 miles away and opened in September 2026.",
+   "notes": "Hub City Dragway was a quarter-mile asphalt track in Hattiesburg at about 280 feet elevation, running IHRA ET bracket racing on Saturdays with test and tune on Friday and Sunday.\n\nIt is permanently closed. We confirmed this directly on 12 September 2026, in a reply from one of the numbers published for the track: the track is closed and the land has been sold. Asked when, the reply was \u201cyears ago\u201d. That is a permanent closure, not a pause, and it happened long enough back that the listings still showing it as open have been wrong for a considerable time.\n\nThe public record already pointed that way. Google Maps lists the business as permanently closed. Of the four phone numbers published across various listings, two were disconnected, one rang through to voicemail, and the fourth is the one that replied. The most recent social media activity we could find dates to late 2024, and one national track directory had already listed it as closed.\n\nThe reason this is worth stating plainly: the track's former website domain has since lapsed and now serves unrelated online-slot spam; it is not the track's site any more. Its Yelp listing was updated in 2026, and its Facebook page still carries 971 reviews. Anyone searching for it would reasonably conclude it is still racing. It is not, and the land it sat on is no longer in racing use.\n\nIf you are looking for a track near Hattiesburg, Swamp Bottom Dragstrip in Columbia is about 30 miles away and opened in September 2026.",
    "phone": "601-543-6890",
    "race_days": "None. The track is permanently closed.",
    "sanction": "IHRA",
@@ -50,11 +50,11 @@
    "state": "MS",
    "status": "closed",
    "surface": "Asphalt",
-   "verified": "2026-09-12",
-   "website": "http://hubcitydragway.com"
+   "verified": "2026-12-03",
+   "website": ""
   },
   {
-   "address": "Highway 43, south Marion County, Columbia, MS",
+   "address": "1964 Highway 43 South, Columbia, MS 39429",
    "answer": "Swamp Bottom Dragstrip is a quarter-mile concrete drag strip in Columbia, Mississippi. It opened on 5 September 2026 and is an NHRA member track in the South Central Division.",
    "camping": {
     "detail": "Unconfirmed. The facility sits on more than 300 acres and published coverage of the opening lists a concrete track, viewing tower, restrooms, grandstands and parking areas \u2014 no camping or RV hookups are mentioned. There are reports of RV pads with electricity but we have not verified them. Call the track and ask.",
@@ -83,7 +83,7 @@
    "lon": -89.83,
    "miles": 34,
    "name": "Swamp Bottom Dragstrip",
-   "notes": "Opened September 5\u20136, 2026. Built on more than 300 acres of former timber land by owners Bradley and Tawan Reid, after about two years of work. Facility includes a quarter-mile concrete surface, viewing tower, grandstands, restrooms and parking. Joined the NHRA Member Track Network in July 2026, which makes it eligible to run the NHRA Summit Racing E.T. Series presented by Hoosier, the Summit Jr. Drag Racing League, NHRA Street Legal and Jr. Street. Opening weekend was deliberately test and tune plus grudge racing, to lay rubber on fresh concrete before points racing begins.",
+   "notes": "Opened September 5\u20136, 2026. Built on more than 300 acres of former timber land by owners Bradley and Tawan Reid, after about two years of work. Facility includes a quarter-mile concrete surface, viewing tower, grandstands, restrooms and parking. Joined the NHRA Member Track Network in July 2026, which makes it eligible to run the NHRA Summit Racing E.T. Series presented by Hoosier, the Summit Jr. Drag Racing League, NHRA Street Legal and Jr. Street. Opening weekend was deliberately test and tune plus grudge racing, to lay rubber on fresh concrete before points racing begins.\n\nContact emails: racerinfo@swampbottomdragstrip.com (track website) and swampbottomdragstrip@gmail.com (track Facebook page), both confirmed 3 December 2026.",
    "phone": "601-810-6655 / 601-248-3143",
    "race_days": "Most recent race: TNT/Grudge Racing, Saturday 21 November 2026 \u2014 gates open 11 AM, track hot 12 PM, staging lanes close 7 PM. Closed through Friday 11 December 2026; back open Saturday 12 December 2026. Schedule for that weekend to be posted.",
    "sanction": "NHRA Member Track \u2014 South Central (Division 4)",
@@ -91,7 +91,7 @@
    "state": "MS",
    "status": "open",
    "surface": "Concrete",
-   "verified": "2026-11-23",
+   "verified": "2026-12-03",
    "website": "https://swampbottomdragstrip.com/",
    "meta_title": "Swamp Bottom Dragstrip \u2014 Schedule & Results | Columbia, MS",
    "meta_description": "Swamp Bottom Dragstrip in Columbia, MS \u2014 NHRA quarter-mile concrete track. Schedule, race days and results; most recent race Nov 7, 2026."
@@ -140,7 +140,7 @@
    "state": "MS",
    "status": "open",
    "surface": "Asphalt",
-   "verified": "2026-11-23",
+   "verified": "2026-12-03",
    "website": "https://gulfportdragway.com/",
    "meta_title": "Gulfport Dragway \u2014 Schedule & Results | Gulfport, MS",
    "meta_description": "Gulfport Dragway in Gulfport, MS \u2014 IHRA quarter- and eighth-mile track racing Wednesdays and weekends. Schedules, results and big-money winners."
@@ -243,11 +243,11 @@
    "race_days": "Closed for the 2026 season.",
    "address": "11436 US-190, Port Allen, LA 70767",
    "phone": "225-627-4574",
-   "website": "http://thestatecapitolraceway.com",
+   "website": "",
    "facebook": "",
    "status": "closed",
-   "verified": "2026-10-27",
-   "notes": "A quarter-mile track on Highway 190 in Port Allen, just across the river from Baton Rouge, and historically one of the significant strips in Louisiana. Racers in the comments recall top fuel running here in the Cajun Nationals era.\n\nOn 24 April 2026 the track posted an update saying it had been unable to reach an agreement with the owners of the portion of the property it leased, that efforts to find a path forward had not been successful, and that it was actively exploring alternative options to keep racing alive. The post drew over 1,100 reactions, 165 comments and 127 shares.\n\nAs of 12 September 2026 there has been no public update since. Google still lists the business normally with a 4.5 rating from 400 reviews and has not marked it closed, but the listing is unclaimed, so Google has no current information from the operator either.\n\nWe are not calling this closed. We are saying its future is unresolved and you should not plan a weekend around it without confirming. If you know the current position, tell us.\n\nOn the evidence of the January 2026 banquet announcement and contemporaneous reporting, State Capitol Raceway is closed for the 2026 season after losing the lease on the top end of the strip. This supersedes the earlier at-risk listing, which rested on the April 2026 lease post and the absence of a schedule.",
+   "verified": "2026-12-03",
+   "notes": "A quarter-mile track on Highway 190 in Port Allen, just across the river from Baton Rouge, and historically one of the significant strips in Louisiana. Racers in the comments recall top fuel running here in the Cajun Nationals era.\n\nOn 24 April 2026 the track posted an update saying it had been unable to reach an agreement with the owners of the portion of the property it leased, that efforts to find a path forward had not been successful, and that it was actively exploring alternative options to keep racing alive. The post drew over 1,100 reactions, 165 comments and 127 shares.\n\nAs of 12 September 2026 there has been no public update since. Google still lists the business normally with a 4.5 rating from 400 reviews and has not marked it closed, but the listing is unclaimed, so Google has no current information from the operator either.\n\nWe are not calling this closed. We are saying its future is unresolved and you should not plan a weekend around it without confirming. If you know the current position, tell us.\n\nOn the evidence of the January 2026 banquet announcement and contemporaneous reporting, State Capitol Raceway is closed for the 2026 season after losing the lease on the top end of the strip. This supersedes the earlier at-risk listing, which rested on the April 2026 lease post and the absence of a schedule.\n\nThe track's former website domain has expired and is listed for sale; it no longer carries track content (verified 3 December 2026).",
    "caveat": "Closed for the 2026 season. The track lost the lease on the top end of the strip and announced the closure at its January 2026 banquet. Do not plan a visit.",
    "answer": "State Capitol Raceway in Port Allen, Louisiana is closed for the 2026 season. The track announced at its January 2026 banquet that it had lost the lease on the top end of the strip.",
    "faq": [
@@ -287,13 +287,13 @@
    "race_days": "TNT Test \u2019n Tune on selected Fridays, Bracket Masters on selected Saturdays, plus road course events, Super Saturdays and special races. A monthly calendar is published on Facebook.",
    "address": "6470 LA-996, Belle Rose, LA 70341",
    "phone": "225-445-3498 / 985-369-3692",
-   "website": "https://racenpr.com",
+   "website": "",
    "facebook": "https://www.facebook.com/noproblemraceway/",
    "status": "open",
-   "verified": "2026-11-24",
+   "verified": "2026-12-03",
    "answer": "No Problem Raceway Park is an NHRA-sanctioned quarter-mile drag strip at 6470 LA-996 in Belle Rose, Louisiana. The site also carries a 1.8-mile asphalt road course and over 200 acres used for concerts, car shows and festivals.",
    "caveat": "",
-   "notes": "A multi-discipline motorsports facility in Belle Rose, in the Louisiana river parishes between Baton Rouge and Houma. Confirmed active on 12 September 2026. The track is running its 25th anniversary season, having opened in 2001.\n\nThe drag strip is a quarter-mile sanctioned by NHRA. Alongside it sits a 1.8-mile asphalt road course and more than 200 acres used for concerts, car shows and festivals. That mix is unusual in this region \u2014 most tracks listed here do one thing.\n\nThe regular programme runs TNT Test \u2019n Tune on selected Friday nights and Bracket Masters on selected Saturdays, with road course events, Super Saturdays run with Flip Flop Promotions, and private pro test sessions bookable by phone. The track publishes a calendar of events each month on its Facebook page.\n\nIt also hosts the Pure Speed Drag Racing Experience, a ride-and-drive programme for people who want to run a race car without owning one, booked separately from the racing calendar.\n\nTwo phone numbers are in use: 225-445-3498 and 985-369-3692. The number printed on the track's own website has an extra digit and cannot be dialled as written.",
+   "notes": "A multi-discipline motorsports facility in Belle Rose, in the Louisiana river parishes between Baton Rouge and Houma. Confirmed active on 12 September 2026. The track is running its 25th anniversary season, having opened in 2001.\n\nThe drag strip is a quarter-mile sanctioned by NHRA. Alongside it sits a 1.8-mile asphalt road course and more than 200 acres used for concerts, car shows and festivals. That mix is unusual in this region \u2014 most tracks listed here do one thing.\n\nThe regular programme runs TNT Test \u2019n Tune on selected Friday nights and Bracket Masters on selected Saturdays, with road course events, Super Saturdays run with Flip Flop Promotions, and private pro test sessions bookable by phone. The track publishes a calendar of events each month on its Facebook page.\n\nIt also hosts the Pure Speed Drag Racing Experience, a ride-and-drive programme for people who want to run a race car without owning one, booked separately from the racing calendar.\n\nTwo phone numbers are in use: 225-445-3498 and 985-369-3692. The number printed on the track's own website has an extra digit and cannot be dialled as written.\n\nOvernight parking and RV hookups: confirmed 3 December 2026 \u2014 the track's post for the No Disrespect event (18 November 2026) says RV hookups are available by texting Thomas at 225-445-3498. The track's websites are dead: racenpr.com fails with a certificate error and serves a host 'Site not found' page, and noproblemraceway.com has expired and is parked (both verified 3 December 2026). The track has no working website; schedule announcements go out through its Facebook page.",
    "faq": [
     [
      "Is No Problem Raceway an NHRA track?",
@@ -317,8 +317,8 @@
     ]
    ],
    "camping": {
-    "status": "unconfirmed",
-    "detail": "Unconfirmed. Worth asking given the size of the site and the festival use.",
+    "status": "confirmed",
+    "detail": "RV hookups available. The track's 18 November 2026 Facebook post for the No Disrespect event says: 'If you need a RV hook up please text Thomas 225-445-3498.' Arrange hookups with the track in advance.",
     "nearby": []
    },
    "meta_title": "No Problem Raceway Park \u2014 Schedule & Results",
@@ -447,7 +447,7 @@
    "lon": -86.38,
    "miles": 182,
    "name": "Montgomery International Dragway",
-   "notes": "An IHRA member track in Montgomery that publishes a full season calendar and revises it in writing, which makes it one of the easier tracks in this directory to plan around. The 2026 schedule was released in January and revised on 22 June.\n\nIt runs some of the biggest bracket money in the Southeast. The autumn calendar included the Cap City $50K Bracket Race, the IHRA Bracket Finals, a $5,000 and $10,000 Footbrake Race with a double $2,000 Junior Dragster, the Gobble Wobble Thanksgiving Bracket and the Thanksgiving Footbrake Challenge.\n\nThe track also runs a heads-up index programme of six races, with 5.30, 6.00 and 7.00 index classes plus Mike Hill's 4.84 Series. Index rules as published allow a delay box and any tire size, on a .400 pro tree, with no throttle stop and no deep staging.\n\nOther regular features are the Super 7 Series bracket races, Friday night slick-prepped test and tune sessions paired with a Top Eliminator bracket race, radial-prepped test and tune, and the Southern Outlaw Tour, which finishes its season here.\n\nAll dates are published as subject to change and the track has revised its calendar mid-season before, so confirm before travelling.\n\nVenue update: the Great American event originally listed on Montgomery's 2026 calendar for Oct. 13-18 was officially moved to Gulfport Dragway on 17 September 2026. Gulf South Drags no longer lists that October event at Montgomery.\n\nOctober 28 update: Montgomery's official Facebook page reported on October 27 that the Halloween Havoc Jr. race will not take place this weekend and that a schedule update is coming. The captured Facebook post was truncated, so Gulf South Drags is treating the cancellation notice as time-sensitive but is waiting for the full replacement schedule before publishing additional event details.",
+   "notes": "An IHRA member track in Montgomery that publishes a full season calendar and revises it in writing, which makes it one of the easier tracks in this directory to plan around. The 2026 schedule was released in January and revised on 22 June.\n\nIt runs some of the biggest bracket money in the Southeast. The autumn calendar included the Cap City $50K Bracket Race, the IHRA Bracket Finals, a $5,000 and $10,000 Footbrake Race with a double $2,000 Junior Dragster, the Gobble Wobble Thanksgiving Bracket and the Thanksgiving Footbrake Challenge.\n\nThe track also runs a heads-up index programme of six races, with 5.30, 6.00 and 7.00 index classes plus Mike Hill's 4.84 Series. Index rules as published allow a delay box and any tire size, on a .400 pro tree, with no throttle stop and no deep staging.\n\nOther regular features are the Super 7 Series bracket races, Friday night slick-prepped test and tune sessions paired with a Top Eliminator bracket race, radial-prepped test and tune, and the Southern Outlaw Tour, which finishes its season here.\n\nAll dates are published as subject to change and the track has revised its calendar mid-season before, so confirm before travelling.\n\nVenue update: the Great American event originally listed on Montgomery's 2026 calendar for Oct. 13-18 was officially moved to Gulfport Dragway on 17 September 2026. Gulf South Drags no longer lists that October event at Montgomery.\n\nOctober 28 update: Montgomery's official Facebook page reported on October 27 that the Halloween Havoc Jr. race will not take place this weekend and that a schedule update is coming. The captured Facebook post was truncated, so Gulf South Drags is treating the cancellation notice as time-sensitive but is waiting for the full replacement schedule before publishing additional event details.\n\nContact email brad@performancedieselga.com (track Facebook page, confirmed 3 December 2026).",
    "phone": "706-741-1305",
    "race_days": "Test and tune, bracket racing and big-money events across a published season. The 2026 calendar was released in January and revised in June.",
    "sanction": "IHRA",
@@ -455,7 +455,7 @@
    "state": "AL",
    "status": "open",
    "surface": "Asphalt",
-   "verified": "2026-11-19",
+   "verified": "2026-12-03",
    "website": "http://racemid.com",
    "meta_title": "Montgomery International Dragway \u2014 Schedule & Results",
    "meta_description": "Montgomery International Dragway in Montgomery, AL \u2014 IHRA quarter-mile track with a full season schedule. Race days, results and big-money bracket events."
@@ -490,16 +490,16 @@
    "lon": -87.62,
    "miles": 203,
    "name": "I-22 Motorsports Park",
-   "notes": "An eighth-mile track in Eldridge, northwest Alabama. Confirmed active on 12 September 2026, with a 98 percent recommendation rate on its social page.\n\nThe track runs Super Pro, Footbrake and Jr Dragster, and puts up serious money for a track its size. Its Labor Day Weekend Bracket Bash in September 2026 paid $7,500 to win in Super Pro on the Saturday, $5,000 on the Sunday and $2,000 on the Friday, with entries of $175, $100 and $50 respectively and buybacks available. Footbrake paid $2,500, $1,500 and $1,000 across the same three days on entries of $80, $75 and $50. Payouts are posted as based on car counts \u2014 75 cars for the Saturday Super Pro purse, 50 for the Sunday.\n\nWeekend passes were offered at $250 single and $380 double for Super Pro, and $140 single and $250 double for Footbrake. Friday gates opened at 3pm with open time runs from 5pm to 7pm and racing to follow.\n\nThe track also runs invitational shootouts. Schedule announcements go out through Facebook rather than a website, so check there before travelling.",
-   "phone": "205-495-40__ (confirm)",
+   "notes": "An eighth-mile track in Eldridge, northwest Alabama. Confirmed active on 12 September 2026, with a 98 percent recommendation rate on its social page.\n\nThe track runs Super Pro, Footbrake and Jr Dragster, and puts up serious money for a track its size. Its Labor Day Weekend Bracket Bash in September 2026 paid $7,500 to win in Super Pro on the Saturday, $5,000 on the Sunday and $2,000 on the Friday, with entries of $175, $100 and $50 respectively and buybacks available. Footbrake paid $2,500, $1,500 and $1,000 across the same three days on entries of $80, $75 and $50. Payouts are posted as based on car counts \u2014 75 cars for the Saturday Super Pro purse, 50 for the Sunday.\n\nWeekend passes were offered at $250 single and $380 double for Super Pro, and $140 single and $250 double for Footbrake. Friday gates opened at 3pm with open time runs from 5pm to 7pm and racing to follow.\n\nThe track also runs invitational shootouts. Schedule announcements go out through Facebook; the track's website (i-22motorsportspark.com) carries general information but no dated schedule, so check Facebook before travelling.",
+   "phone": "(205) 495-4079",
    "race_days": "Bracket racing weekends plus invitational shootouts and multi-day bracket bashes. Most recent race: bracket racing, Saturday 14 November 2026. Next race: not yet announced \u2014 announcements go out through Facebook.",
    "sanction": "Independent",
    "slug": "i-22-motorsports-park",
    "state": "AL",
    "status": "open",
    "surface": "Asphalt",
-   "verified": "2026-11-12",
-   "website": "http://i-22motorsports.com",
+   "verified": "2026-12-03",
+   "website": "https://i-22motorsportspark.com/",
    "former_names": [
     "I-22 Dragway"
    ],
@@ -551,7 +551,7 @@
     "nearby": [],
     "status": "unconfirmed"
    },
-   "caveat": "",
+   "caveat": "For sale by owner (asking $1.4 million, August 2026) \u2014 the track is NOT closing and will keep operating at full capacity until it is sold.",
    "city": "Baileyton",
    "facebook": "https://www.facebook.com/baileyton/",
    "faq": [
@@ -580,16 +580,16 @@
    "lon": -86.61,
    "miles": 268,
    "name": "Baileyton Goodtime Dragstrip",
-   "notes": "An eighth-mile track in Baileyton, north Alabama, known locally as the Goodtime. Confirmed active on 12 September 2026, with a 96 percent recommendation rate across 381 reviews.\n\nThe thing that sets Baileyton apart is that it guarantees its purses regardless of car count. Most tracks post payouts as based on a minimum number of entries, so a thin turnout means a smaller cheque. Baileyton pays what it advertises either way, in both classes.\n\nAs advertised for the September 2026 Saturday programme, Footbrake paid $5,000 to win with $500 to the runner-up, $100 to the semis and $50 to the quarter-finals, on a $100 single or $160 double entry with a $50 buyback. Pro paid $1,000 to win with $300 runner-up on a $60 entry and $40 buyback. Jr Dragster paid $300 to win with $50 runner-up on a $40 entry and $20 buyback.\n\nGates open at 4pm with time runs from 6pm. Spectators $10, children 12 and under free.\n\nThe track is listed on the WDRA member track list as Baileyton Drag Strip. Schedule announcements go out through Facebook.",
-   "phone": "256-717-7587",
+   "notes": "An eighth-mile track in Baileyton, north Alabama, known locally as the Goodtime. Confirmed active on 12 September 2026, with a 96 percent recommendation rate across 381 reviews.\n\nThe thing that sets Baileyton apart is that it guarantees its purses regardless of car count. Most tracks post payouts as based on a minimum number of entries, so a thin turnout means a smaller cheque. Baileyton pays what it advertises either way, in both classes.\n\nAs advertised for the September 2026 Saturday programme, Footbrake paid $5,000 to win with $500 to the runner-up, $100 to the semis and $50 to the quarter-finals, on a $100 single or $160 double entry with a $50 buyback. Pro paid $1,000 to win with $300 runner-up on a $60 entry and $40 buyback. Jr Dragster paid $300 to win with $50 runner-up on a $40 entry and $20 buyback.\n\nGates open at 4pm with time runs from 6pm. Spectators $10, children 12 and under free.\n\nThe track is listed on the WDRA member track list as Baileyton Drag Strip. Schedule announcements go out through Facebook.\n\nFor sale: in August 2026 the owner, Russ, listed Baileyton Dragstrip 'the Goodtime' for sale by owner at $1.4 million (very negotiable for a qualified buyer paying in full; partial trades considered; owner financing may be available with 50% down). The track is not closing and will continue to operate at full capacity until it is sold; a $10,000 finder's fee is offered for a buyer. Contact for sale inquiries: 256-338-2914, twfrost@speedwayonline.com. An older number, 256-717-7587, was previously listed. The track has no verified website \u2014 baileytondragstrip.com does not resolve (verified 3 December 2026), and the speedwaysonline.com listing previously linked here is a generic directory, not the track's own site.",
+   "phone": "256-338-2914",
    "race_days": "Saturday bracket racing. Gates 4pm, time runs 6pm. Announcements go out through the track\u2019s Facebook page.",
    "sanction": "Independent",
    "slug": "baileyton-goodtime-dragstrip",
    "state": "AL",
    "status": "open",
    "surface": "Asphalt",
-   "verified": "2026-11-23",
-   "website": "http://speedwaysonline.com"
+   "verified": "2026-12-03",
+   "website": ""
   }
  ],
  "events": [
@@ -2381,6 +2381,52 @@
    "track_name": "Gulfport Dragway",
    "track_slug": "gulfport-dragway",
    "verified": "2026-12-02"
+  },
+  {
+   "city": "Gulfport",
+   "dates": "Friday 1 to Sunday 3 January 2027",
+   "detail": "Gulfport Dragway hosts the SDPC Raceshop Great American Stars & Stripes New Year's Spectacular, presented by Moser Engineering, Friday 1 to Sunday 3 January 2027. Weekend entry is buy-one-get-one-free and no pre-entry is required; 1-Day Single and BOGO entries are available. Top Bulb: 6 shots at $10,000 for a $350 entry. No-Box: 6 shots at $4,000 for a $200 entry. Jr Dragster: twin $1,000 races at $100 per entry per race. Thursday 31 December kicks off with the Out the Gate Gamblers, where you can win your way into the GABR 5-Day.",
+   "end_iso": "2027-01-03",
+   "event_type": "drag",
+   "major_event": true,
+   "name": "SDPC Raceshop Great American Stars & Stripes New Year's Spectacular",
+   "prices": [
+    [
+     "Weekend entry",
+     "BOGO \u2014 buy one entry, get one free. No pre-entry required. 1-Day Single and BOGO entries available."
+    ],
+    [
+     "Top Bulb",
+     "$350 entry \u2014 6 shots at $10,000."
+    ],
+    [
+     "No-Box",
+     "$200 entry \u2014 6 shots at $4,000."
+    ],
+    [
+     "Jr Dragster",
+     "$100 per entry per race \u2014 twin $1,000 races."
+    ]
+   ],
+   "schedule": [
+    [
+     "Thursday 31 December",
+     "Out the Gate Gamblers \u2014 win your way into the GABR 5-Day."
+    ],
+    [
+     "Friday 1 to Sunday 3 January",
+     "SDPC Raceshop Great American Stars & Stripes New Year's Spectacular. Top Bulb: 6 shots at $10,000. No-Box: 6 shots at $4,000. Jr Dragster: twin $1,000 races."
+    ]
+   ],
+   "series_slugs": [],
+   "slug": "gulfport-great-american-stars-and-stripes-2027",
+   "source": "Gulfport Dragway official Facebook post (screenshot 3 December 2026; post: 'We are 1 month away from the SDPC Raceshop Great American Stars & Stripes New Year's Spectacular presented by Moser Engineering'; flyer: January 1-3, 2027, BOGO weekend entry, no pre-entry required, Top Bulb 6 shots at $10k/$350, No-Box 6 shots at $4k/$200, Jr Dragster twin $1ks/$100 per entry per race, Thursday Out the Gate Gamblers).",
+   "start_iso": "2027-01-01",
+   "state": "MS",
+   "summary": "The SDPC Raceshop Great American Stars & Stripes New Year's Spectacular comes to Gulfport Dragway, January 1-3, 2027: BOGO weekend entry, Top Bulb 6 shots at $10,000, No-Box 6 shots at $4,000, Jr Dragster twin $1,000s.",
+   "track_name": "Gulfport Dragway",
+   "track_slug": "gulfport-dragway",
+   "verified": "2026-12-03"
   }
  ],
  "faq": [
