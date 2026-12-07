@@ -1,9 +1,5 @@
 name: Build generated site
 on:
-  push:
-    branches: [main, feature/winners-circle]
-    paths-ignore:
-      - 'site/**'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -19,15 +15,21 @@ jobs:
           # On pull_request events checkout defaults to the merge commit in
           # detached HEAD, where `git push` fails ("not currently on a
           # branch"). Check out the PR branch head instead so the commit
-          # step below can push back to the branch. Empty on push events,
-          # where checkout defaults to the pushed ref.
+          # step below can push back to the branch. Empty on
+          # workflow_dispatch, where checkout defaults to the dispatched ref.
           ref: ${{ github.head_ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Generate website
         run: python3 build.py
+      # The commit/push step runs ONLY on pull_request. The "Protect main"
+      # ruleset requires all changes to main through a PR (no bypass
+      # actors), so a push to main is always rejected (GH013). Pushing back
+      # to a PR branch is allowed. On workflow_dispatch the step is skipped,
+      # so a manual run on main can never attempt a prohibited direct push.
       - name: Commit generated output if changed
+        if: github.event_name == 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
