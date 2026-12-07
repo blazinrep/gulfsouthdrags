@@ -1811,9 +1811,9 @@ def build_partners(data):
 <div class="track-head">
 <span class="partner-kicker">Three founding positions</span>
 <h1>Reach racers before they hook up the trailer.</h1>
-<p class="track-where">Founding Trackside Partner &middot; $100/month introductory rate</p>
+<p class="track-where">Founding Trackside Partner &middot; $100 one-time for 4 issues</p>
 </div>
-<p class="answer">Gulf South Drags is building the regional race-intelligence page racers use to decide where they are towing this weekend. Founding partners get tasteful visibility without influencing our factual track or race information.</p>
+<p class="answer">Gulf South Drags is building the regional race-intelligence page racers use to decide where they are towing this weekend. Founding partners get tasteful visibility without influencing our factual track or race information. The founding term is a one-time $100 for four Weekend Tow Report issues — not a monthly charge. A founding partner gets first right to renew at the then-current rate.</p>
 
 <section class="section partner-offer-grid">
 <div class="partner-offer-card"><b>Homepage visibility</b><span>Presence around Race Next, where racers are deciding what is worth the tow.</span></div>
