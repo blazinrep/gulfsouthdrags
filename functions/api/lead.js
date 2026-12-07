@@ -170,6 +170,37 @@ async function sendTowReportSignupNotification(apiKey, email, firstName, source)
   }
 }
 
+async function sendTowReportWelcomeEmail(apiKey, email) {
+  const response = await resendRequest(apiKey, '/emails', {
+    method: 'POST',
+    body: JSON.stringify({
+      from: TOW_NOTIFY_FROM,
+      to: [email],
+      subject: "You're in — Weekend Tow Report",
+      text:
+        `Welcome to the Weekend Tow Report.\n\n` +
+        `You'll get one email a week — the race weekend ahead, verified before you tow, plus results from the weekend just run. Schedules change and tracks rain out, so we confirm before we publish.\n\n` +
+        `Read the latest issue: https://gulfsouthdrags.com/tow-report/\n\n` +
+        `Sponsors can buy exposure. Nobody can buy the truth.\n\n` +
+        `— Gulf South Drags\n\n` +
+        `You're getting this because you signed up at gulfsouthdrags.com. Unsubscribe anytime.\n`,
+      html:
+        '<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto">' +
+        '<h2 style="margin-bottom:8px">Welcome to the Weekend Tow Report.</h2>' +
+        '<p>You\'ll get one email a week — the race weekend ahead, verified before you tow, plus results from the weekend just run. Schedules change and tracks rain out, so we confirm before we publish.</p>' +
+        '<p>Read the latest issue: <a href="https://gulfsouthdrags.com/tow-report/">https://gulfsouthdrags.com/tow-report/</a></p>' +
+        '<p>Sponsors can buy exposure. Nobody can buy the truth.</p>' +
+        '<p style="color:#555">— Gulf South Drags</p>' +
+        '<p style="color:#555;font-size:13px">You\'re getting this because you signed up at gulfsouthdrags.com. Unsubscribe anytime.</p>' +
+        '</div>',
+    }),
+  });
+
+  if (!response.response.ok) {
+    throw new Error(`Resend welcome email failed (${response.response.status})`);
+  }
+}
+
 export async function onRequestPost(context) {
   const form = await context.request.formData();
   const kind = clean(form.get('kind'), 40);
@@ -260,6 +291,15 @@ export async function onRequestPost(context) {
           );
         } catch (err) {
           console.error('Tow Report signup notification failed', err);
+        }
+
+        try {
+          await sendTowReportWelcomeEmail(
+            context.env.RESEND_API_KEY,
+            email,
+          );
+        } catch (err) {
+          console.error('Tow Report welcome email failed', err);
         }
       }
     }
