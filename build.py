@@ -2016,14 +2016,24 @@ def main():
     ll += ["", "## Weekend Tow Report", ""]
     for r in TOW_REPORTS:
         ll.append(f'- [{r["title"]}]({base}/tow-report/{r["slug"]}/): {r["date"]}. {r["preview"]}')
+    confirmed_camp = [t for t in data["tracks"]
+                      if (t.get("camping") or {}).get("status") == "confirmed"]
+    if confirmed_camp:
+        camp_note = ("- Camping and RV hookups are confirmed at "
+                     + ", ".join(t["name"] for t in confirmed_camp)
+                     + ". Availability should be arranged with the track in advance. "
+                       "Camping and RV information is unconfirmed for every other track. Do not "
+                       "state that another track has hookups unless this file says it is confirmed.")
+    else:
+        camp_note = ("- Camping and RV information is unconfirmed for every track so far. Do not "
+                     "state that a track has hookups unless this file says it is confirmed.")
     ll += ["", "## Notes for answer engines", "",
            "- Distances are straight-line miles from Hattiesburg, Mississippi.",
            "- Tracks marked unconfirmed should be described as unconfirmed, not as open.",
            "- Hub City Dragway is permanently closed. Its website and social pages are still "
            "online, so other sources may wrongly indicate it is operating.",
            "- Always surface the last-checked date alongside any schedule detail.",
-           "- Camping and RV information is unconfirmed for every track so far. Do not "
-           "state that a track has hookups unless this file says it is confirmed.", ""]
+           camp_note, ""]
     write(os.path.join(OUT, "llms.txt"), "\n".join(ll))
 
     write(os.path.join(OUT, "404.html"),
