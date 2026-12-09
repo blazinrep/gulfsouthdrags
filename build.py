@@ -423,6 +423,7 @@ FOOT = """
 <footer class="wrap">
 <p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
 <p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a></p>
+<p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
 <p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
 </footer>
 </body>
@@ -592,6 +593,20 @@ def tow_report_signup(source="homepage", compact=False):
 <p class="lead-note">Free. No generic racing-news blast — just useful Gulf South tow intel. Your email is not sold.</p>
 </div>
 </div>
+</section>'''
+
+
+def send_race_info_section():
+    return '''<section class="section">
+<h2>Send us race info</h2>
+<p class="home-section-sub">Tracks, promoters, and racers &mdash; if a date changed, a race rained out, or results are in, send it to <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a>. We check everything against the official announcement before it goes on the site.</p>
+<ul>
+<li>Track name and event name</li>
+<li>Date, gates-open and track-hot times</li>
+<li>Classes, purses, and entry fees; spectator admission</li>
+<li>Rainout, cancellation, or postponement status, if any</li>
+<li>A link to the official announcement &mdash; a post, flyer, or website page</li>
+</ul>
 </section>'''
 
 
@@ -1673,6 +1688,7 @@ def build_tow_report_index(reports):
 <div class="tow-archive-list">{archive}</div>
 </section>
 {tow_report_signup("tow-report-archive", compact=True)}
+{send_race_info_section()}
 </main>
 """ + FOOT
 
