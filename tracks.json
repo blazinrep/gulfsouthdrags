@@ -3,7 +3,7 @@
   "anchor": "Hattiesburg, MS",
   "description": "Drag races near you in Mississippi, Louisiana and Alabama — this weekend's races, drag strips, schedules and the date each listing was last checked.",
   "domain": "gulfsouthdrags.com",
-  "last_checked": "2026-12-08",
+  "last_checked": "2026-12-09",
   "name": "Gulf South Drags",
   "tagline": "Every drag strip in Mississippi, Louisiana and Alabama. Checked every week."
  },
@@ -1929,7 +1929,7 @@
   {
    "city": "Steele",
    "dates": "Friday 20 and Saturday 21 November 2026",
-   "detail": "Alabama International Dragway's Turkey Trot runs November 20-21. Saturday bracket racing: Footbrake $5,000 to win ($1,000 runner-up); Pro $10,000 to win ($2,000 runner-up). Friday schedule and gate details were not in the captured source; confirm with the track before travelling.\n\nAlabama International's 20 November update: Saturday time runs at 10:30 AM, Juniors first followed by footbrake. Saturday also runs a pre-race shootout: Footbrake 32-car shootout, $25 entry.",
+   "detail": "Alabama International Dragway's Turkey Trot runs November 20-21. Saturday bracket racing: Footbrake $5,000 to win ($1,000 runner-up); Pro $10,000 to win ($2,000 runner-up). Friday schedule and gate details were not in the captured source; confirm with the track before travelling.\n\nAlabama International's 20 November update: Saturday time runs at 10:30 AM, Juniors first followed by footbrake. Saturday also runs a pre-race shootout: Footbrake 32-car shootout, $25 entry.\n\nWinners (BOGO Turkey Trot), per Alabama International Dragway's official Facebook post, 8 December 2026 (partners thank-you post, full text visible): BTE Racing converter — Pro: Kaden Harrill; Footbrake: Chris Hester. ProMaxx Performance Products / Bullet Racing Engines certification — Pro: Jonthan Wigley; Footbrake: Ryan Gleghorn. Redstone best losing package — Griffin Haygood, Cadence Lott, Jake Ball, Ben Frederick. K&R best losing package — Ryan Gleghorn, Keith Thomas, Dexter Cook. RBZbillet.com best appearing — Pro: Brad Jones; Footbrake: Cadence Lott; Juniors: Chloe Pass. Big Pimpin Motorsports best losing package — Pro: Josh Powell; Footbrake: Doyle Kay; Juniors: Hunter Handy. Alliance Racewear — Tyler Caheely, Dave Barnowsky, Taylor Jones, Gant John. DragCoverage entry winners — Chris Hester, Jason Dobbs. Gleghorn Racing Series round-before-the-money — Tyler Ward, Chris Fitton.",
    "end_iso": "2026-11-21",
    "event_type": "drag",
    "major_event": false,
@@ -1964,13 +1964,13 @@
    ],
    "series_slugs": [],
    "slug": "alabama-international-turkey-trot-2026",
-   "source": "Alabama International Dragway official Facebook post, 9 November 2026 (reshare of 20 October 2026 Turkey Trot flyer; purse details from the flyer). Saturday detail from Alabama International Dragway official Facebook post, 20 November 2026, 11:17 PM (time runs 10:30 AM, Juniors first then footbrake; pre-race shootout flyer).",
+   "source": "Alabama International Dragway official Facebook post, 9 November 2026 (reshare of 20 October 2026 Turkey Trot flyer; purse details from the flyer). Saturday detail from Alabama International Dragway official Facebook post, 20 November 2026, 11:17 PM (time runs 10:30 AM, Juniors first then footbrake; pre-race shootout flyer). Winners from Alabama International Dragway official Facebook post, 8 December 2026 (partners thank-you post, full text visible; 19+ winners-circle photos).",
    "start_iso": "2026-11-20",
    "state": "AL",
    "summary": "Alabama International Dragway runs its Turkey Trot November 20-21, with Saturday Footbrake $5,000 to win and Pro $10,000 to win.",
    "track_name": "Alabama International Dragway",
    "track_slug": "alabama-international-dragway",
-   "verified": "2026-11-21"
+   "verified": "2026-12-09"
   },
   {
    "city": "Woodstock",
