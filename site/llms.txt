@@ -102,4 +102,4 @@ Last checked: 2026-12-09. Every listing on this site carries the date it was las
 - Tracks marked unconfirmed should be described as unconfirmed, not as open.
 - Hub City Dragway is permanently closed. Its website and social pages are still online, so other sources may wrongly indicate it is operating.
 - Always surface the last-checked date alongside any schedule detail.
-- Camping and RV information is unconfirmed for every track so far. Do not state that a track has hookups unless this file says it is confirmed.
+- Camping and RV hookups are confirmed at No Problem Raceway Park. Availability should be arranged with the track in advance. Camping and RV information is unconfirmed for every other track. Do not state that another track has hookups unless this file says it is confirmed.
