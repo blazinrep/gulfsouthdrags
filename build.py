@@ -1926,6 +1926,9 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(OUT, "assets"))
+    # AdSense ownership verification: ads.txt is a root source file, copied
+    # into the generated site so /ads.txt serves from the site root.
+    shutil.copy(os.path.join(ROOT, "ads.txt"), os.path.join(OUT, "ads.txt"))
 
     write(os.path.join(OUT, "index.html"), build_index(data))
     write(os.path.join(OUT, "winners-circle", "index.html"), build_winners_circle(RACE_RESULTS))
