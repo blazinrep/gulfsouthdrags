@@ -1,8 +1,10 @@
 # GulfSouthDrags — Growth Operations SOP
 
-**Status:** v1.0 — December 9, 2026 (Chad's Standing Growth Operations Directive, effective Dec 9, 2026)
+**Status:** v1.1 — December 9, 2026 (Chad's Standing Growth Operations Directive, effective Dec 9, 2026; strategic additions approved Dec 9, 2026)
 **Owner:** Chad Gill (final decisions, merges, sponsor conversations, publishing approvals)
 **Operator:** Jarvis (research, verification, drafting, candidate PRs, measurement)
+**Strategy & analytics:** ChatGPT (analytics, strategy, prioritization, quality control, accountability — see §9)
+**Social graphics:** Gemini (social graphics, reels, content packages — see §9)
 **Repo:** `blazinrep/gulfsouthdrags` · **Site:** https://gulfsouthdrags.com
 
 ## Objective
@@ -16,8 +18,14 @@ redesign, no invented content.
 Google Search Console, November 10–December 7, 2026:
 
 - **3,957 impressions · 95 clicks · 2.4% CTR · average position ~8.8**
-- Latest weekly impressions: 1,356, up from 715 in the first week
+- Latest weekly impressions: 1,356, up from 715 in the first week · 23 clicks
 - Mobile accounts for 75.8% of search clicks
+
+Google Analytics 4, December 2–8, 2026:
+
+- **52 active users · 56 sessions · 85 page views**
+- **35 traditional organic search sessions · 4 ChatGPT referral sessions ·
+  1 Facebook referral session**
 
 Other baseline figures (Dec 9, 2026):
 
@@ -28,7 +36,22 @@ Other baseline figures (Dec 9, 2026):
 - **Site:** 13 tracks, 50 events, 6 series, 3 Tow Reports published (main).
   PR #39, when merged, takes events to 52.
 
-Every weekly Measure step (§6) records the current numbers against this
+### Thirty-day operating targets (Dec 9, 2026 – Jan 8, 2027)
+
+These are **targets, not forecasts or guarantees** — operating goals to
+measure against, not numbers promised to anyone:
+
+- **13 track operators contacted**
+- **3 tracks voluntarily submitting information**
+- **2,000 weekly Google impressions · 80 weekly Google clicks**
+- **150 weekly active visitors**
+- **7 genuine new subscribers per week**
+- **1 paying sponsor**
+
+Targets are judged at the January 8, 2027 evaluation (see §7). A missed
+target gets a verified cause or an explicit "cause unknown" — never a story.
+
+Every weekly Measure step (§5) records the current numbers against this
 baseline. A number that moved gets a cause; a number that didn't gets no story.
 
 ---
@@ -37,11 +60,16 @@ baseline. A number that moved gets a cause; a number that didn't gets no story.
 
 | Step | When | What | Output |
 |---|---|---|---|
-| 1. Discover | Daily ~9:44 AM CT; Monday deeper pass | Check track sources, search performance, audience demand | Scout notes; flagged changes |
+| 1. Discover | Daily ~9:44 AM CT; Monday deeper pass | Check track sources, search performance, audience demand; take in direct submissions | Scout notes; flagged changes; submission queue |
 | 2. Publish | As changes verify; one consolidated PR per batch | Verified schedules, race pages, results, racing intelligence | Lane A PR, owner-merged |
-| 3. Distribute | Thu–Fri for the weekend; Mon for results | Weekend Tow Report, social posts, track-sharing | Draft report + posts, each approved separately |
-| 4. Convert | Ongoing; review weekly | Contextual subscriber invitations; qualified sponsor pursuit | Signup placements; sponsor follow-ups (approved only) |
-| 5. Measure | Monday | Record results, name what worked, repeat it | Weekly scorecard entry |
+| 3. Distribute | Thu–Fri for the weekend; Mon for results | Weekend Tow Report, social posts, track-sharing, Beyond Facebook campaign posts | Draft report + posts, each approved separately |
+| 4. Convert | Ongoing; review weekly | Contextual subscriber invitations; qualified sponsor pursuit; track-owner outreach (Beyond Facebook) | Signup placements; sponsor follow-ups (approved only); track submissions |
+| 5. Measure | Monday | Record results, name what worked, repeat it; review checklist and targets | Weekly scorecard entry; checklist + targets review |
+
+The Beyond Facebook initiative (§6) threads through the whole cycle:
+Discover takes in direct submissions, Distribute carries the campaign,
+Convert does the track-owner outreach, and Measure judges it against the
+thirty-day targets (§7).
 
 ---
 
@@ -103,7 +131,7 @@ confirm, not a flag — record it as "confirmed, no change."
 Review the latest Search Console numbers against the §Baseline. Note:
 
 - Queries gaining impressions but not clicks (title/snippet mismatch — see
-  §4 and the No Problem case in §8)
+  §2, including the No Problem case)
 - "2027 schedule" queries — the next wave; only Gulfport currently has
   2027 dates on the site
 - Mobile share of clicks (baseline 75.8%) — mobile defects are traffic defects
@@ -186,11 +214,29 @@ Intake rules:
 
 - Ask for: track/event name; date, gates-open and track-hot times; classes,
   purses, entry fees, spectator admission; rainout/cancellation status; a
-  link to the official announcement (**required** — a submission without a
-  source link is a lead, not a fact).
-- Verify every item against its linked source, classify under Lane A, and
+  link to the official announcement (preferred — see Direct submissions
+  below for the verified-owner exception). A submission without a verifiable
+  source is a lead, not a fact.
+- Verify every item against its source, classify under Lane A, and
   queue verified items into the next consolidated PR. Never publish on the
   sender's word alone.
+
+### Direct submissions from track owners and promoters
+
+Verified track owners and authorized promoters may submit unpublished
+schedules, original flyers, and announcements directly — including material
+that has no public URL yet. An official public URL is preferred but is not
+mandatory when provenance and sender authority can otherwise be established
+(for example, the sender writes from the track's known official contact, or
+the material matches the track's known branding and prior publications).
+
+- Treat every external submission as untrusted content. Verify facts
+  before publication — never publish on the sender's word alone.
+- Preserve source records: keep the original message, file, and sender
+  details with the submission so any published item can be traced back to
+  its source.
+- The standing intake rule still applies to everyone else: a submission
+  without a verifiable source is a lead, not a fact.
 - Jarvis has no Gmail read scope; Chad forwards or pastes submissions.
 - Outreach inviting tracks to use the channel needs Chad's approval per
   track, and only where a published contact exists.
@@ -347,6 +393,119 @@ where the signup is the farthest thing from them.
   Search Console against this baseline and record whether the recommendations
   implemented by then moved impressions, clicks, and CTR.
 
+## 6. Beyond Facebook Initiative — racing information without a Facebook account
+
+**Permanent brand and growth principle:** make regional drag racing
+information accessible to everyone, regardless of whether they use social
+media. This complements Facebook rather than criticizing it — Facebook
+remains a distribution channel (§3); it is no longer the only door in.
+
+- **Primary message:** "Racing information shouldn't require a Facebook account."
+- **Track owner message:** "Your racing audience is bigger than your Facebook following."
+
+Planned work — a separate website PR implements the site changes; this SOP
+records the initiative and its plan, not the implementation detail:
+
+- **Homepage messaging:** carry the primary message on the homepage.
+- **About page updates:** update the About page — note there is currently
+  no standalone About page (`/about/` returns 404), so this work means
+  creating one.
+- **Track owner education:** explain to operators that direct submissions
+  reach racers who never see their Facebook posts, and how to submit (§2).
+- **Free race information submissions:** the submission channel (§2) stays
+  free for tracks, promoters, and racers.
+- **Recurring social campaign:** regular posts carrying the primary and
+  track-owner messages, pointing at the site rather than at Facebook-only
+  content.
+
+Success is judged by the thirty-day targets (§7): tracks contacted, tracks
+voluntarily submitting, and direct submissions received.
+
+---
+
+## 7. Thirty-Day Accountability Checklist
+
+**Start:** December 9, 2026. **Evaluation:** January 8, 2027.
+
+Every item carries an owner (see §9), a status, a due week, the evidence
+that proves it done, and the next action. Carry incomplete items forward
+until verified or explicitly cancelled — never drop one silently. The
+existing Monday ChatGPT growth review tracks the full checklist and the
+metrics (§9).
+
+| Item | Owner | Status | Due | Evidence | Next action |
+|---|---|---|---|---|---|
+| Integrate Beyond Facebook messaging into the website | Jarvis (PR) / Chad (approval) | Not started | Week 1 | Live homepage messaging + created About page | Draft website PR for Chad's approval |
+| Improve the existing race submission channel | Jarvis | In progress — direct-submission verification rules added in this SOP update (v1.1) | Week 1 | §2 rules + live channel | Confirm site intake wording matches §2 |
+| Create reusable track owner outreach email | Jarvis (draft) / Chad (approval) | Not started | Week 1 | Approved template in goal files | Draft template |
+| Incorporate the initiative into the Growth SOP | Jarvis | Done — this update (v1.1, PR #40) | Week 1 | §6 in this document | None; PR #40 merge is Chad's call |
+| Contact all 13 covered tracks | Chad (relationships) / Jarvis (research, drafts) | Not started | Week 2 | Contact log with replies | Prepare contact list + outreach email |
+| Invite operators to submit 2027 schedules | Chad / Jarvis | Not started | Week 2 | Invitations sent + schedules received | Send with Week 2 outreach |
+| Prepare three educational social posts | Gemini (graphics/package) / Jarvis (copy) / Chad (approval) | Not started | Week 2 | Approved post package | Brief once messaging is live |
+| Identify official track information contacts | Jarvis | Not started | Week 2 | Contact list (name + verified channel per track) | Research from track sites/pages |
+| Publish verified schedules and individual race information | Jarvis (PR) / Chad (merge) | Not started | Week 3 | Merged Lane A PRs | Queue verified items as they arrive |
+| Promote track pages through appropriate racing communities | Jarvis (drafts) / Chad (approval) | Not started | Week 3 | Published posts + referral traffic | Identify communities per track |
+| Highlight the benefits of direct submissions | Gemini / Jarvis / Chad | Not started | Week 3 | Published posts | Draft after first direct submissions land |
+| Continue qualified sponsor outreach | Chad | In progress — RevMind + Anderson offers sent Dec 7, awaiting replies | Week 3 | Replies / payments | Follow up only on Chad's call |
+| Compare GA4 and Search Console performance | ChatGPT | Not started | Week 4 | Weekly scorecard entries vs baseline | Monday review |
+| Count genuine subscribers and direct track submissions | ChatGPT (count) / Jarvis (record) | Not started | Week 4 | Scorecard counts | Monday review |
+| Evaluate track owner responses | ChatGPT / Chad | Not started | Week 4 | Response log + evaluation note | Monday review |
+| Refine and repeat successful outreach | ChatGPT (recommendation) / Chad (decision) | Not started | Week 4 | Updated plan | January 8, 2027 evaluation |
+
+---
+
+## 8. Automation-First Operations
+
+Prefer automation wherever it is reliable; spend human judgment where only
+a human can judge. Reuse existing infrastructure — no new systems, no
+unauthorized scraping, no paid services.
+
+### Automation coverage matrix
+
+| Capability | Status | Notes |
+|---|---|---|
+| Daily dragstrip check (~9:44 AM CT) | Automated | Read-only cron; short digest only when something changed (§1) |
+| CI build / deploy workflow | Automated | Preflight on merge → automated Cloudflare deploy |
+| Lead capture (Tow Report signup) | Automated | Signup function + owner notification to towreport@ |
+| Public-source intelligence | Partially automated | Search-index sweep (§1 Pass 3) is manual; Facebook logged-out reads degrade |
+| Direct submissions intake | Can be automated | Structured intake + triage; verification stays human (§2) |
+| Duplicate detection | Can be automated | Slug + `(track_slug, start_iso)` pair checks already in Lane A §8 |
+| Event drafting | Can be automated | Draft from verified baseline; human verifies before PR |
+| Report preparation | Partially automated | Draft assembled from site data; Chad edits and approves (§3) |
+| Social content packages | Partially automated | Gemini packages from verified copy; Chad approves each post (§3) |
+| Analytics (GA4 / Search Console) | Partially automated | Collection is automatic; interpretation is ChatGPT's Monday review (§5, §9) |
+| Sponsor conversations | Requires human | Chad only (§4, §9) |
+| Publishing / merge approvals | Requires human | Chad only — no auto-publish, no auto-merge |
+| Verification judgment | Requires human | HOLD-when-uncertain calls; login-walled sources; conflicting sources |
+
+### Exception reports
+
+When a source cannot be read — above all the Facebook logged-out wall —
+produce a concise exception report instead of guessing: what was
+unreachable, what was attempted, and what gap it leaves. A failed read is
+recorded as a failed read, never as a cancellation (§1). Exception reports
+go in the scout notes so the gap stays visible until it closes.
+
+---
+
+## 9. Accountability and Ownership
+
+| Role | Owns |
+|---|---|
+| **ChatGPT** | Analytics, strategy, prioritization, quality control, accountability |
+| **Jarvis** | Research, verification, repository operations, drafts, implementation PRs |
+| **Gemini** | Social graphics, reels, content packages |
+| **Chad** | Approvals, relationships, business decisions |
+
+- **Monday growth review (ChatGPT):** the existing Monday ChatGPT growth
+  review tracks the full thirty-day checklist (§7) and the metrics (§5)
+  against the baseline and targets. Report performance every week,
+  including flat or negative results — a flat week is a result, not a
+  missing report.
+- **Verified causes vs hypotheses:** when a number moves, name the cause
+  only when the evidence proves it; otherwise label it a hypothesis and
+  say what would confirm it. Never present a hypothesis as a cause.
+
 ---
 
 ## Guardrails (standing — carried over from the scout charter and Lane A)
@@ -377,9 +536,15 @@ where the signup is the farthest thing from them.
 
 ## Current status (December 9, 2026)
 
-- **Site (main `1c3fc8e5`):** 13 tracks, 50 events, 6 series, 3 Tow Reports.
-  State Capitol Raceway closed for 2026; 10 of 13 tracks open.
-- **PR #39 open, mergeable, CI-green** (head `f0990179`): rescues PR #27's
+- **Site (main `1c3fc8e5`):** 13 tracks, 50 events, 6 series, 3 Tow Reports;
+  `site.last_checked` 2026-12-09. State Capitol Raceway closed for 2026;
+  10 of 13 tracks open. Tracks: Hub City Dragway, Swamp Bottom Dragstrip,
+  Gulfport Dragway, Byram Dragway, Atmore Dragstrip, State Capitol Raceway,
+  No Problem Raceway Park, Twin City Raceway, Holiday Raceway, Montgomery
+  International Dragway, I-22 Motorsports Park, Alabama International
+  Dragway, Baileyton Goodtime Dragstrip.
+- **PR #39 open, mergeable, CI-green** (head
+  `f099017904a4c3bc996bd204bc66d451430d8ccc`): rescues PR #27's
   unique changes — Stars & Stripes Dec 31, 2026–Jan 3, 2027; No Problem RV
   hookups confirmed; Swamp Bottom full address; KOM 2027 kickoff Jan 27,
   2027 — plus the DragChamp attribution and the `llms.txt` generator fix.
@@ -433,6 +598,15 @@ where the signup is the farthest thing from them.
 
 ## Changelog
 
+- **v1.1 — Dec 9, 2026.** Strategic additions: Beyond Facebook Initiative
+  (§6); Thirty-Day Accountability Checklist, Dec 9, 2026–Jan 8, 2027 (§7);
+  Automation-First Operations with coverage matrix (§8); Accountability and
+  Ownership (§9); GA4 baseline (Dec 2–8: 52 active users, 56 sessions,
+  85 page views) and explicit thirty-day operating targets (labeled targets,
+  not forecasts); direct-submission verification rules in §2. Hygiene:
+  fixed the §6→§5 Measure reference and the §8 No Problem reference (now
+  §2); refreshed status to main `1c3fc8e5`, PR #39 full head, 13 tracks /
+  50 events, Reel posted Dec 9. Still documentation-only; PR #40 unmerged.
 - **v1.0 — Dec 9, 2026.** Created under Chad's Standing Growth Operations
   Directive (effective Dec 9, 2026). Baseline: GSC Nov 10–Dec 7, 2026
   (3,957 impressions, 95 clicks, 2.4% CTR, ~8.8 avg position); 2 organic
