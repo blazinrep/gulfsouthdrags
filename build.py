@@ -422,7 +422,8 @@ def head(title, desc, path, schemas, modified):
 FOOT = """
 <footer class="wrap">
 <p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
-<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a></p>
+<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
 <p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
 <p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
 </footer>
@@ -1875,6 +1876,93 @@ def build_thanks(data):
 </script>
 ''' + FOOT
 
+
+def build_privacy(data):
+    return head(
+        "Privacy Policy — Gulf South Drags",
+        "How Gulf South Drags collects, uses, and protects your information — including Tow Report email signups, partner inquiries, analytics, and planned advertising.",
+        "/privacy/", [], SITE["last_checked"],
+    ) + '''
+<main class="wrap">
+<a class="back" href="/">&larr; Gulf South Drags</a>
+<div class="track-head">
+<h1>Privacy Policy</h1>
+<p class="track-where">Last updated: 10 December 2026</p>
+</div>
+<p class="answer">Gulf South Drags is a race-information site for drag racers in Mississippi, Louisiana, and Alabama. We collect very little about our visitors, we do not sell email addresses or any personal information, and this page describes in plain language what we do collect, why, and what you can do about it. This page describes our practices. It is not legal advice.</p>
+
+<section class="section prose">
+<h2>What this policy covers</h2>
+<p>This policy covers gulfsouthdrags.com — the track listings, event pages, Winner&rsquo;s Circle, Weekend Tow Report pages, and the signup and inquiry forms on the site. It does not cover other websites we link to, such as track websites and Facebook pages. Those sites have their own privacy policies.</p>
+
+<h2>Information we collect</h2>
+<h3>Weekend Tow Report signups</h3>
+<p>When you sign up for the free Weekend Tow Report, we collect your email address and the page you signed up from. We store it in our subscriber database (Cloudflare D1) and sync it to our email provider (Resend) so the Tow Report can be sent to you. We use it only to send you the Tow Report. Your email is not sold, and we do not share your signup information with advertisers or sponsors.</p>
+<h3>Founding Trackside Partner inquiries</h3>
+<p>When you ask about a Founding Trackside Partner spot, we collect your name, business name, email address, website or Facebook page, and your message, plus the page you submitted from. We store it in the same subscriber database and use it only to respond to you about partnership opportunities.</p>
+<h3>Race information sent by email</h3>
+<p>If you send us race information by email at <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a>, we receive whatever you include in that email (typically a track name, dates, times, and a link to the announcement). We use it to verify and publish race information. The race facts we publish (dates, times, purses) are public information about the event, not personal information about you. We do not publish your email address.</p>
+<h3>Analytics</h3>
+<p>We use Google Analytics 4 (measurement ID G-0HMR00W28S) to understand how the site is used — which pages are visited, roughly where visitors come from, and what device or browser they use. Google Analytics uses cookies and collects usage data, including IP addresses and device information, on Google&rsquo;s behalf. We use that aggregated information only to improve the site. We do not use analytics to identify individual visitors.</p>
+<h3>What we do not collect</h3>
+<p>We do not run user accounts, comments, or forums, so we do not collect usernames or passwords. We do not take payments on this site, so we do not collect payment or card information. The site itself does not set any first-party cookies; the only cookies in use today are the ones Google Analytics sets (described above). Our signup forms include a hidden honeypot field to block automated bots; it collects nothing from real visitors, and we do not store visitor IP addresses in our own code.</p>
+
+<h2>How we use the information</h2>
+<ul>
+<li>To send the Weekend Tow Report to subscribers.</li>
+<li>To respond to Founding Trackside Partner inquiries.</li>
+<li>To verify and publish race information sent to us.</li>
+<li>To understand aggregate site traffic and improve the site.</li>
+</ul>
+<p>We do not use your information for any other purpose, and we do not sell it.</p>
+
+<h2>Who we share information with</h2>
+<p>We share information only with the service providers that operate the site:</p>
+<ul>
+<li><strong>Cloudflare</strong> — hosts the site and stores signup and inquiry records in its D1 database.</li>
+<li><strong>Resend</strong> — sends Tow Report emails to subscribers and owner notifications about new signups.</li>
+<li><strong>Google</strong> — provides Analytics (see above) and, when advertising starts, advertising services (see below).</li>
+</ul>
+<p>We do not sell, rent, or trade personal information to anyone, including advertisers and sponsors. A sponsor cannot buy access to our subscriber list.</p>
+
+<h2>Cookies</h2>
+<p>Today, the only cookies on this site are set by Google Analytics, as described above. You can control cookies in your browser settings, including blocking or deleting them. If you block analytics cookies, the site still works.</p>
+
+<h2>Advertising — planned, not yet live</h2>
+<p><strong>We do not currently show ads on this site, and no advertising scripts are installed.</strong> We are preparing to show advertising through Google AdSense. When that starts, this section will describe what actually happens. Here is what we plan:</p>
+<ul>
+<li>Third-party vendors, including Google, use cookies to serve ads based on a user&rsquo;s prior visits to this website or other websites.</li>
+<li>Google&rsquo;s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet.</li>
+<li>Other third-party vendors or ad networks may also serve ads on this site. We will list them here when advertising starts.</li>
+<li>Advertising will appear on race-information, track, event, and results pages. It will not be placed on the Tow Report signup flow or the thank-you page, and it will not displace our direct Founding Trackside Partner placements.</li>
+</ul>
+<p><strong>Opting out of personalized advertising.</strong> You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="noopener">Google Ads Settings</a>. You can also opt out of a third-party vendor&rsquo;s use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info/" rel="noopener">www.aboutads.info</a>, or opt out of participating vendors through the <a href="https://optout.networkadvertising.org/" rel="noopener">Network Advertising Initiative</a>.</p>
+<p><strong>Consent for visitors in Europe.</strong> For visitors in the European Economic Area, the United Kingdom, and Switzerland, we will collect consent before showing personalized ads, using Google&rsquo;s Privacy &amp; Messaging tool — a Google-certified consent management platform. If you do not consent, you will not receive personalized ads. This consent tool is not active yet because no ads are being served; it will be enabled in our AdSense account before advertising starts.</p>
+
+<h2>Your choices</h2>
+<ul>
+<li><strong>Unsubscribe from the Tow Report:</strong> use the unsubscribe link in any Tow Report email, or email us at <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> and ask to be removed.</li>
+<li><strong>Delete your information:</strong> email us at <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> and ask us to delete your signup or inquiry record. We will remove it from our database and from our email provider.</li>
+<li><strong>Opt out of personalized ads:</strong> use Google Ads Settings or aboutads.info, as described above.</li>
+<li><strong>Opt out of analytics:</strong> use your browser settings to block analytics cookies, or install Google&rsquo;s Analytics opt-out add-on.</li>
+</ul>
+
+<h2>How long we keep information</h2>
+<p>We keep Tow Report subscriber and partner inquiry records until you unsubscribe or ask us to delete them. We do not set an automatic deletion date today. Race information sent to us by email is kept in our email inbox for as long as we need it to verify and correct race listings.</p>
+
+<h2>Children&rsquo;s privacy</h2>
+<p>This site is intended for adults interested in drag racing. We do not knowingly collect personal information from children under 13. If you believe a child has signed up for the Tow Report, email us and we will delete the record.</p>
+
+<h2>Changes to this policy</h2>
+<p>We will update this page when our practices change — for example, when advertising starts, the advertising section above will be updated to describe what is actually running. The &ldquo;Last updated&rdquo; date at the top of the page will change with each update. Continued use of the site after a change means you accept the updated policy.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy, or a request to access or delete your information: email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a>.</p>
+</section>
+</main>
+''' + FOOT
+
+
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
@@ -1937,6 +2025,7 @@ def main():
               build_state_hub(data, st))
     write(os.path.join(OUT, "partners", "index.html"), build_partners(data))
     write(os.path.join(OUT, "thanks", "index.html"), build_thanks(data))
+    write(os.path.join(OUT, "privacy", "index.html"), build_privacy(data))
     write(os.path.join(OUT, "tow-report", "index.html"), build_tow_report_index(TOW_REPORTS))
     events_by_slug = {x["slug"]: x for x in data["events"]}
     for r in TOW_REPORTS:
@@ -1955,6 +2044,7 @@ def main():
     urls += [(f"/drag-strips/{STATE_NAME[st].lower()}/", SITE["last_checked"], "0.9")
              for st in ("MS", "AL", "LA")]
     urls += [("/partners/", SITE["last_checked"], "0.5")]
+    urls += [("/privacy/", SITE["last_checked"], "0.5")]
     urls += [("/tow-report/", SITE["last_checked"], "0.8")]
     urls += [("/winners-circle/", SITE["last_checked"], "0.8")]
     urls += [(f'/tow-report/{r["slug"]}/', r.get("checked", r["date"]), "0.7") for r in TOW_REPORTS]
@@ -2036,7 +2126,7 @@ def main():
             '<p class="answer">That link is wrong or the page has moved. '
             '<a href="/">Start from the track list</a>.</p></main>' + FOOT)
 
-    n = 8 + len(TOW_REPORTS) + len(data["tracks"]) + len(data["events"]) + len(SERIES)
+    n = 9 + len(TOW_REPORTS) + len(data["tracks"]) + len(data["events"]) + len(SERIES)
     print(f"Built {n} pages + sitemap, robots.txt, llms.txt, 404 into site/")
 
 
