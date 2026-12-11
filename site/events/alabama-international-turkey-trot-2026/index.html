@@ -2,13 +2,158 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-0HMR00W28S"></script>
+<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
 <script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-0HMR00W28S');
+/* Consent-gated Google tags — Basic Consent Mode.
+   Analytics and advertising consent are respected SEPARATELY:
+   - Google Analytics (gtag.js + GA config) loads when the analytics
+     purpose (analyticsStorage) is allowed, even if advertising is denied.
+   - The AdSense tag loads when the advertising purposes (adStorage,
+     adUserData, adPersonalization) are all allowed, even if analytics
+     is denied.
+   A purpose is allowed when its consent-mode value is GRANTED,
+   NOT_APPLICABLE (EU regulations do not apply to this visitor, e.g. a
+   US visitor — no consent message is shown and the tags load without
+   waiting for a decision), or NOT_CONFIGURED. DENIED or UNKNOWN blocks
+   that purpose's tags. No Google tag loads before Funding Choices
+   reports consent-mode data. Do NOT rely on gtag consent defaults set
+   to 'denied' — the tags are not loaded at all until consent is
+   confirmed for that purpose. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var analyticsLoaded = false;
+  var adsLoaded = false;
+  function purposeAllowed(v) {
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    return v === E.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED;
+  }
+  function consentValues() {
+    try { return window.googlefc.getGoogleConsentModeValues(); } catch (e) { return null; }
+  }
+  function adsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.adStoragePurposeConsentStatus) &&
+           purposeAllowed(s.adUserDataPurposeConsentStatus) &&
+           purposeAllowed(s.adPersonalizationPurposeConsentStatus);
+  }
+  function analyticsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.analyticsStoragePurposeConsentStatus);
+  }
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    var s = consentValues();
+    var adsOk = adsAllowed(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': adsOk ? 'granted' : 'denied',
+      'ad_user_data': adsOk ? 'granted' : 'denied',
+      'ad_personalization': adsOk ? 'granted' : 'denied',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+  }
+  function loadAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function evaluateAndLoad() {
+    var s = consentValues();
+    if (!s) return;
+    if (analyticsAllowed(s)) loadAnalytics();
+    if (adsAllowed(s)) loadAds();
+  }
+  function deleteCookiesMatching(re) {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (re.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  /* Analytics cookies: _ga, _ga_<container>, _gid, _gat. The pattern
+     deliberately excludes _gac* / _gcl* (advertising click cookies). */
+  var ANALYTICS_COOKIE_RE = /^(_ga$|_ga_|_gid|_gat)/;
+  /* Advertising cookies: _gac*, _gcl*, __gads, __gpi, __eoi. */
+  var AD_COOKIE_RE = /^(_gac|_gcl|__gads|__gpi|__eoi)/;
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try { evaluateAndLoad(); } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        var s = consentValues();
+        if (!s) return;
+        var needReload = false;
+        if (analyticsLoaded && !analyticsAllowed(s)) {
+          deleteCookiesMatching(ANALYTICS_COOKIE_RE);
+          needReload = true;
+        }
+        if (adsLoaded && !adsAllowed(s)) {
+          deleteCookiesMatching(AD_COOKIE_RE);
+          needReload = true;
+        }
+        if (needReload) {
+          /* Reload so the page runs with only the still-allowed tags. */
+          window.location.reload();
+        } else {
+          /* No withdrawal — a purpose may have been newly granted. */
+          try { evaluateAndLoad(); } catch (e) { /* ignore */ }
+        }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
 </script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turkey Trot — Friday 20 and Saturday 21 November 2026</title>
 <meta name="description" content="Turkey Trot at Alabama International Dragway, Steele, AL. Friday 20 and Saturday 21 November 2026. Schedule and gate prices.">
@@ -100,7 +245,8 @@ gtag('config', 'G-0HMR00W28S');
 
 <footer class="wrap">
 <p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
-<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a></p>
+<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
 <p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
 <p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
 </footer>
