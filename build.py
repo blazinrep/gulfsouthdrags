@@ -88,14 +88,130 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
            "%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E")
 
 GA_MEASUREMENT_ID = "G-0HMR00W28S"
+ADSENSE_CLIENT = "ca-pub-7308855805307493"
 
-GA_SNIPPET = f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}"></script>
+# Funding Choices (Google Privacy & Messaging CMP) loader + consent-gated
+# Google tags (Basic Consent Mode). The AdSense tag and Google Analytics load
+# ONLY after Funding Choices reports consent granted (or that consent does not
+# apply). Before that, no Google tag loads and no analytics or advertising
+# request is made. The privacy policy page (build_privacy) is excluded from
+# these tags entirely — Google requires the privacy policy URL not to load the
+# Funding Choices tag, the AdSense tag, or any other script needing consent.
+CONSENT_HEAD_TEMPLATE = """<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
 <script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){{dataLayer.push(arguments);}}
-gtag('js', new Date());
-gtag('config', '{GA_MEASUREMENT_ID}');
-</script>"""
+/* Consent-gated Google tags — Basic Consent Mode.
+   The AdSense tag and Google Analytics load ONLY after Funding Choices
+   (Google Privacy & Messaging) reports that consent is granted, or that
+   consent does not apply to this visitor. Before that, no Google tag
+   loads and no analytics or advertising request is made. Do NOT rely on
+   gtag consent defaults set to 'denied' — the tags are not loaded at all
+   until consent is confirmed. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var tagsLoaded = false;
+  function loadGoogleTags() {
+    if (tagsLoaded) return;
+    tagsLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': 'granted',
+      'ad_user_data': 'granted',
+      'ad_personalization': 'granted',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function consentAllowsTags(s) {
+    if (!s) return false;
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    var vals = [
+      s.adStoragePurposeConsentStatus,
+      s.adUserDataPurposeConsentStatus,
+      s.adPersonalizationPurposeConsentStatus,
+      s.analyticsStoragePurposeConsentStatus
+    ];
+    for (var i = 0; i < vals.length; i++) {
+      if (vals[i] === E.CONSENT_MODE_PURPOSE_STATUS_UNKNOWN) return false;
+      if (vals[i] === E.CONSENT_MODE_PURPOSE_STATUS_DENIED) return false;
+    }
+    return true;
+  }
+  function deleteGoogleCookies() {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (/^(_ga|_gid|_gat|_gac|_gcl|__gads|__gpi|__eoi)/.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try {
+        if (consentAllowsTags(window.googlefc.getGoogleConsentModeValues())) {
+          loadGoogleTags();
+        }
+      } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        try {
+          if (!consentAllowsTags(window.googlefc.getGoogleConsentModeValues())) {
+            deleteGoogleCookies();
+            window.location.reload();
+          }
+        } catch (e) { /* ignore */ }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
+</script>
+"""
+CONSENT_HEAD = CONSENT_HEAD_TEMPLATE
 
 
 def _treeline_path(seed, y_base, y_min, y_max, step, jag, width=1200):
@@ -370,7 +486,7 @@ def build_map(tracks):
     return "\n".join(parts)
 
 
-def head(title, desc, path, schemas, modified):
+def head(title, desc, path, schemas, modified, include_tags=True):
     base = f'https://{SITE["domain"]}'
     url = base + path
     blocks = "".join(jsonld(s) for s in schemas if s)
@@ -378,7 +494,7 @@ def head(title, desc, path, schemas, modified):
 <html lang="en">
 <head>
 <meta charset="utf-8">
-{GA_SNIPPET}
+{CONSENT_HEAD if include_tags else ""}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -422,7 +538,7 @@ def head(title, desc, path, schemas, modified):
 FOOT = """
 <footer class="wrap">
 <p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
-<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a></p>
+<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
 <p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
 <p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
 <p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
@@ -1880,14 +1996,14 @@ def build_thanks(data):
 def build_privacy(data):
     return head(
         "Privacy Policy — Gulf South Drags",
-        "How Gulf South Drags collects, uses, and protects your information — including Tow Report email signups, partner inquiries, analytics, and planned advertising.",
-        "/privacy/", [], SITE["last_checked"],
+        "How Gulf South Drags collects, uses, and protects your information — including Tow Report email signups, partner inquiries, analytics, and advertising.",
+        "/privacy/", [], SITE["last_checked"], include_tags=False,
     ) + '''
 <main class="wrap">
 <a class="back" href="/">&larr; Gulf South Drags</a>
 <div class="track-head">
 <h1>Privacy Policy</h1>
-<p class="track-where">Last updated: 10 December 2026</p>
+<p class="track-where">Last updated: 11 December 2026</p>
 </div>
 <p class="answer">Gulf South Drags is a race-information site for drag racers in Mississippi, Louisiana, and Alabama. We collect very little about our visitors, we do not sell email addresses or any personal information, and this page describes in plain language what we do collect, why, and what you can do about it. This page describes our practices. It is not legal advice.</p>
 
@@ -1903,9 +2019,9 @@ def build_privacy(data):
 <h3>Race information sent by email</h3>
 <p>If you send us race information by email at <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a>, we receive whatever you include in that email (typically a track name, dates, times, and a link to the announcement). We use it to verify and publish race information. The race facts we publish (dates, times, purses) are public information about the event, not personal information about you. We do not publish your email address.</p>
 <h3>Analytics</h3>
-<p>We use Google Analytics 4 (measurement ID G-0HMR00W28S) to understand how the site is used — which pages are visited, roughly where visitors come from, and what device or browser they use. Google Analytics uses cookies and collects usage data, including IP addresses and device information, on Google&rsquo;s behalf. We use that aggregated information only to improve the site. We do not use analytics to identify individual visitors.</p>
+<p>We use Google Analytics 4 (measurement ID G-0HMR00W28S) to understand how the site is used — which pages are visited, roughly where visitors come from, and what device or browser they use. Analytics loads only after you consent (see Advertising and consent below), or if consent does not apply to your visit. Before that, no analytics tag loads and no analytics data is collected. Once loaded, Google Analytics uses cookies and collects usage data, including IP addresses and device information, on Google&rsquo;s behalf. We use that aggregated information only to improve the site. We do not use analytics to identify individual visitors. This privacy policy page itself loads no Google tags.</p>
 <h3>What we do not collect</h3>
-<p>We do not run user accounts, comments, or forums, so we do not collect usernames or passwords. We do not take payments on this site, so we do not collect payment or card information. The site itself does not set any first-party cookies; the only cookies in use today are the ones Google Analytics sets (described above). Our signup forms include a hidden honeypot field to block automated bots; it collects nothing from real visitors, and we do not store visitor IP addresses in our own code.</p>
+<p>We do not run user accounts, comments, or forums, so we do not collect usernames or passwords. We do not take payments on this site, so we do not collect payment or card information. The site itself does not set any first-party cookies. Before you consent, the only Google script that loads is the Funding Choices consent tool (see below), which does not set advertising or analytics cookies. After you consent, Google Analytics and Google AdSense may set cookies (described above and below). Our signup forms include a hidden honeypot field to block automated bots; it collects nothing from real visitors, and we do not store visitor IP addresses in our own code.</p>
 
 <h2>How we use the information</h2>
 <ul>
@@ -1926,10 +2042,10 @@ def build_privacy(data):
 <p>We do not sell, rent, or trade personal information to anyone, including advertisers and sponsors. A sponsor cannot buy access to our subscriber list.</p>
 
 <h2>Cookies</h2>
-<p>Today, the only cookies on this site are set by Google Analytics, as described above. You can control cookies in your browser settings, including blocking or deleting them. If you block analytics cookies, the site still works.</p>
+<p>Before you consent, no Google Analytics or advertising cookies are set, because those tags do not load at all. The Funding Choices consent tool (Google Privacy &amp; Messaging) loads on every page except this privacy policy page, so visitors in the European Economic Area, the United Kingdom, and Switzerland can be asked for consent. After you consent, Google Analytics and Google AdSense may set cookies. You can control cookies in your browser settings, including blocking or deleting them. If you block analytics cookies, the site still works. To withdraw or change your consent, use the &ldquo;Privacy settings&rdquo; link in the footer of any page.</p>
 
-<h2>Advertising — planned, not yet live</h2>
-<p><strong>We do not currently show ads on this site, and no advertising scripts are installed.</strong> We are preparing to show advertising through Google AdSense. When that starts, this section will describe what actually happens. Here is what we plan:</p>
+<h2>Advertising and consent</h2>
+<p><strong>The Google AdSense tag and Google Analytics are installed on this site, but they do not load until you consent.</strong> We use Google&rsquo;s Privacy &amp; Messaging tool (Funding Choices), a Google-certified consent management platform, to ask visitors in the European Economic Area, the United Kingdom, and Switzerland for consent before any advertising or analytics tag loads. If you do not consent, those tags never load, no advertising or analytics cookies are set, and no personalized ads are shown to you. If consent does not apply to your visit, the tags load without asking. Auto Ads is disabled, and <strong>no ad units are placed on the site yet, so no ads are shown at all right now</strong> — the tag is installed so the consent flow works, and ad units will be added later. When ads do appear, they will be on race-information, track, event, and results pages. They will not be placed on the Tow Report signup flow or the thank-you page, and they will not displace our direct Founding Trackside Partner placements. Here is what applies once ads are shown:</p>
 <ul>
 <li>Third-party vendors, including Google, use cookies to serve ads based on a user&rsquo;s prior visits to this website or other websites.</li>
 <li>Google&rsquo;s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet.</li>
@@ -1937,12 +2053,13 @@ def build_privacy(data):
 <li>Advertising will appear on race-information, track, event, and results pages. It will not be placed on the Tow Report signup flow or the thank-you page, and it will not displace our direct Founding Trackside Partner placements.</li>
 </ul>
 <p><strong>Opting out of personalized advertising.</strong> You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="noopener">Google Ads Settings</a>. You can also opt out of a third-party vendor&rsquo;s use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info/" rel="noopener">www.aboutads.info</a>, or opt out of participating vendors through the <a href="https://optout.networkadvertising.org/" rel="noopener">Network Advertising Initiative</a>.</p>
-<p><strong>Consent for visitors in Europe.</strong> For visitors in the European Economic Area, the United Kingdom, and Switzerland, we will collect consent before showing personalized ads, using Google&rsquo;s Privacy &amp; Messaging tool — a Google-certified consent management platform. If you do not consent, you will not receive personalized ads. This consent tool is not active yet because no ads are being served; it will be enabled in our AdSense account before advertising starts.</p>
+<p><strong>Withdrawing or changing your consent.</strong> Use the &ldquo;Privacy settings&rdquo; link in the footer of any page to re-open the consent message and change or withdraw your choice. Withdrawing stops further collection: we delete the Google Analytics and advertising cookies and reload the page so it runs with those tags unloaded.</p>
 
 <h2>Your choices</h2>
 <ul>
 <li><strong>Unsubscribe from the Tow Report:</strong> use the unsubscribe link in any Tow Report email, or email us at <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> and ask to be removed.</li>
 <li><strong>Delete your information:</strong> email us at <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> and ask us to delete your signup or inquiry record. We will remove it from our database and from our email provider.</li>
+<li><strong>Change or withdraw your consent:</strong> use the &ldquo;Privacy settings&rdquo; link in the footer of any page to re-open the consent message and change or withdraw your choice. Withdrawing deletes the Google Analytics and advertising cookies and reloads the page with those tags unloaded.</li>
 <li><strong>Opt out of personalized ads:</strong> use Google Ads Settings or aboutads.info, as described above.</li>
 <li><strong>Opt out of analytics:</strong> use your browser settings to block analytics cookies, or install Google&rsquo;s Analytics opt-out add-on.</li>
 </ul>
@@ -1954,7 +2071,7 @@ def build_privacy(data):
 <p>This site is intended for adults interested in drag racing. We do not knowingly collect personal information from children under 13. If you believe a child has signed up for the Tow Report, email us and we will delete the record.</p>
 
 <h2>Changes to this policy</h2>
-<p>We will update this page when our practices change — for example, when advertising starts, the advertising section above will be updated to describe what is actually running. The &ldquo;Last updated&rdquo; date at the top of the page will change with each update. Continued use of the site after a change means you accept the updated policy.</p>
+<p>We will update this page when our practices change — for example, when ad units are placed and ads begin to appear, the advertising section above will be updated to describe what is actually running. The &ldquo;Last updated&rdquo; date at the top of the page will change with each update. Continued use of the site after a change means you accept the updated policy.</p>
 
 <h2>Contact</h2>
 <p>Questions about this policy, or a request to access or delete your information: email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a>.</p>
