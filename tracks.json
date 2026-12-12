@@ -3,7 +3,7 @@
   "anchor": "Hattiesburg, MS",
   "description": "Drag races near you in Mississippi, Louisiana and Alabama — this weekend's races, drag strips, schedules and the date each listing was last checked.",
   "domain": "gulfsouthdrags.com",
-  "last_checked": "2026-12-09",
+  "last_checked": "2026-12-12",
   "name": "Gulf South Drags",
   "tagline": "Every drag strip in Mississippi, Louisiana and Alabama. Checked every week."
  },
@@ -85,13 +85,13 @@
    "name": "Swamp Bottom Dragstrip",
    "notes": "Opened September 5–6, 2026. Built on more than 300 acres of former timber land by owners Bradley and Tawan Reid, after about two years of work. Facility includes a quarter-mile concrete surface, viewing tower, grandstands, restrooms and parking. Joined the NHRA Member Track Network in July 2026, which makes it eligible to run the NHRA Summit Racing E.T. Series presented by Hoosier, the Summit Jr. Drag Racing League, NHRA Street Legal and Jr. Street. Opening weekend was deliberately test and tune plus grudge racing, to lay rubber on fresh concrete before points racing begins.",
    "phone": "601-810-6655 / 601-248-3143",
-   "race_days": "Most recent race: TNT/Grudge Racing, Saturday 21 November 2026 — gates open 11 AM, track hot 12 PM, staging lanes close 7 PM. Closed through Friday 11 December 2026; back open Saturday 12 December 2026: Christmas Bike Race (gates 10 AM, kids bike race 11 AM, track hot 1 PM) plus Christmas Race, All on 28s, $2,500 to win.",
+   "race_days": "Most recent race: TNT/Grudge Racing, Saturday 21 November 2026 — gates open 11 AM, track hot 12 PM, staging lanes close 7 PM. The Saturday 12 December 2026 Christmas Bike Race and Christmas Race were cancelled on the morning of 12 December because of rain forecast for after lunch; no reschedule date was announced in the track's post.",
    "sanction": "NHRA Member Track — South Central (Division 4)",
    "slug": "swamp-bottom-dragstrip",
    "state": "MS",
    "status": "open",
    "surface": "Concrete",
-   "verified": "2026-12-07",
+   "verified": "2026-12-12",
    "website": "https://swampbottomdragstrip.com/",
    "meta_title": "Swamp Bottom Dragstrip — Schedule & Results | Columbia, MS",
    "meta_description": "Swamp Bottom Dragstrip in Columbia, MS — NHRA quarter-mile concrete track. Schedule, race days and results; most recent race Nov 7, 2026."
@@ -2393,7 +2393,7 @@
   {
    "city": "Columbia",
    "dates": "Saturday 12 December 2026",
-   "detail": "Swamp Bottom Dragstrip reopens Saturday, December 12 — its last event of the year, after closing through December 11 — with two same-day happenings. Christmas Bike Race: gates open 10:00 AM, kids bike race 11:00 AM, track hot 1:00 PM; entry fee $20 for ages 13 and up, 12 and under get in free. Christmas Race (car classes, sponsored by OBR Trucking): All on 28s, 1st place $2,500, 2nd place $500; Fastest Street Car class $400 / $100. No separate start time was published for the car classes; the day's schedule is gates 10:00 AM, track hot 1:00 PM.",
+   "detail": "Swamp Bottom Dragstrip reopens Saturday, December 12 — its last event of the year, after closing through December 11 — with two same-day happenings. Christmas Bike Race: gates open 10:00 AM, kids bike race 11:00 AM, track hot 1:00 PM; entry fee $20 for ages 13 and up, 12 and under get in free. Christmas Race (car classes, sponsored by OBR Trucking): All on 28s, 1st place $2,500, 2nd place $500; Fastest Street Car class $400 / $100. No separate start time was published for the car classes; the day's schedule is gates 10:00 AM, track hot 1:00 PM.\n\nCancelled 12 December 2026: the track announced on the morning of Saturday, December 12 that the day's races were cancelled because of rain coming after lunch. No reschedule date was announced in that post.",
    "end_iso": "2026-12-12",
    "event_type": "other",
    "major_event": false,
@@ -2428,13 +2428,18 @@
    ],
    "series_slugs": [],
    "slug": "swamp-bottom-christmas-bike-race-2026",
-   "source": "Swamp Bottom Dragstrip official Facebook post, 4 December 2026, 9:56 AM (full caption text; both flyers read in full 7 December 2026: Christmas Bike Race flyer and Christmas Race flyer, All on 28s, 1st $2,500, 2nd $500, OBR Trucking, Fastest Street Car $400/$100).",
+   "source": "Swamp Bottom Dragstrip official Facebook post, 4 December 2026, 9:56 AM (full caption text; both flyers read in full 7 December 2026: Christmas Bike Race flyer and Christmas Race flyer, All on 28s, 1st $2,500, 2nd $500, OBR Trucking, Fastest Street Car $400/$100). Cancellation from Swamp Bottom Dragstrip official Facebook post, 12 December 2026, 7:30 AM.",
    "start_iso": "2026-12-12",
    "state": "MS",
-   "summary": "Swamp Bottom Dragstrip reopens Saturday, December 12 with a Christmas Bike Race (gates 10 AM, kids bike race 11 AM, track hot 1 PM, $20 entry) plus a Christmas Race, All on 28s, $2,500 to win.",
+   "summary": "CANCELLED — Swamp Bottom Dragstrip's Saturday, December 12 Christmas Bike Race and Christmas Race were cancelled on the morning of December 12 because of rain forecast for after lunch. No reschedule date was announced.",
    "track_name": "Swamp Bottom Dragstrip",
    "track_slug": "swamp-bottom-dragstrip",
-   "verified": "2026-12-07"
+   "verified": "2026-12-12",
+   "alert": {
+    "label": "CANCELLED",
+    "headline": "Cancelled — rain forecast, Saturday 12 December",
+    "detail": "Swamp Bottom Dragstrip cancelled its Saturday 12 December 2026 races (Christmas Bike Race and Christmas Race) on the morning of 12 December because of rain forecast for after lunch. No reschedule date was announced in the post."
+   }
   },
   {
    "city": "Gulfport",
