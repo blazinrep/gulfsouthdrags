@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script>
+/* Consent-gated Google tags — Basic Consent Mode.
+   Analytics and advertising consent are respected SEPARATELY:
+   - Google Analytics (gtag.js + GA config) loads when the analytics
+     purpose (analyticsStorage) is allowed, even if advertising is denied.
+   - The AdSense tag loads when the advertising purposes (adStorage,
+     adUserData, adPersonalization) are all allowed, even if analytics
+     is denied.
+   A purpose is allowed when its consent-mode value is GRANTED,
+   NOT_APPLICABLE (EU regulations do not apply to this visitor, e.g. a
+   US visitor — no consent message is shown and the tags load without
+   waiting for a decision), or NOT_CONFIGURED. DENIED or UNKNOWN blocks
+   that purpose's tags. No Google tag loads before Funding Choices
+   reports consent-mode data. Do NOT rely on gtag consent defaults set
+   to 'denied' — the tags are not loaded at all until consent is
+   confirmed for that purpose. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var analyticsLoaded = false;
+  var adsLoaded = false;
+  function purposeAllowed(v) {
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    return v === E.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED;
+  }
+  function consentValues() {
+    try { return window.googlefc.getGoogleConsentModeValues(); } catch (e) { return null; }
+  }
+  function adsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.adStoragePurposeConsentStatus) &&
+           purposeAllowed(s.adUserDataPurposeConsentStatus) &&
+           purposeAllowed(s.adPersonalizationPurposeConsentStatus);
+  }
+  function analyticsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.analyticsStoragePurposeConsentStatus);
+  }
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    var s = consentValues();
+    var adsOk = adsAllowed(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': adsOk ? 'granted' : 'denied',
+      'ad_user_data': adsOk ? 'granted' : 'denied',
+      'ad_personalization': adsOk ? 'granted' : 'denied',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+  }
+  function loadAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function evaluateAndLoad() {
+    var s = consentValues();
+    if (!s) return;
+    if (analyticsAllowed(s)) loadAnalytics();
+    if (adsAllowed(s)) loadAds();
+  }
+  function deleteCookiesMatching(re) {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (re.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  /* Analytics cookies: _ga, _ga_<container>, _gid, _gat. The pattern
+     deliberately excludes _gac* / _gcl* (advertising click cookies). */
+  var ANALYTICS_COOKIE_RE = /^(_ga$|_ga_|_gid|_gat)/;
+  /* Advertising cookies: _gac*, _gcl*, __gads, __gpi, __eoi. */
+  var AD_COOKIE_RE = /^(_gac|_gcl|__gads|__gpi|__eoi)/;
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try { evaluateAndLoad(); } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        var s = consentValues();
+        if (!s) return;
+        var needReload = false;
+        if (analyticsLoaded && !analyticsAllowed(s)) {
+          deleteCookiesMatching(ANALYTICS_COOKIE_RE);
+          needReload = true;
+        }
+        if (adsLoaded && !adsAllowed(s)) {
+          deleteCookiesMatching(AD_COOKIE_RE);
+          needReload = true;
+        }
+        if (needReload) {
+          /* Reload so the page runs with only the still-allowed tags. */
+          window.location.reload();
+        } else {
+          /* No withdrawal — a purpose may have been newly granted. */
+          try { evaluateAndLoad(); } catch (e) { /* ignore */ }
+        }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekend Tow Report #4 - Gulf South Drags</title>
+<meta name="description" content="Swamp Bottom cancelled today&#x27;s Christmas Bike Race and Christmas Race this morning. No Gulfport cancellation announced as of midday Saturday; rain is falling with heavy rain tonight and Sunday showers. Christmas on the Coast runs Dec 17–21.">
+<link rel="canonical" href="https://gulfsouthdrags.com/tow-report/edition-4/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gulf South Drags">
+<meta property="og:title" content="Weekend Tow Report #4 - Gulf South Drags">
+<meta property="og:description" content="Swamp Bottom cancelled today&#x27;s Christmas Bike Race and Christmas Race this morning. No Gulfport cancellation announced as of midday Saturday; rain is falling with heavy rain tonight and Sunday showers. Christmas on the Coast runs Dec 17–21.">
+<meta property="og:url" content="https://gulfsouthdrags.com/tow-report/edition-4/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Weekend Tow Report #4 - Gulf South Drags">
+<meta name="twitter:description" content="Swamp Bottom cancelled today&#x27;s Christmas Bike Race and Christmas Race this morning. No Gulfport cancellation announced as of midday Saturday; rain is falling with heavy rain tonight and Sunday showers. Christmas on the Coast runs Dec 17–21.">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Gulf South Drags">
+<meta property="article:modified_time" content="2026-12-12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261030-tow-signup-hero">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Crect width='26' height='64' fill='%2314181c'/%3E%3Ccircle cx='6' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='13' cy='26' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='40' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14181c">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Weekend Tow Report #4","datePublished":"2026-12-12","dateModified":"2026-12-12","author":{"@type":"Organization","name":"Gulf South Drags"},"publisher":{"@type":"Organization","name":"Gulf South Drags"},"mainEntityOfPage":"https://gulfsouthdrags.com/tow-report/edition-4/","description":"Swamp Bottom cancelled today's Christmas Bike Race and Christmas Race this morning. No Gulfport cancellation announced as of midday Saturday; rain is falling with heavy rain tonight and Sunday showers. Christmas on the Coast runs Dec 17–21."}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Weekend Tow Report","item":"https://gulfsouthdrags.com/tow-report/"},{"@type":"ListItem","position":2,"name":"Weekend Tow Report #4","item":"https://gulfsouthdrags.com/tow-report/edition-4/"}]}</script>
+</head>
+<body>
+<header class="masthead wrap">
+<a class="wordmark" href="/"><svg class="tree" viewBox="0 0 26 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect x="10" y="0" width="6" height="64" rx="1" fill="#0d1114"/>
+<circle cx="6" cy="6" r="3.4" fill="#ffc94f"/><circle cx="20" cy="6" r="3.4" fill="#ffc94f"/>
+<circle cx="6" cy="15" r="3.4" fill="#ffc94f"/><circle cx="20" cy="15" r="3.4" fill="#ffc94f"/>
+<circle cx="13" cy="26" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="37" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="48" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="59" r="4.9" fill="#3ceb72"/>
+</svg><span class="wm-text">Gulf South<em>Drags</em></span></a>
+<nav class="topnav">
+<a href="/#race-next">Race next</a>
+<a href="/tow-report/">Tow report</a>
+<a href="/winners-circle/">Winners</a>
+<a href="/#tracks">Tracks</a>
+<a href="/#intel">Racer intel</a>
+<a href="/#series-list">Series</a>
+</nav>
+<span class="stamp">Checked <time datetime="2026-12-12">12 December 2026</time></span>
+</header>
+
+<main class="wrap tow-report-page">
+<a class="back" href="/tow-report/">&larr; Weekend Tow Report archive</a>
+<section class="tow-web-hero tow-web-hero-edition">
+<div class="tow-web-banner-frame">
+<img class="tow-web-banner" src="/assets/gulfsouthdrags-homepage-banner.png" width="2032" height="774"
+     alt="Gulf South Drags — Know Before You Tow." loading="eager" fetchpriority="high" decoding="async">
+</div>
+<div class="tow-web-hero-copy">
+<span class="tow-report-kicker">Weekend Tow Report &middot; Edition #4</span>
+<h1>Weekend Tow Report #4</h1>
+<p class="tow-web-subject">Swamp Bottom cancels Saturday — Gulfport Nationals race the rain</p>
+<p>Swamp Bottom cancelled today&#x27;s Christmas Bike Race and Christmas Race this morning. No Gulfport cancellation announced as of midday Saturday; rain is falling with heavy rain tonight and Sunday showers. Christmas on the Coast runs Dec 17–21.</p>
+<p class="tow-report-meta">Published 12 December 2026 &middot; Checked 12 December 2026</p>
+<p class="tow-web-trust"><strong>Sponsors can buy exposure.</strong> Nobody can buy the truth.</p>
+</div>
+</section>
+<section class="event-alert tow-report-alert">
+<div class="event-alert-top"><span class="event-alert-icon" aria-hidden="true">!</span><span class="event-alert-label">CANCELLED — SWAMP BOTTOM</span></div>
+<strong class="event-alert-headline">SWAMP BOTTOM CHRISTMAS RACES CANCELLED TODAY, DEC 12</strong>
+<p>Swamp Bottom Dragstrip cancelled today&#x27;s Christmas Bike Race and Christmas Race this morning (track post 7:30 AM CT, December 12) ahead of rain after lunch. No reschedule has been announced. That was to be Swamp Bottom&#x27;s last event of the year. Do not tow to Swamp Bottom today — confirm any reschedule with the track before towing.</p>
+<ul><li>Cancelled: Christmas Bike Race and Christmas Race, Saturday December 12, 2026.</li><li>Track announcement posted 7:30 AM CT December 12; rain after lunch.</li><li>No reschedule announced as of the December 12 midday check.</li><li>Swamp Bottom&#x27;s last scheduled event of 2026.</li></ul>
+<p><a class="btn" href="/events/swamp-bottom-christmas-bike-race-2026/">View race intel &rarr;</a></p>
+</section>
+<section class="section"><h2>Race next</h2><div class="tow-race-list"><a class="tow-race-row" href="/events/jr-dragster-5ft-trophy-nationals-2026/"><span class="tow-race-date">DEC 12–13</span><span><strong>Jr Dragster 5ft Trophy Nationals — KOC Event 7. Racing from 8 AM, Juniors first. No official cancellation or schedule change announced as of midday Dec 12; rain falling, heavy rain tonight — recheck the track before towing</strong><small>Gulfport Dragway - Gulfport, MS</small></span></a><a class="tow-race-row" href="/events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/"><span class="tow-race-date">DEC 17–21</span><span><strong>5th Annual KOC Jr. Dragster Christmas on the Coast</strong><small>Gulfport Dragway - Gulfport, MS</small></span></a><a class="tow-race-row" href="/events/gulfport-import-face-off-2027/"><span class="tow-race-date">JAN 10</span><span><strong>Import Face Off — car show, drag racing, 2-step, burnout contest, low car limbo. Tickets live</strong><small>Gulfport Dragway - Gulfport, MS</small></span></a><a class="tow-race-row" href="/events/gulfport-swap-meet-2027/"><span class="tow-race-date">FEB 12–13</span><span><strong>1st Annual Swap Meet — free admission, $20 vendor/car corral</strong><small>Gulfport Dragway - Gulfport, MS</small></span></a></div></section>
+<section class="section tow-feature-block">
+<span class="tow-report-kicker">DECEMBER 12–13 — GULFPORT</span><h2>Jr. Dragster Nationals vs. the weather</h2><p>Correction to Issue #3: the Jr. Dragster 5ft Trophy Nationals (KOC Event 7) did not run Dec 4–6; Gulfport Dragway rescheduled the event to Dec 11–13, 2026 for the weather. Test N Tune ran Friday Dec 11, 6 PM; racing Saturday Dec 12 and Sunday Dec 13 from 8 AM, Junior Dragsters first. Class and purse details have not been announced — confirm with the promoter or Gulfport Dragway. As of our midday Saturday check of Gulfport Dragway&#x27;s official page (most recent post Dec 9), no cancellation, postponement, rain delay, or schedule change for this weekend had been announced. Weather checked midday Dec 12 (weather.com Gulfport hourly): rain showers already falling Saturday afternoon, rain likely from 4 PM with heavy rain through the evening (about 3 inches forecast for the day); Sunday starts with showers around the 8 AM start (about 45%), tapering late morning. That is a forecast, not a track call — recheck Gulfport Dragway before you tow Sunday. Last weekend, Dec 5–6, three tracks ran: Mobile International Dragway&#x27;s Final Meltdown (28X $6,000 on top), Holiday Raceway&#x27;s Wreck the Halls ($500 winner-takes-all), and No Problem Raceway Park&#x27;s No Disrespect (Anything on 28s $5,000 to win). Winners from all three remain unconfirmed — no results posts were visible as of the December 7 check. Alabama International posted its Nov 20–21 BOGO Turkey Trot winners Dec 8: BTE converter — Pro Kaden Harrill, Footbrake Chris Hester; ProMaxx/Bullet — Pro Jonthan Wigley, Footbrake Ryan Gleghorn; best appearing — Pro Brad Jones, Footbrake Cadence Lott, Juniors Chloe Pass, with best-losing-package and entry winners across Redstone, K&amp;R, Big Pimpin Motorsports, Alliance Racewear, DragCoverage, and Gleghorn Racing Series.</p><ul><li>Nationals: Sat Dec 12 and Sun Dec 13, racing from 8 AM, Junior Dragsters first. Classes/purses unannounced.</li><li>No Gulfport cancellation or schedule change announced as of the Dec 12 midday official-page check.</li><li>Gulfport weather: rain Saturday afternoon into heavy rain tonight; Sunday showers around 8 AM, tapering late morning. Recheck before towing.</li><li>Dec 5–6 winners (Mobile, Holiday, No Problem) remain unconfirmed.</li></ul>
+<p><a class="btn" href="/events/jr-dragster-5ft-trophy-nationals-2026/">View Gulfport intel &rarr;</a></p>
+</section>
+<section class="tow-report-intel">
+<span class="tow-report-kicker">Racer intel &middot; clarification pending</span><h2>Questions racers are asking</h2><ul><li>Jr. Dragster Nationals, Dec 12–13: class and purse details have not been announced. Confirm with the promoter or Gulfport Dragway. No official weather call had been posted as of midday Dec 12 — recheck the track before towing Sunday.</li><li>Import Face Off date: Gulfport&#x27;s Dec 5 post said Saturday Dec 12, but the official ticket page lists Sunday, January 10, 2027, 9 AM–5 PM. Do not tow to Gulfport today for Import Face Off; Jan 10 is the ticketed date.</li><li>Christmas on the Coast, Dec 17–21 vs. Trophy Nationals, Dec 12–13: two separate Gulfport events. The Nationals are KOC Event 7; Christmas on the Coast is the 5th Annual, a different week.</li><li>Dec 5–6 results: winners from Mobile&#x27;s Final Meltdown, Holiday&#x27;s Wreck the Halls, and No Problem&#x27;s No Disrespect are unconfirmed — no results posts were visible as of the December 7 check.</li><li>Mobile International Dragway: still not a GulfSouthDrags track — whether to add it as the 14th track is an open decision. Verify directly with the track before you tow.</li><li>Turkey Beach Bash Sunday, Nov 29: results remain unconfirmed — no results post was visible as of the December 7 check.</li></ul>
+</section>
+<section class="section">
+<span class="tow-report-kicker tow-blue-kicker">LOOKING AHEAD — DEC 17–21</span><h2>Christmas on the Coast preview</h2><p>Next up at Gulfport Dragway: the 5th Annual KOC Jr. Dragster Christmas on the Coast, December 17–21, 2026. Gulfport&#x27;s Dec 6 post was counting down 11 days to the event. It is a separate annual event from this weekend&#x27;s Trophy Nationals (KOC Event 7) — two distinct Jr. Dragster weekends back to back, do not confuse them. After Christmas: Import Face Off returns Sunday, January 10, 2027 (tickets live; DJ, vendors, 2-step, burnout contest, low car limbo; drag racing is non-competition test-n-tune/grudge only), and the 1st Annual Swap Meet runs February 12–13, 2027 (free admission, $20 vendor/car corral). Track news: Gulfport Dragway added two new track sponsors this month — Anderson Insurance, LLC (Dec 5) and Dyess Real Estate (Dec 6).</p>
+<p><a href="/events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/"><strong>View Gulfport intel &rarr;</strong></a></p>
+</section>
+<aside class="founding-partner wrap" aria-label="Founding Trackside Partner opportunity">
+<div>
+<span class="partner-kicker">Founding Trackside Partner</span>
+<strong>Reach racers while they are deciding where to tow.</strong>
+<p>Three founding partner positions are opening for Gulf South racing businesses.</p>
+</div>
+<a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
+</aside>
+<section class="tow-report tow-report-compact" id="tow-report">
+<div class="tow-report-inner">
+<div class="tow-report-copy">
+<span class="tow-report-kicker">Know before you tow</span>
+<h2>Get the Weekend Tow Report</h2>
+<p>Confirmed races, schedule changes and the things worth checking before you hook up the trailer.</p>
+</div>
+<div class="tow-report-form-wrap">
+<form class="lead-form" method="post" action="/api/lead">
+<input type="hidden" name="kind" value="tow_report">
+<input type="hidden" name="source" value="tow-report-edition-4">
+<input class="hp-field" type="text" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<label class="sr-only" for="lead-email-tow-report-edition-4">Email address</label>
+<input id="lead-email-tow-report-edition-4" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+<button class="btn" type="submit">Send me the Tow Report</button>
+</form>
+<p class="lead-note">Free. No generic racing-news blast — just useful Gulf South tow intel. Your email is not sold.</p>
+</div>
+</div>
+</section>
+<section class="correction"><h2>How this report works</h2><p>We publish what we can verify and mark what we cannot. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
+</main>
+
+<footer class="wrap">
+<p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
+<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
+<p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
+<p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
+</footer>
+</body>
+</html>
