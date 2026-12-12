@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script>
+/* Consent-gated Google tags — Basic Consent Mode.
+   Analytics and advertising consent are respected SEPARATELY:
+   - Google Analytics (gtag.js + GA config) loads when the analytics
+     purpose (analyticsStorage) is allowed, even if advertising is denied.
+   - The AdSense tag loads when the advertising purposes (adStorage,
+     adUserData, adPersonalization) are all allowed, even if analytics
+     is denied.
+   A purpose is allowed when its consent-mode value is GRANTED,
+   NOT_APPLICABLE (EU regulations do not apply to this visitor, e.g. a
+   US visitor — no consent message is shown and the tags load without
+   waiting for a decision), or NOT_CONFIGURED. DENIED or UNKNOWN blocks
+   that purpose's tags. No Google tag loads before Funding Choices
+   reports consent-mode data. Do NOT rely on gtag consent defaults set
+   to 'denied' — the tags are not loaded at all until consent is
+   confirmed for that purpose. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var analyticsLoaded = false;
+  var adsLoaded = false;
+  function purposeAllowed(v) {
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    return v === E.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED;
+  }
+  function consentValues() {
+    try { return window.googlefc.getGoogleConsentModeValues(); } catch (e) { return null; }
+  }
+  function adsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.adStoragePurposeConsentStatus) &&
+           purposeAllowed(s.adUserDataPurposeConsentStatus) &&
+           purposeAllowed(s.adPersonalizationPurposeConsentStatus);
+  }
+  function analyticsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.analyticsStoragePurposeConsentStatus);
+  }
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    var s = consentValues();
+    var adsOk = adsAllowed(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': adsOk ? 'granted' : 'denied',
+      'ad_user_data': adsOk ? 'granted' : 'denied',
+      'ad_personalization': adsOk ? 'granted' : 'denied',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+  }
+  function loadAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function evaluateAndLoad() {
+    var s = consentValues();
+    if (!s) return;
+    if (analyticsAllowed(s)) loadAnalytics();
+    if (adsAllowed(s)) loadAds();
+  }
+  function deleteCookiesMatching(re) {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (re.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  /* Analytics cookies: _ga, _ga_<container>, _gid, _gat. The pattern
+     deliberately excludes _gac* / _gcl* (advertising click cookies). */
+  var ANALYTICS_COOKIE_RE = /^(_ga$|_ga_|_gid|_gat)/;
+  /* Advertising cookies: _gac*, _gcl*, __gads, __gpi, __eoi. */
+  var AD_COOKIE_RE = /^(_gac|_gcl|__gads|__gpi|__eoi)/;
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try { evaluateAndLoad(); } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        var s = consentValues();
+        if (!s) return;
+        var needReload = false;
+        if (analyticsLoaded && !analyticsAllowed(s)) {
+          deleteCookiesMatching(ANALYTICS_COOKIE_RE);
+          needReload = true;
+        }
+        if (adsLoaded && !adsAllowed(s)) {
+          deleteCookiesMatching(AD_COOKIE_RE);
+          needReload = true;
+        }
+        if (needReload) {
+          /* Reload so the page runs with only the still-allowed tags. */
+          window.location.reload();
+        } else {
+          /* No withdrawal — a purpose may have been newly granted. */
+          try { evaluateAndLoad(); } catch (e) { /* ignore */ }
+        }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular — Thursday 31 December 2026 to Sunday 3 January 2027</title>
+<meta name="description" content="SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular at Gulfport Dragway, Gulfport, MS. Thursday 31 December 2026 to Sunday 3 January 2027. Schedule and gate prices.">
+<link rel="canonical" href="https://gulfsouthdrags.com/events/gulfport-great-american-stars-and-stripes-2027/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gulf South Drags">
+<meta property="og:title" content="SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular — Thursday 31 December 2026 to Sunday 3 January 2027">
+<meta property="og:description" content="SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular at Gulfport Dragway, Gulfport, MS. Thursday 31 December 2026 to Sunday 3 January 2027. Schedule and gate prices.">
+<meta property="og:url" content="https://gulfsouthdrags.com/events/gulfport-great-american-stars-and-stripes-2027/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular — Thursday 31 December 2026 to Sunday 3 January 2027">
+<meta name="twitter:description" content="SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular at Gulfport Dragway, Gulfport, MS. Thursday 31 December 2026 to Sunday 3 January 2027. Schedule and gate prices.">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Gulf South Drags">
+<meta property="article:modified_time" content="2026-12-09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261030-tow-signup-hero">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Crect width='26' height='64' fill='%2314181c'/%3E%3Ccircle cx='6' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='13' cy='26' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='40' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14181c">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsEvent","name":"SDPC Raceshop Great American Stars & Stripes New Year's Spectacular","startDate":"2026-12-31","endDate":"2027-01-03","eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","description":"The SDPC Raceshop Great American Stars & Stripes New Year's Spectacular comes to Gulfport Dragway, December 31, 2026–January 3, 2027: BOGO weekend entry, Top Bulb 6 shots at $10,000, No-Box 6 shots at $4,000, Jr Dragster twin $1,000s. Thursday kicks off with a $40 Test N' Tune and the Out the Gate Gamblers.","url":"https://gulfsouthdrags.com/events/gulfport-great-american-stars-and-stripes-2027/","location":{"@type":"Place","name":"Gulfport Dragway","address":{"@type":"PostalAddress","streetAddress":"17085 Racetrack Rd, Gulfport, MS 39503","addressLocality":"Gulfport","addressRegion":"MS","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":30.48,"longitude":-89.1}},"offers":[{"@type":"Offer","name":"Weekend entry","url":"https://gulfsouthdrags.com/events/gulfport-great-american-stars-and-stripes-2027/","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"Top Bulb","url":"https://gulfsouthdrags.com/events/gulfport-great-american-stars-and-stripes-2027/","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"No-Box","url":"https://gulfsouthdrags.com/events/gulfport-great-american-stars-and-stripes-2027/","availability":"https://schema.org/InStock"},{"@type":"Offer","name":"Jr Dragster","url":"https://gulfsouthdrags.com/events/gulfport-great-american-stars-and-stripes-2027/","availability":"https://schema.org/InStock"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tracks","item":"https://gulfsouthdrags.com/"},{"@type":"ListItem","position":2,"name":"Gulfport Dragway","item":"https://gulfsouthdrags.com/tracks/gulfport-dragway/"},{"@type":"ListItem","position":3,"name":"SDPC Raceshop Great American Stars & Stripes New Year's Spectacular","item":"https://gulfsouthdrags.com/events/gulfport-great-american-stars-and-stripes-2027/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"When is the SDPC Raceshop Great American Stars & Stripes New Year's Spectacular?","acceptedAnswer":{"@type":"Answer","text":"Thursday 31 December 2026 to Sunday 3 January 2027 at Gulfport Dragway in Gulfport, MS. Thursday 31 December: Gates open 11 AM (per DragChamp — confirm with the track). Out the Gate Gamblers 1 PM (per DragChamp — confirm with the track) — win your way into the GABR 5-Day; the Gamblers link goes live December 15 at 6 PM CT. $40 Test N' Tune 1:15–5:15 PM. Friday 1 to Sunday 3 January: SDPC Raceshop Great American Stars & Stripes New Year's Spectacular. Top Bulb: 6 shots at $10,000. No-Box: 6 shots at $4,000. Jr Dragster: twin $1,000 races."}},{"@type":"Question","name":"How much does the SDPC Raceshop Great American Stars & Stripes New Year's Spectacular cost?","acceptedAnswer":{"@type":"Answer","text":"Weekend entry: BOGO — buy one entry, get one free. No pre-entry required. 1-Day Single and BOGO entries available. Top Bulb: $350 entry — 6 shots at $10,000. No-Box: $200 entry — 6 shots at $4,000. Jr Dragster: $100 per entry per race — twin $1,000 races."}}]}</script>
+</head>
+<body>
+<header class="masthead wrap">
+<a class="wordmark" href="/"><svg class="tree" viewBox="0 0 26 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect x="10" y="0" width="6" height="64" rx="1" fill="#0d1114"/>
+<circle cx="6" cy="6" r="3.4" fill="#ffc94f"/><circle cx="20" cy="6" r="3.4" fill="#ffc94f"/>
+<circle cx="6" cy="15" r="3.4" fill="#ffc94f"/><circle cx="20" cy="15" r="3.4" fill="#ffc94f"/>
+<circle cx="13" cy="26" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="37" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="48" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="59" r="4.9" fill="#3ceb72"/>
+</svg><span class="wm-text">Gulf South<em>Drags</em></span></a>
+<nav class="topnav">
+<a href="/#race-next">Race next</a>
+<a href="/tow-report/">Tow report</a>
+<a href="/winners-circle/">Winners</a>
+<a href="/#tracks">Tracks</a>
+<a href="/#intel">Racer intel</a>
+<a href="/#series-list">Series</a>
+</nav>
+<span class="stamp">Checked <time datetime="2026-12-12">12 December 2026</time></span>
+</header>
+
+<main class="wrap">
+<a class="back" href="/">&larr; All tracks</a>
+<div class="track-head">
+<h1>SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular</h1>
+<p class="track-where">Gulfport Dragway &mdash; Gulfport, MS<br>
+<time datetime="2026-12-31">Thursday 31 December 2026 to Sunday 3 January 2027</time></p>
+</div>
+
+
+<p class="answer">The SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular comes to Gulfport Dragway, December 31, 2026–January 3, 2027: BOGO weekend entry, Top Bulb 6 shots at $10,000, No-Box 6 shots at $4,000, Jr Dragster twin $1,000s. Thursday kicks off with a $40 Test N&#x27; Tune and the Out the Gate Gamblers.</p>
+<section class="section"><h2>Schedule</h2><dl class="facts"><div><dt>Thursday 31 December</dt><dd>Gates open 11 AM (per DragChamp — confirm with the track). Out the Gate Gamblers 1 PM (per DragChamp — confirm with the track) — win your way into the GABR 5-Day; the Gamblers link goes live December 15 at 6 PM CT. $40 Test N&#x27; Tune 1:15–5:15 PM.</dd></div><div><dt>Friday 1 to Sunday 3 January</dt><dd>SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular. Top Bulb: 6 shots at $10,000. No-Box: 6 shots at $4,000. Jr Dragster: twin $1,000 races.</dd></div></dl></section>
+<section class="section"><h2>At the gate</h2><dl class="pricing"><div><dt>Weekend entry</dt><dd>BOGO — buy one entry, get one free. No pre-entry required. 1-Day Single and BOGO entries available.</dd></div><div><dt>Top Bulb</dt><dd>$350 entry — 6 shots at $10,000.</dd></div><div><dt>No-Box</dt><dd>$200 entry — 6 shots at $4,000.</dd></div><div><dt>Jr Dragster</dt><dd>$100 per entry per race — twin $1,000 races.</dd></div></dl></section>
+<section class="section prose"><h2>What to expect</h2><p>Gulfport Dragway hosts the SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular, presented by Moser Engineering, Thursday 31 December 2026 to Sunday 3 January 2027. Thursday 31 December kicks off with a $40 Test N&#x27; Tune from 1:15–5:15 PM (gates open 11 AM, per DragChamp — confirm with the track) and the Out the Gate Gamblers at 1 PM (per DragChamp — confirm with the track), where you can win your way into the GABR 5-Day; the Gamblers link goes live December 15 at 6 PM CT. Weekend entry is buy-one-get-one-free and no pre-entry is required; 1-Day Single and BOGO entries are available. Top Bulb: 6 shots at $10,000 for a $350 entry. No-Box: 6 shots at $4,000 for a $200 entry. Jr Dragster: twin $1,000 races at $100 per entry per race.</p></section>
+<section class="section prose"><h2>Where</h2>
+<p><a href="/tracks/gulfport-dragway/">Gulfport Dragway</a> &mdash; directions, phone and full track details.</p></section>
+<section class="section faq prose"><h2>Common questions</h2><h3>When is the SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular?</h3><p>Thursday 31 December 2026 to Sunday 3 January 2027 at Gulfport Dragway in Gulfport, MS. Thursday 31 December: Gates open 11 AM (per DragChamp — confirm with the track). Out the Gate Gamblers 1 PM (per DragChamp — confirm with the track) — win your way into the GABR 5-Day; the Gamblers link goes live December 15 at 6 PM CT. $40 Test N&#x27; Tune 1:15–5:15 PM. Friday 1 to Sunday 3 January: SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular. Top Bulb: 6 shots at $10,000. No-Box: 6 shots at $4,000. Jr Dragster: twin $1,000 races.</p><h3>How much does the SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular cost?</h3><p>Weekend entry: BOGO — buy one entry, get one free. No pre-entry required. 1-Day Single and BOGO entries available. Top Bulb: $350 entry — 6 shots at $10,000. No-Box: $200 entry — 6 shots at $4,000. Jr Dragster: $100 per entry per race — twin $1,000 races.</p></section>
+<section class="tow-report tow-report-compact" id="tow-report">
+<div class="tow-report-inner">
+<div class="tow-report-copy">
+<span class="tow-report-kicker">Know before you tow</span>
+<h2>Get the Weekend Tow Report</h2>
+<p>Confirmed races, schedule changes and the things worth checking before you hook up the trailer.</p>
+</div>
+<div class="tow-report-form-wrap">
+<form class="lead-form" method="post" action="/api/lead">
+<input type="hidden" name="kind" value="tow_report">
+<input type="hidden" name="source" value="event-gulfport-great-american-stars-and-stripes-2027">
+<input class="hp-field" type="text" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<label class="sr-only" for="lead-email-event-gulfport-great-american-stars-and-stripes-2027">Email address</label>
+<input id="lead-email-event-gulfport-great-american-stars-and-stripes-2027" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+<button class="btn" type="submit">Send me the Tow Report</button>
+</form>
+<p class="lead-note">Free. No generic racing-news blast — just useful Gulf South tow intel. Your email is not sold.</p>
+</div>
+</div>
+</section>
+<section class="correction">
+<h2>Source</h2>
+<p>Gulfport Dragway official Facebook post (screenshot 3 December 2026; post: &#x27;We are 1 month away from the SDPC Raceshop Great American Stars &amp; Stripes New Year&#x27;s Spectacular presented by Moser Engineering&#x27;; flyer: January 1-3, 2027, BOGO weekend entry, no pre-entry required, Top Bulb 6 shots at $10k/$350, No-Box 6 shots at $4k/$200, Jr Dragster twin $1ks/$100 per entry per race, Thursday Out the Gate Gamblers). Great American Bracket Races official Facebook post, 8 December 2026 (https://www.facebook.com/GreatAmericanBracketRaces/posts/pfbid05pG51BomwPa12ciSjcQmw2YuXGkcw6eM9XvuFsL91K7h5yg1LPmePyAtahgp64Vel): event kicks off Thursday December 31, $40 Test N&#x27; Tune 1:15-5:15 PM, Out the Gate Gamblers link live December 15 at 6 PM CT, 1-Day Single and BOGO entries available. Corroborated by DragChamp preview (https://dragchamp.com/2026/bracket-racing/gabr-stars-and-stripes-new-years-spectacular-set-for-january-1-3-2027/): Thursday gates open 11 AM, Gamblers 1 PM, Test N&#x27; Tune 1:15-5:15 PM, $40. Last checked <time datetime="2026-12-09">9 December 2026</time>. Confirm times and prices with the track before travelling.</p>
+</section>
+</main>
+
+<footer class="wrap">
+<p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
+<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
+<p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
+<p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
+</footer>
+</body>
+</html>
