@@ -2047,7 +2047,7 @@ def build_privacy(data):
 <a class="back" href="/">&larr; Gulf South Drags</a>
 <div class="track-head">
 <h1>Privacy Policy</h1>
-<p class="track-where">Last updated: 11 December 2026</p>
+<p class="track-where">Last updated: 12 December 2026</p>
 </div>
 <p class="answer">Gulf South Drags is a race-information site for drag racers in Mississippi, Louisiana, and Alabama. We collect very little about our visitors, we do not sell email addresses or any personal information, and this page describes in plain language what we do collect, why, and what you can do about it. This page describes our practices. It is not legal advice.</p>
 
@@ -2086,7 +2086,7 @@ def build_privacy(data):
 <p>We do not sell, rent, or trade personal information to anyone, including advertisers and sponsors. A sponsor cannot buy access to our subscriber list.</p>
 
 <h2>Cookies</h2>
-<p>Before you consent, no Google Analytics or advertising cookies are set, because those tags do not load at all. The Funding Choices consent tool (Google Privacy &amp; Messaging) loads on every page except this privacy policy page, so visitors in the European Economic Area, the United Kingdom, and Switzerland can be asked for consent. After you consent, Google Analytics and Google AdSense may set cookies. You can control cookies in your browser settings, including blocking or deleting them. If you block analytics cookies, the site still works. To withdraw or change your consent, use the &ldquo;Privacy settings&rdquo; link in the footer of any other page.</p>
+<p>Before you consent, no Google Analytics or advertising cookies are set, because those tags do not load at all. The Funding Choices consent tool (Google Privacy &amp; Messaging) loads on every page except this privacy policy page, so visitors in the European Economic Area, the United Kingdom, and Switzerland can be asked for consent. After you consent, Google Analytics and Google AdSense may set cookies. You can control cookies in your browser settings, including blocking or deleting them. If you block analytics cookies, the site still works. To withdraw or change your consent, where consent applies to your visit, use the &ldquo;Privacy settings&rdquo; link in the footer of any other page.</p>
 
 <h2>Advertising and consent</h2>
 <p><strong>The Google AdSense tag and Google Analytics are installed on this site, but each loads only when you consent to it.</strong> We use Google&rsquo;s Privacy &amp; Messaging tool (Funding Choices), a Google-certified consent management platform, to ask visitors in the European Economic Area, the United Kingdom, and Switzerland for consent before any advertising or analytics tag loads. If you do not consent to advertising, the AdSense tag never loads, no advertising cookies are set, and no personalized ads are shown to you. Analytics and advertising consent are separate — allowing one does not allow the other. If consent does not apply to your visit, the tags load without asking. Auto Ads is disabled, and <strong>no ad units are placed on the site yet, so no ads are shown at all right now</strong> — the tag is installed so the consent flow works, and ad units will be added later. When ads do appear, they will be on race-information, track, event, and results pages. They will not be placed on the Tow Report signup flow or the thank-you page, and they will not displace our direct Founding Trackside Partner placements. Here is what applies once ads are shown:</p>
@@ -2097,13 +2097,13 @@ def build_privacy(data):
 <li>Advertising will appear on race-information, track, event, and results pages. It will not be placed on the Tow Report signup flow or the thank-you page, and it will not displace our direct Founding Trackside Partner placements.</li>
 </ul>
 <p><strong>Opting out of personalized advertising.</strong> You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" rel="noopener">Google Ads Settings</a>. You can also opt out of a third-party vendor&rsquo;s use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info/" rel="noopener">www.aboutads.info</a>, or opt out of participating vendors through the <a href="https://optout.networkadvertising.org/" rel="noopener">Network Advertising Initiative</a>.</p>
-<p><strong>Withdrawing or changing your consent.</strong> Use the &ldquo;Privacy settings&rdquo; link in the footer of any other page to re-open the consent message and change or withdraw your choice. Withdrawing stops further collection for the purposes you withdrew: we delete the cookies for those purposes and reload the page so it runs with only the tags you still allow.</p>
+<p><strong>Withdrawing or changing your consent.</strong> If you are in the European Economic Area, the United Kingdom, or Switzerland, use the &ldquo;Privacy settings&rdquo; link in the footer of any other page to re-open the consent message and change or withdraw your choice. Withdrawing stops further collection for the purposes you withdrew: we delete the cookies for those purposes and reload the page so it runs with only the tags you still allow. If consent does not apply to your visit, there is no consent choice to change, and that link simply brings you back to this policy.</p>
 
 <h2>Your choices</h2>
 <ul>
 <li><strong>Unsubscribe from the Tow Report:</strong> use the unsubscribe link in any Tow Report email, or email us at <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> and ask to be removed.</li>
 <li><strong>Delete your information:</strong> email us at <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> and ask us to delete your signup or inquiry record. We will remove it from our database and from our email provider.</li>
-<li><strong>Change or withdraw your consent:</strong> use the &ldquo;Privacy settings&rdquo; link in the footer of any other page to re-open the consent message and change or withdraw your choice. Withdrawing deletes the cookies for the purposes you withdrew and reloads the page with only the tags you still allow.</li>
+<li><strong>Change or withdraw your consent (EEA, UK, and Switzerland):</strong> use the &ldquo;Privacy settings&rdquo; link in the footer of any other page to re-open the consent message and change or withdraw your choice. Withdrawing deletes the cookies for the purposes you withdrew and reloads the page with only the tags you still allow.</li>
 <li><strong>Opt out of personalized ads:</strong> use Google Ads Settings or aboutads.info, as described above.</li>
 <li><strong>Opt out of analytics:</strong> use your browser settings to block analytics cookies, or install Google&rsquo;s Analytics opt-out add-on.</li>
 </ul>
