@@ -16,6 +16,7 @@ import random
 import re
 import shutil
 from datetime import date
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "site")
@@ -552,7 +553,7 @@ def head(title, desc, path, schemas, modified, include_tags=True):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261030-tow-signup-hero">
+<link rel="stylesheet" href="/assets/style.css?v=20261213-correction-actions">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#14181c">
 {blocks}
@@ -807,6 +808,63 @@ def founding_partner_slot():
 <a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
 </aside>'''
 
+FEEDBACK_EMAIL = "towreport@gulfsouthdrags.com"
+
+
+def feedback_mailto(subject, body):
+    """Build an RFC 6068 mailto: URI using %20 encoding (never '+' for spaces)."""
+    return (
+        f"mailto:{FEEDBACK_EMAIL}"
+        f"?subject={quote(subject, safe='')}"
+        f"&body={quote(body, safe='')}"
+    )
+
+
+def feedback_actions_html(page_url, context_label=None, compact=False):
+    if context_label:
+        corr_subject = f"Correction: {context_label} — Gulf South Drags"
+        corr_body = (
+            f"Page: {page_url}\n"
+            f"Listing: {context_label}\n\n"
+            "What needs to be corrected:\n\n"
+            "Source or link to official announcement (if available):\n"
+        )
+        submit_subject = f"Submit Race Info: {context_label} — Gulf South Drags"
+        submit_body = (
+            f"Page: {page_url}\n"
+            f"Track / Event: {context_label}\n\n"
+            "Dates & times:\n"
+            "Classes, purse, or gate info:\n"
+            "Link to official flyer or announcement:\n"
+        )
+    else:
+        corr_subject = "Correction: Gulf South Drags"
+        corr_body = (
+            f"Page: {page_url}\n\n"
+            "Track or event name:\n"
+            "What needs to be corrected:\n\n"
+            "Source or link to official announcement (if available):\n"
+        )
+        submit_subject = "Submit Race Info — Gulf South Drags"
+        submit_body = (
+            f"Page: {page_url}\n\n"
+            "Track name:\n"
+            "Event name & dates:\n"
+            "Link to official flyer or announcement:\n"
+        )
+    corr_href = feedback_mailto(corr_subject, corr_body)
+    submit_href = feedback_mailto(submit_subject, submit_body)
+    actions_cls = "correction-actions correction-actions-compact" if compact else "correction-actions"
+    return (
+        f'<div class="{actions_cls}">'
+        f'<a class="btn" href="{e(corr_href)}">Report a Correction</a>'
+        f'<a class="btn btn-dark" href="{e(submit_href)}">Submit Race Info</a>'
+        '</div>'
+        '<p class="correction-note">Opens your email app to '
+        f'<a href="mailto:{FEEDBACK_EMAIL}">{FEEDBACK_EMAIL}</a>.</p>'
+    )
+
+
 def build_index(data):
     tracks, events, s = data["tracks"], data["events"], data["site"]
     base = f'https://{s["domain"]}'
@@ -1059,6 +1117,7 @@ def build_index(data):
 <section class="correction correction-lg wrap" id="report-update">
 <h2>See something wrong?</h2>
 <p>Schedules change. Weather moves events. Facebook posts change or disappear. Promoters revise plans. If you&rsquo;re a racer, track owner or promoter and something here is wrong, tell us — every listing shows when we last checked it.</p>
+{feedback_actions_html(f'https://{SITE["domain"]}/', compact=False)}
 </section>
 
 <div class="wrap">{faq_html}</div>
@@ -1539,9 +1598,10 @@ def build_track(t, events):
 {past_html}
 {faq_html}
 {tow_report_signup("track-" + t["slug"], compact=True)}
-<section class="correction">
+<section class="correction correction-compact">
 <h2>Know better?</h2>
 <p>Schedules move and tracks rain out. If anything on this page is out of date, tell us and it gets fixed.</p>
+{feedback_actions_html(f'https://{SITE["domain"]}/tracks/{t["slug"]}/', t["name"], compact=True)}
 </section>
 </main>
 """ + FOOT
@@ -1692,9 +1752,10 @@ def build_event(x, tracks, results=None):
 <p><a href="/tracks/{e(x['track_slug'])}/">{e(x['track_name'])}</a> &mdash; directions, phone and full track details.</p></section>
 {faq_html}
 {tow_report_signup("event-" + x["slug"], compact=True)}
-<section class="correction">
+<section class="correction correction-compact">
 <h2>Source</h2>
 <p>{e(x['source'])} Last checked <time datetime="{x['verified']}">{nice_date(x['verified'])}</time>. Confirm times and prices with the track before travelling.</p>
+{feedback_actions_html(f'https://{SITE["domain"]}/events/{x["slug"]}/', f'{x["name"]} ({x["track_name"]})', compact=True)}
 </section>
 </main>
 """ + FOOT

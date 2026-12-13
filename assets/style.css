@@ -1583,3 +1583,44 @@ main.winners-circle table tbody tr:nth-child(even) {
     padding: 1.1rem .85rem;
   }
 }
+
+/* --- correction / race-info action buttons ------------------------------ */
+.btn-dark {
+  background: var(--asphalt);
+  border-color: var(--asphalt);
+  color: #fff;
+}
+.btn-dark:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--asphalt);
+}
+.correction-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.2rem;
+}
+.correction-actions-compact {
+  gap: 0.6rem;
+  margin-top: 0.95rem;
+}
+.correction-compact {
+  padding: 1.35rem 1.35rem;
+}
+.correction-actions-compact .btn {
+  min-height: 42px;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.92rem;
+}
+.correction .correction-note {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+@media (max-width: 540px) {
+  .correction-actions .btn {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+}
