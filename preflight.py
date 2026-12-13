@@ -258,10 +258,10 @@ class LinkParser(html.parser.HTMLParser):
 def check_output(root, data, rep):
     """Checks against the generated site/ directory."""
     out = os.path.join(root, "site")
-    n_expected = (8 + len(data["reports"]) + len(data["tracks"])
-                  + len(data["events"]) + len(data["series"]))  # 8 base pages: /, winners-circle, mississippi/alabama/louisiana hubs, partners, thanks, tow-report index
+    n_expected = (9 + len(data["reports"]) + len(data["tracks"])
+                  + len(data["events"]) + len(data["series"]))  # 9 base pages: /, winners-circle, mississippi/alabama/louisiana hubs, partners, privacy, thanks, tow-report index
     expected_urls = {"/", "/drag-strips/mississippi/", "/drag-strips/alabama/",
-                     "/drag-strips/louisiana/", "/partners/",
+                     "/drag-strips/louisiana/", "/partners/", "/privacy/",
                      "/tow-report/", "/winners-circle/"}
     expected_urls |= {f"/tow-report/{r['slug']}/" for r in data["reports"]}
     expected_urls |= {f"/tracks/{t['slug']}/" for t in data["tracks"]}
@@ -275,7 +275,7 @@ def check_output(root, data, rep):
                 pages.append(os.path.join(dirpath, fn))
     if len(pages) != n_expected:
         rep.err(f"page count {len(pages)} != expected {n_expected} "
-                "(8 + reports + tracks + events + series)")
+                "(9 + reports + tracks + events + series)")
 
     for rel in ("index.html", "sitemap.xml", "robots.txt", "llms.txt", "404.html"):
         if not os.path.isfile(os.path.join(out, rel)):
