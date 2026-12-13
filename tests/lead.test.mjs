@@ -571,16 +571,29 @@ test('12. Idempotency-Key and event payload are deterministic per normalized ema
   assert.equal(keys[0].includes('doubleclick'), false, 'Idempotency-Key should not expose raw email');
 });
 
-test('13. POST /contacts 409 race fallback syncs segment/topic and suppresses duplicate welcome event; API key never leaks to response', async () => {
+test('13. POST /contacts 409 race with active contact re-fetches contact/topics/segments, syncs, suppresses duplicate event, and never leaks API key', async () => {
   const db = makeD1();
+  let contactGetCount = 0;
   await withMockFetch(
     baseResendMock({
       handle: async (call) => {
+        if (call.method === 'GET' && call.path === '/contacts/race%40example.com') {
+          contactGetCount++;
+          if (contactGetCount === 1) {
+            return jsonResponse({ name: 'not_found' }, 404);
+          }
+          return jsonResponse(
+            { id: 'ct_race_active', email: 'race@example.com', unsubscribed: false },
+            200,
+          );
+        }
         if (call.method === 'POST' && call.path === '/contacts') {
           return jsonResponse({ name: 'conflict', message: 'Contact exists' }, 409);
         }
         return null;
       },
+      contactTopics: [],
+      contactSegments: [],
     }),
     async (calls) => {
       const res = await onRequestPost({
@@ -593,10 +606,16 @@ test('13. POST /contacts 409 race fallback syncs segment/topic and suppresses du
       });
 
       assert.equal(res.status, 303);
+      assert.equal(contactGetCount, 2, 'Must re-fetch contact after 409');
       const location = res.headers.get('Location') || '';
       const text = await res.text();
       assert.equal(location.includes(API_KEY), false);
       assert.equal(text.includes(API_KEY), false);
+      assert.equal(
+        calls.filter((c) => c.method === 'GET' && c.path.startsWith('/contacts/') && c.path.endsWith('/topics')).length,
+        1,
+        'Must check contact topic subscriptions before mutating after 409',
+      );
       assert.equal(
         calls.filter((c) => c.method === 'POST' && c.path.includes(`/segments/${SEGMENT_ID}`)).length,
         1,
@@ -612,4 +631,210 @@ test('13. POST /contacts 409 race fallback syncs segment/topic and suppresses du
       );
     },
   );
+});
+
+test('14. POST /contacts 409 race with globally unsubscribed contact makes ZERO opt-in mutations and emits ZERO welcome events', async () => {
+  const db = makeD1();
+  let contactGetCount = 0;
+  await withMockFetch(
+    baseResendMock({
+      handle: async (call) => {
+        if (call.method === 'GET' && call.path === '/contacts/race-unsub%40example.com') {
+          contactGetCount++;
+          if (contactGetCount === 1) {
+            return jsonResponse({ name: 'not_found' }, 404);
+          }
+          return jsonResponse(
+            { id: 'ct_race_unsub', email: 'race-unsub@example.com', unsubscribed: true },
+            200,
+          );
+        }
+        if (call.method === 'POST' && call.path === '/contacts') {
+          return jsonResponse({ name: 'conflict', message: 'Contact exists' }, 409);
+        }
+        return null;
+      },
+    }),
+    async (calls) => {
+      const res = await onRequestPost({
+        request: makeFormRequest({
+          kind: 'tow_report',
+          email: 'race-unsub@example.com',
+          source: '/',
+        }),
+        env: { GSD_LEADS_DB: db, RESEND_API_KEY: API_KEY },
+      });
+
+      assert.equal(res.status, 303);
+      assert.equal(contactGetCount, 2);
+      assert.equal(db.rows.has('tow_report:race-unsub@example.com'), true);
+      assert.equal(
+        calls.filter((c) => c.method === 'POST' && c.path.includes('/segments/')).length,
+        0,
+        'Must not add globally unsubscribed contact to segment on 409',
+      );
+      assert.equal(
+        calls.filter((c) => c.method === 'PATCH' && c.path.endsWith('/topics')).length,
+        0,
+        'Must not opt globally unsubscribed contact into topic on 409',
+      );
+      assert.equal(
+        calls.filter((c) => c.path === '/events/send').length,
+        0,
+        'Must not emit welcome event for globally unsubscribed contact on 409',
+      );
+    },
+  );
+});
+
+test('15. POST /contacts 409 race with topic opt_out contact makes ZERO opt-in mutations and emits ZERO welcome events', async () => {
+  const db = makeD1();
+  let contactGetCount = 0;
+  await withMockFetch(
+    baseResendMock({
+      handle: async (call) => {
+        if (call.method === 'GET' && call.path === '/contacts/race-optout%40example.com') {
+          contactGetCount++;
+          if (contactGetCount === 1) {
+            return jsonResponse({ name: 'not_found' }, 404);
+          }
+          return jsonResponse(
+            { id: 'ct_race_optout', email: 'race-optout@example.com', unsubscribed: false },
+            200,
+          );
+        }
+        if (call.method === 'POST' && call.path === '/contacts') {
+          return jsonResponse({ name: 'conflict', message: 'Contact exists' }, 409);
+        }
+        return null;
+      },
+      contactTopics: [{ id: TOPIC_ID, name: TOPIC_NAME, subscription: 'opt_out' }],
+      contactSegments: [],
+    }),
+    async (calls) => {
+      const res = await onRequestPost({
+        request: makeFormRequest({
+          kind: 'tow_report',
+          email: 'race-optout@example.com',
+          source: '/',
+        }),
+        env: { GSD_LEADS_DB: db, RESEND_API_KEY: API_KEY },
+      });
+
+      assert.equal(res.status, 303);
+      assert.equal(contactGetCount, 2);
+      assert.equal(
+        calls.filter((c) => c.method === 'GET' && c.path.startsWith('/contacts/') && c.path.endsWith('/topics')).length,
+        1,
+      );
+      assert.equal(
+        calls.filter((c) => c.method === 'POST' && c.path.includes('/segments/')).length,
+        0,
+        'Must not add topic opted-out contact to segment on 409',
+      );
+      assert.equal(
+        calls.filter((c) => c.method === 'PATCH' && c.path.endsWith('/topics')).length,
+        0,
+        'Must not override topic opt_out on 409',
+      );
+      assert.equal(
+        calls.filter((c) => c.path === '/events/send').length,
+        0,
+        'Must not emit welcome event for topic opted-out contact on 409',
+      );
+    },
+  );
+});
+
+test('16. POST /contacts 409 race where re-fetch fails (503) fails closed with ZERO mutations and succeeds signup', async () => {
+  const db = makeD1();
+  let contactGetCount = 0;
+  await withMockFetch(
+    baseResendMock({
+      handle: async (call) => {
+        if (call.method === 'GET' && call.path === '/contacts/race-503%40example.com') {
+          contactGetCount++;
+          return contactGetCount === 1
+            ? jsonResponse({ name: 'not_found' }, 404)
+            : jsonResponse({ message: 'Service Unavailable' }, 503);
+        }
+        if (call.method === 'POST' && call.path === '/contacts') {
+          return jsonResponse({ name: 'conflict' }, 409);
+        }
+        return null;
+      },
+    }),
+    async (calls) => {
+      const res = await onRequestPost({
+        request: makeFormRequest({
+          kind: 'tow_report',
+          email: 'race-503@example.com',
+          source: '/',
+        }),
+        env: { GSD_LEADS_DB: db, RESEND_API_KEY: API_KEY },
+      });
+
+      assert.equal(res.status, 303);
+      assert.equal(contactGetCount, 2);
+      assert.equal(db.rows.has('tow_report:race-503@example.com'), true);
+      assert.equal(calls.filter((c) => c.method === 'PATCH' && c.path.endsWith('/topics')).length, 0);
+      assert.equal(calls.filter((c) => c.path === '/events/send').length, 0);
+    },
+  );
+});
+
+test('17. Failed welcome event emits structured PII-free recovery log with contact_id, idempotency_key, and HTTP status', async () => {
+  const db = makeD1();
+  const capturedErrors = [];
+  const origConsoleError = console.error;
+  console.error = (...args) => {
+    capturedErrors.push(args.map(String).join(' '));
+  };
+
+  try {
+    await withMockFetch(
+      baseResendMock({
+        createdContactId: 'ct_recover_777',
+        handle: async (call) => {
+          if (call.path === '/events/send') {
+            return jsonResponse({ message: 'Rate limited' }, 429);
+          }
+          return null;
+        },
+      }),
+      async (calls) => {
+        const res = await onRequestPost({
+          request: makeFormRequest({
+            kind: 'tow_report',
+            email: 'recover.me@example.com',
+            source: '/tow-report/',
+          }),
+          env: { GSD_LEADS_DB: db, RESEND_API_KEY: API_KEY },
+        });
+
+        assert.equal(res.status, 303);
+        const ev = calls.find((c) => c.path === '/events/send');
+        assert.ok(ev);
+
+        const structuredLine = capturedErrors.find((line) =>
+          line.includes('tow_report_welcome_event_failed'),
+        );
+        assert.ok(structuredLine, 'Must emit structured tow_report_welcome_event_failed log');
+        assert.equal(
+          structuredLine.includes('recover.me@example.com'),
+          false,
+          'Recovery log must not contain raw email address',
+        );
+
+        const parsed = JSON.parse(structuredLine);
+        assert.equal(parsed.event, 'tow_report_welcome_event_failed');
+        assert.equal(parsed.resend_event, 'gsd.towreport.subscribed');
+        assert.equal(parsed.contact_id, 'ct_recover_777');
+        assert.equal(parsed.idempotency_key, ev.headers['Idempotency-Key']);
+        assert.equal(parsed.status, 429);
+      },
+    );
+  } finally {
+    console.error = origConsoleError;
+  }
 });

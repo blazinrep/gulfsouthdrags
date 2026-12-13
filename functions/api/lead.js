@@ -98,6 +98,78 @@ async function syncExistingTowReportContact(apiKey, encodedEmail, segmentId, top
   }
 }
 
+async function handleExistingTowReportContact(
+  apiKey,
+  encodedEmail,
+  existingContact,
+  segmentId,
+  topicId,
+) {
+  const contactId = existingContact?.id || null;
+
+  // Respect global unsubscribe: never re-subscribe or trigger welcome automation.
+  if (existingContact?.unsubscribed === true) {
+    return {
+      contactId,
+      existedInResend: true,
+      unsubscribed: true,
+      topicOptedOut: false,
+      alreadyInTowSegment: false,
+      conflictFallback: false,
+    };
+  }
+
+  const [topicsLookup, segmentsLookup] = await Promise.all([
+    resendRequest(apiKey, `/contacts/${encodedEmail}/topics`),
+    resendRequest(apiKey, `/contacts/${encodedEmail}/segments`),
+  ]);
+
+  if (!topicsLookup.response.ok) {
+    throw new Error(
+      `Resend contact topics lookup failed (${topicsLookup.response.status})`,
+    );
+  }
+  if (!segmentsLookup.response.ok) {
+    throw new Error(
+      `Resend contact segments lookup failed (${segmentsLookup.response.status})`,
+    );
+  }
+
+  const towTopic = (topicsLookup.data?.data || []).find((t) => t?.id === topicId);
+  if (towTopic?.subscription === 'opt_out') {
+    // Respect topic-level opt-out: do not overwrite back to opt_in or send welcome event.
+    return {
+      contactId,
+      existedInResend: true,
+      unsubscribed: false,
+      topicOptedOut: true,
+      alreadyInTowSegment: false,
+      conflictFallback: false,
+    };
+  }
+
+  const alreadyInTowSegment = (segmentsLookup.data?.data || []).some(
+    (s) => s?.id === segmentId,
+  );
+
+  await syncExistingTowReportContact(
+    apiKey,
+    encodedEmail,
+    segmentId,
+    topicId,
+    alreadyInTowSegment,
+  );
+
+  return {
+    contactId,
+    existedInResend: true,
+    unsubscribed: false,
+    topicOptedOut: false,
+    alreadyInTowSegment,
+    conflictFallback: false,
+  };
+}
+
 async function syncTowReportContact(apiKey, email, firstName) {
   const encodedEmail = encodeURIComponent(email);
   const [segment, topic, existingLookup] = await Promise.all([
@@ -107,67 +179,13 @@ async function syncTowReportContact(apiKey, email, firstName) {
   ]);
 
   if (existingLookup.response.ok) {
-    const existingContact = existingLookup.data || {};
-    const contactId = existingContact.id || null;
-
-    // Respect global unsubscribe: never re-subscribe or trigger welcome automation.
-    if (existingContact.unsubscribed === true) {
-      return {
-        contactId,
-        existedInResend: true,
-        unsubscribed: true,
-        topicOptedOut: false,
-        alreadyInTowSegment: false,
-      };
-    }
-
-    const [topicsLookup, segmentsLookup] = await Promise.all([
-      resendRequest(apiKey, `/contacts/${encodedEmail}/topics`),
-      resendRequest(apiKey, `/contacts/${encodedEmail}/segments`),
-    ]);
-
-    if (!topicsLookup.response.ok) {
-      throw new Error(
-        `Resend contact topics lookup failed (${topicsLookup.response.status})`,
-      );
-    }
-    if (!segmentsLookup.response.ok) {
-      throw new Error(
-        `Resend contact segments lookup failed (${segmentsLookup.response.status})`,
-      );
-    }
-
-    const towTopic = (topicsLookup.data?.data || []).find((t) => t?.id === topic.id);
-    if (towTopic?.subscription === 'opt_out') {
-      // Respect topic-level opt-out: do not overwrite back to opt_in or send welcome event.
-      return {
-        contactId,
-        existedInResend: true,
-        unsubscribed: false,
-        topicOptedOut: true,
-        alreadyInTowSegment: false,
-      };
-    }
-
-    const alreadyInTowSegment = (segmentsLookup.data?.data || []).some(
-      (s) => s?.id === segment.id,
-    );
-
-    await syncExistingTowReportContact(
+    return handleExistingTowReportContact(
       apiKey,
       encodedEmail,
+      existingLookup.data || {},
       segment.id,
       topic.id,
-      alreadyInTowSegment,
     );
-
-    return {
-      contactId,
-      existedInResend: true,
-      unsubscribed: false,
-      topicOptedOut: false,
-      alreadyInTowSegment,
-    };
   }
 
   if (existingLookup.response.status !== 404) {
@@ -196,23 +214,29 @@ async function syncTowReportContact(apiKey, email, firstName) {
       unsubscribed: false,
       topicOptedOut: false,
       alreadyInTowSegment: false,
+      conflictFallback: false,
     };
   }
 
   if (created.response.status === 409) {
-    await syncExistingTowReportContact(
+    // Concurrent creation race: re-fetch contact and topic/segment state before
+    // any opt-in mutation so global unsubscribes and topic opt-outs are never overridden.
+    const refetched = await resendRequest(apiKey, `/contacts/${encodedEmail}`);
+    if (!refetched.response.ok) {
+      throw new Error(
+        `Resend contact conflict re-fetch failed (${refetched.response.status})`,
+      );
+    }
+    const existingResult = await handleExistingTowReportContact(
       apiKey,
       encodedEmail,
+      refetched.data || {},
       segment.id,
       topic.id,
-      false,
     );
     return {
-      contactId: null,
-      existedInResend: true,
-      unsubscribed: false,
-      topicOptedOut: false,
-      alreadyInTowSegment: true,
+      ...existingResult,
+      conflictFallback: true,
     };
   }
 
@@ -228,8 +252,11 @@ async function welcomeEventIdempotencyKey(email) {
   return `gsd-towreport-subscribed-${hex}`;
 }
 
-async function sendTowReportSubscribedEvent(apiKey, { contactId, email, firstName, source }) {
-  const idempotencyKey = await welcomeEventIdempotencyKey(email);
+async function sendTowReportSubscribedEvent(
+  apiKey,
+  { contactId, email, firstName, source, idempotencyKey },
+) {
+  const key = idempotencyKey || (await welcomeEventIdempotencyKey(email));
   const payload = {
     source: source || 'unknown',
   };
@@ -245,13 +272,15 @@ async function sendTowReportSubscribedEvent(apiKey, { contactId, email, firstNam
   const { response } = await resendRequest(apiKey, '/events/send', {
     method: 'POST',
     headers: {
-      'Idempotency-Key': idempotencyKey,
+      'Idempotency-Key': key,
     },
     body: JSON.stringify(body),
   });
 
   if (!response.ok) {
-    throw new Error(`Resend welcome event failed (${response.status})`);
+    const err = new Error(`Resend welcome event failed (${response.status})`);
+    err.status = response.status;
+    throw err;
   }
 }
 
@@ -389,18 +418,31 @@ export async function onRequestPost(context) {
         contactSync !== null &&
         !contactSync.unsubscribed &&
         !contactSync.topicOptedOut &&
-        !contactSync.alreadyInTowSegment;
+        !contactSync.alreadyInTowSegment &&
+        !contactSync.conflictFallback;
 
       if (eligibleForWelcomeEvent) {
+        let idempotencyKey = null;
         try {
+          idempotencyKey = await welcomeEventIdempotencyKey(email);
           await sendTowReportSubscribedEvent(context.env.RESEND_API_KEY, {
             contactId: contactSync.contactId,
             email,
             firstName,
             source,
+            idempotencyKey,
           });
         } catch (err) {
-          console.error('Resend welcome event failed', err);
+          console.error(
+            JSON.stringify({
+              event: 'tow_report_welcome_event_failed',
+              resend_event: TOW_SUBSCRIBED_EVENT,
+              contact_id: contactSync.contactId || null,
+              idempotency_key: idempotencyKey,
+              status: err?.status ?? null,
+              error: err?.message || 'Unknown error',
+            }),
+          );
         }
       }
 
