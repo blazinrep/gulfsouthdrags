@@ -15,7 +15,8 @@ import os
 import random
 import re
 import shutil
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "site")
@@ -163,6 +164,7 @@ window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
     g.async = true;
     g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
     document.head.appendChild(g);
+    try { window.dispatchEvent(new Event('gsd:analytics-ready')); } catch (e) { /* ignore */ }
   }
   function loadAds() {
     if (adsLoaded) return;
@@ -552,7 +554,7 @@ def head(title, desc, path, schemas, modified, include_tags=True):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261030-tow-signup-hero">
+<link rel="stylesheet" href="/assets/style.css?v=20261214-sponsor-placement-v4">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#14181c">
 {blocks}
@@ -797,6 +799,266 @@ def tow_report_signup_hero():
 </section>'''
 
 
+# --- Founding Trackside Partner sponsor placements -------------------------
+# Payment/reservation status is separate from branding activation status in
+# sponsors.json. Pending sponsors never appear publicly; active paid placements
+# run only within [activation_date, expiry_date] (inclusive) and stop
+# automatically after expiry_date on the daily rebuild. Permanent founding
+# recognition is rendered separately on /partners/ after activation.
+SPONSORS = []
+
+
+def _central_tz():
+    try:
+        return ZoneInfo("America/Chicago")
+    except Exception:
+        return timezone(timedelta(hours=-6))
+
+
+def sponsor_today():
+    override = (os.environ.get("GSD_BUILD_DATE") or "").strip()
+    if override:
+        date.fromisoformat(override)
+        return override
+    override_now = (os.environ.get("GSD_BUILD_NOW") or "").strip()
+    if override_now:
+        dt = datetime.fromisoformat(override_now.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(_central_tz()).date().isoformat()
+    return datetime.now(_central_tz()).date().isoformat()
+
+
+def _parse_iso_date(value, label):
+    if not isinstance(value, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", value):
+        raise ValueError(f"{label} must be an ISO date (YYYY-MM-DD), got {value!r}")
+    return date.fromisoformat(value)
+
+
+def sponsor_state(sp, today=None):
+    """Return 'pending', 'active', or 'expired' for a validated sponsor record."""
+    if not sp:
+        return "pending"
+    today_iso = today or sponsor_today()
+    status = sp.get("branding_activation_status")
+    if status == "expired":
+        return "expired"
+    if status != "active":
+        return "pending"
+    if not sp.get("assets_approved") or not sp.get("chad_activation_approved"):
+        return "pending"
+    act = sp.get("activation_date")
+    exp = sp.get("expiry_date")
+    if not act or not exp:
+        return "pending"
+    if today_iso < act:
+        return "pending"
+    if today_iso > exp:
+        return "expired"
+    return "active"
+
+
+def load_sponsors(today=None):
+    path = os.path.join(ROOT, "sponsors.json")
+    if not os.path.isfile(path):
+        return []
+    today_iso = today or sponsor_today()
+    sponsors = json.load(open(path)).get("sponsors", [])
+    seen_categories = {}
+    seen_slugs = set()
+    for sp in sponsors:
+        slug = sp.get("slug")
+        if not slug:
+            raise ValueError("Sponsor entry missing slug")
+        if slug in seen_slugs:
+            raise ValueError(f"Duplicate sponsor slug: {slug}")
+        seen_slugs.add(slug)
+        cat = (sp.get("category") or "").strip().lower()
+        if cat and (sp.get("reservation_status") == "reserved"
+                    or sp.get("branding_activation_status") == "active"):
+            if cat in seen_categories:
+                raise ValueError(
+                    f"Sponsor category conflict: {cat} reserved by "
+                    f"{seen_categories[cat]} and {slug}")
+            seen_categories[cat] = slug
+        act = sp.get("activation_date")
+        exp = sp.get("expiry_date")
+        act_d = _parse_iso_date(act, f"Sponsor {slug} activation_date") if act else None
+        exp_d = _parse_iso_date(exp, f"Sponsor {slug} expiry_date") if exp else None
+        if act_d and exp_d and exp_d < act_d:
+            raise ValueError(
+                f"Sponsor {slug} expiry_date ({exp}) precedes activation_date ({act})")
+        if sp.get("branding_activation_status") == "active":
+            missing = [k for k in ("activation_date", "expiry_date") if not sp.get(k)]
+            if missing or not sp.get("assets_approved") or not sp.get("chad_activation_approved"):
+                raise ValueError(
+                    f"Sponsor {slug} marked active without "
+                    f"activation dates/assets/Chad approval: {missing}")
+            # Require local banner assets to exist before/during active term so
+            # an active sponsor can never deploy with 404 creative assets.
+            if today_iso <= exp:
+                for asset_key in ("banner", "banner_qr"):
+                    rel = (sp.get(asset_key) or "").lstrip("/")
+                    if not rel or not os.path.isfile(os.path.join(ROOT, rel)):
+                        raise ValueError(
+                            f"Sponsor {slug} marked active with missing asset "
+                            f"{asset_key}: {sp.get(asset_key)!r}")
+    return sponsors
+
+
+def sponsor_by_slug(slug):
+    return next((x for x in SPONSORS if x.get("slug") == slug), None)
+
+
+def active_sponsor_by_slug(slug, today=None):
+    sp = sponsor_by_slug(slug)
+    return sp if sponsor_state(sp, today) == "active" else None
+
+
+SPONSOR_TRACKING_SCRIPT = """<script>
+(function(){
+  var state = window.__gsdSponsorState = window.__gsdSponsorState || {
+    pending: [],
+    sent: {},
+    listenerBound: false
+  };
+  function impressionKey(el){
+    return (el.getAttribute('data-sponsor') || '') + '|' + (el.getAttribute('data-placement') || '');
+  }
+  function send(name, el){
+    // gtag exists only after analytics consent (or consent not applicable).
+    if (typeof window.gtag !== 'function') return false;
+    window.gtag('event', name, {
+      sponsor: el.getAttribute('data-sponsor') || '',
+      placement: el.getAttribute('data-placement') || '',
+      link_url: el.href || ''
+    });
+    return true;
+  }
+  function emitImpression(el){
+    var key = impressionKey(el);
+    if (state.sent[key]) return;
+    if (send('sponsor_impression', el)) {
+      state.sent[key] = true;
+    } else if (state.pending.indexOf(el) === -1) {
+      state.pending.push(el);
+    }
+  }
+  function flushPending(){
+    if (typeof window.gtag !== 'function' || !state.pending.length) return;
+    var queue = state.pending.slice();
+    state.pending.length = 0;
+    queue.forEach(function(el){ emitImpression(el); });
+  }
+  if (!state.listenerBound) {
+    state.listenerBound = true;
+    window.addEventListener('gsd:analytics-ready', flushPending);
+  }
+  document.querySelectorAll('[data-sponsor-click]').forEach(function(el){
+    if (el.__gsdSponsorClickBound) return;
+    el.__gsdSponsorClickBound = true;
+    el.addEventListener('click', function(){ send('sponsor_click', el); });
+  });
+  if ('IntersectionObserver' in window) {
+    document.querySelectorAll('[data-sponsor-impression]').forEach(function(el){
+      if (el.__gsdSponsorImpressionBound) return;
+      el.__gsdSponsorImpressionBound = true;
+      var seen = false;
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting && !seen) {
+            seen = true;
+            emitImpression(el);
+            io.disconnect();
+          }
+        });
+      }, {threshold: 0.5});
+      io.observe(el);
+    });
+  }
+})();
+</script>"""
+
+
+def sponsor_placement(slug, placement, utm_key, today=None):
+    sp = active_sponsor_by_slug(slug, today)
+    if not sp:
+        return ""
+    url = sp["utm"][utm_key]
+    return f'''<aside class="sponsor-placement wrap" aria-label="Sponsored placement">
+<p class="sponsor-label">Sponsored &middot; Founding Trackside Partner</p>
+<a class="sponsor-banner-link" data-sponsor-click data-sponsor-impression data-sponsor="{e(slug)}" data-placement="{e(placement)}" href="{e(url)}" rel="sponsored noopener" target="_blank">
+<img class="sponsor-banner" src="{e(sp["banner"])}" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="lazy" decoding="async">
+</a>
+<p class="sponsor-note">RevMind describes its focus supplement as &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Product claims are RevMind&rsquo;s, not independently verified by Gulf South Drags. <a href="/partners/{e(slug)}/">Partner profile</a></p>
+</aside>
+{SPONSOR_TRACKING_SCRIPT}'''
+
+
+def build_revmind_profile(data):
+    sp = active_sponsor_by_slug("revmind")
+    if not sp:
+        raise ValueError("build_revmind_profile called when revmind is not active")
+    url = sp.get("utm", {}).get("partner_profile", sp.get("website", "https://redstoneperformancenutrition.com/"))
+    banner = sp["banner"]
+    return head(
+        "RevMind — Founding Trackside Partner — Gulf South Drags",
+        "RevMind by Redstone Performance Nutrition, a Gulf South Drags Founding Trackside Partner. Sponsored profile.",
+        "/partners/revmind/", [], SITE["last_checked"],
+    ) + f'''
+<main class="wrap partners-page sponsor-profile">
+<a class="back" href="/partners/">&larr; Founding Trackside Partners</a>
+<div class="track-head">
+<span class="partner-kicker">Sponsored &middot; Founding Trackside Partner</span>
+<h1>RevMind</h1>
+<p class="track-where">Redstone Performance Nutrition &middot; Founding Trackside Partner</p>
+</div>
+<p class="answer">RevMind is a Founding Trackside Partner of Gulf South Drags. This is a sponsored profile.</p>
+<a class="sponsor-banner-link" data-sponsor-click data-sponsor-impression data-sponsor="revmind" data-placement="partner-profile" href="{e(url)}" rel="sponsored noopener" target="_blank">
+<img class="sponsor-banner" src="{e(banner)}" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="eager" decoding="async">
+</a>
+<section class="section sponsor-profile-body">
+<h2>From RevMind</h2>
+<p>RevMind describes its focus supplement with three phrases: &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Those product descriptions are RevMind&rsquo;s marketing language, attributed to RevMind and not independently verified by Gulf South Drags.</p>
+<p class="sponsor-cta-row"><a class="btn sponsor-cta" data-sponsor-click data-sponsor="revmind" data-placement="partner-profile-cta" href="{e(url)}" rel="sponsored noopener" target="_blank">Visit RevMind</a></p>
+<h2>Founding recognition</h2>
+<p>As our first Founding Trackside Partner, RevMind is helping Gulf South Drags build a stronger, more connected regional racing community. We&rsquo;re proud to recognize their support.</p>
+<div class="sponsor-editorial-note">
+<h2>Editorial independence</h2>
+<p>Sponsorship buys clearly labeled exposure only. It does not influence factual track or race information, verification, warnings, or editorial decisions. Sponsors can buy exposure. Nobody can buy the truth.</p>
+</div>
+</section>
+</main>
+{SPONSOR_TRACKING_SCRIPT}''' + FOOT
+
+
+def founding_partners_recognition_html(today=None):
+    items = []
+    for sp in SPONSORS:
+        st = sponsor_state(sp, today)
+        if st == "pending":
+            continue
+        name = e(sp.get("name", ""))
+        company = e(sp.get("company", ""))
+        slug = e(sp.get("slug", ""))
+        if st == "active":
+            items.append(
+                f'<p><strong>{name}</strong> by {company} &mdash; Founding Trackside Partner. '
+                f'<a href="/partners/{slug}/">View the sponsored partner profile</a>. '
+                f'Permanent founding recognition is separate from paid advertising placements, '
+                f'which run for the agreed sponsorship term.</p>'
+            )
+        elif st == "expired":
+            items.append(
+                f'<p><strong>{name}</strong> by {company} &mdash; Founding Trackside Partner. '
+                f'Permanent founding recognition is separate from paid advertising placements, '
+                f'which run for the agreed sponsorship term.</p>'
+            )
+    if not items:
+        return ""
+    return "<h2>Founding partners</h2>\n" + "\n".join(items) + "\n"
+
+
 def founding_partner_slot():
     return '''<aside class="founding-partner wrap" aria-label="Founding Trackside Partner opportunity">
 <div>
@@ -972,6 +1234,7 @@ def build_index(data):
 </div>
 </section>
 {tow_report_signup("homepage")}
+{sponsor_placement("revmind", "homepage", "website")}
 {founding_partner_slot()}
 {swamp_html}
 <section class="section home-section wrap" id="tracks">
@@ -1959,6 +2222,7 @@ def build_tow_report(r, events_by_slug):
 <span class="tow-report-kicker tow-blue-kicker">{e(worth["eyebrow"])}</span><h2>{e(worth["title"])}</h2><p>{e(worth["body"])}</p>
 <p><a href="{e(worth["href"])}"><strong>{e(intel_label(worth["href"], events_by_slug))} &rarr;</strong></a></p>
 </section>
+{sponsor_placement("revmind", "tow-report-web", "tow_report_web")}
 {founding_partner_slot()}
 {tow_report_signup("tow-report-" + r["slug"], compact=True)}
 {recheck_html}<section class="correction"><h2>How this report works</h2><p>We publish what we can verify and mark what we cannot. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
@@ -2004,7 +2268,7 @@ def build_partners(data):
 </section>
 
 <section class="section prose">
-<h2>Download the partner overview</h2>
+{founding_partners_recognition_html()}<h2>Download the partner overview</h2>
 <p><a href="/assets/founding-trackside-partner.pdf" download>Download the Founding Trackside Partner PDF</a> for the full package details.</p>
 <h2>Editorial independence</h2>
 <p>Sponsorship buys clearly labeled exposure only. It does not influence factual track or race information, verification, warnings, or editorial decisions.</p>
@@ -2170,7 +2434,9 @@ def build_winners_circle(results):
 
 
 def main():
-    global SITE, SERIES
+    global SITE, SERIES, SPONSORS
+    today_iso = sponsor_today()
+    SPONSORS = load_sponsors(today_iso)
     data = json.load(open(os.path.join(ROOT, "tracks.json")))
     SITE = data["site"]
     SERIES = data.get("series", [])
@@ -2183,7 +2449,15 @@ def main():
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
-    shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(OUT, "assets"))
+    pending_asset_dirs = {
+        sp["slug"] for sp in SPONSORS if sponsor_state(sp, today_iso) == "pending"
+    }
+    assets_src = os.path.join(ROOT, "assets")
+    def _ignore_pending_assets(dirpath, names):
+        if os.path.abspath(dirpath) == os.path.abspath(assets_src):
+            return [nm for nm in names if nm in pending_asset_dirs]
+        return []
+    shutil.copytree(assets_src, os.path.join(OUT, "assets"), ignore=_ignore_pending_assets)
     # AdSense ownership verification: ads.txt is a root source file, copied
     # into the generated site so /ads.txt serves from the site root.
     shutil.copy(os.path.join(ROOT, "ads.txt"), os.path.join(OUT, "ads.txt"))
@@ -2194,6 +2468,10 @@ def main():
         write(os.path.join(OUT, "drag-strips", STATE_NAME[st].lower(), "index.html"),
               build_state_hub(data, st))
     write(os.path.join(OUT, "partners", "index.html"), build_partners(data))
+    active_profiles = []
+    if active_sponsor_by_slug("revmind", today_iso):
+        write(os.path.join(OUT, "partners", "revmind", "index.html"), build_revmind_profile(data))
+        active_profiles.append("revmind")
     write(os.path.join(OUT, "thanks", "index.html"), build_thanks(data))
     write(os.path.join(OUT, "privacy", "index.html"), build_privacy(data))
     write(os.path.join(OUT, "tow-report", "index.html"), build_tow_report_index(TOW_REPORTS))
@@ -2214,6 +2492,8 @@ def main():
     urls += [(f"/drag-strips/{STATE_NAME[st].lower()}/", SITE["last_checked"], "0.9")
              for st in ("MS", "AL", "LA")]
     urls += [("/partners/", SITE["last_checked"], "0.5")]
+    for slug in active_profiles:
+        urls += [(f"/partners/{slug}/", SITE["last_checked"], "0.5")]
     urls += [("/privacy/", SITE["last_checked"], "0.5")]
     urls += [("/tow-report/", SITE["last_checked"], "0.8")]
     urls += [("/winners-circle/", SITE["last_checked"], "0.8")]
@@ -2306,7 +2586,7 @@ def main():
             '<p class="answer">That link is wrong or the page has moved. '
             '<a href="/">Start from the track list</a>.</p></main>' + FOOT)
 
-    n = 9 + len(TOW_REPORTS) + len(data["tracks"]) + len(data["events"]) + len(SERIES)
+    n = 9 + len(active_profiles) + len(TOW_REPORTS) + len(data["tracks"]) + len(data["events"]) + len(SERIES)
     print(f"Built {n} pages + sitemap, robots.txt, llms.txt, 404 into site/")
 
 

@@ -31,6 +31,8 @@ import os
 import re
 import subprocess
 import sys
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TRACK_STATUSES = {"open", "closed", "at-risk", "likely-closed", "unconfirmed"}
@@ -238,7 +240,8 @@ def check_data(root, rep):
             rep.err(f"tow report {slug}: questions must be a list")
 
     return {"site": site, "tracks": tracks, "events": events,
-            "series": series, "reports": reports}
+            "series": series, "reports": reports,
+            "sponsors": check_sponsors(root, rep)}
 
 
 class LinkParser(html.parser.HTMLParser):
@@ -255,14 +258,130 @@ class LinkParser(html.parser.HTMLParser):
             self.forms.append(d)
 
 
+def _central_tz():
+    try:
+        return ZoneInfo("America/Chicago")
+    except Exception:
+        return timezone(timedelta(hours=-6))
+
+
+def sponsor_today(rep):
+    override = (os.environ.get("GSD_BUILD_DATE") or "").strip()
+    if override:
+        if not is_iso_date(override):
+            rep.err(f"GSD_BUILD_DATE is not an ISO date: {override!r}")
+            return datetime.now(_central_tz()).date().isoformat()
+        try:
+            date.fromisoformat(override)
+        except ValueError as exc:
+            rep.err(f"GSD_BUILD_DATE invalid: {exc}")
+            return datetime.now(_central_tz()).date().isoformat()
+        return override
+    override_now = (os.environ.get("GSD_BUILD_NOW") or "").strip()
+    if override_now:
+        try:
+            dt = datetime.fromisoformat(override_now.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(_central_tz()).date().isoformat()
+        except ValueError as exc:
+            rep.err(f"GSD_BUILD_NOW invalid: {exc}")
+            return datetime.now(_central_tz()).date().isoformat()
+    return datetime.now(_central_tz()).date().isoformat()
+
+
+def check_sponsors(root, rep):
+    """Validate sponsors.json and classify pending/active/expired slugs."""
+    res = {"active": [], "pending": [], "expired": []}
+    path = os.path.join(root, "sponsors.json")
+    if not os.path.isfile(path):
+        return res
+    try:
+        raw = json.load(open(path))
+    except (OSError, json.JSONDecodeError) as exc:
+        rep.err(f"sponsors.json unreadable/invalid JSON: {exc}")
+        return res
+    sponsors = raw.get("sponsors", [])
+    if not isinstance(sponsors, list):
+        rep.err("sponsors.json: 'sponsors' must be a list")
+        return res
+    today_iso = sponsor_today(rep)
+    seen_slugs = set()
+    seen_cats = {}
+    for i, sp in enumerate(sponsors):
+        if not isinstance(sp, dict):
+            rep.err(f"sponsors[{i}]: not an object")
+            continue
+        slug = sp.get("slug")
+        if not slug:
+            rep.err(f"sponsors[{i}]: missing slug")
+            continue
+        if slug in seen_slugs:
+            rep.err(f"duplicate sponsor slug: {slug}")
+        seen_slugs.add(slug)
+        cat = (sp.get("category") or "").strip().lower()
+        status = sp.get("branding_activation_status")
+        if cat and (sp.get("reservation_status") == "reserved" or status == "active"):
+            if cat in seen_cats:
+                rep.err(f"sponsor category conflict: {cat} reserved by {seen_cats[cat]} and {slug}")
+            seen_cats[cat] = slug
+        act = sp.get("activation_date")
+        exp = sp.get("expiry_date")
+        act_d = exp_d = None
+        if act is not None:
+            if not is_iso_date(act):
+                rep.err(f"sponsor {slug}: activation_date not ISO date: {act!r}")
+            else:
+                try:
+                    act_d = date.fromisoformat(act)
+                except ValueError as exc:
+                    rep.err(f"sponsor {slug}: invalid activation_date: {exc}")
+        if exp is not None:
+            if not is_iso_date(exp):
+                rep.err(f"sponsor {slug}: expiry_date not ISO date: {exp!r}")
+            else:
+                try:
+                    exp_d = date.fromisoformat(exp)
+                except ValueError as exc:
+                    rep.err(f"sponsor {slug}: invalid expiry_date: {exc}")
+        if act_d and exp_d and exp_d < act_d:
+            rep.err(f"sponsor {slug}: expiry_date ({exp}) precedes activation_date ({act})")
+        if status == "expired":
+            res["expired"].append(slug)
+        elif status == "active":
+            missing = [k for k in ("activation_date", "expiry_date") if not sp.get(k)]
+            if missing or not sp.get("assets_approved") or not sp.get("chad_activation_approved"):
+                rep.err(f"sponsor {slug} marked active without dates/assets/Chad approval: {missing}")
+                res["pending"].append(slug)
+                continue
+            if exp and today_iso <= exp:
+                for asset_key in ("banner", "banner_qr"):
+                    rel = (sp.get(asset_key) or "").lstrip("/")
+                    if not rel or not os.path.isfile(os.path.join(root, rel)):
+                        rep.err(f"sponsor {slug} marked active with missing asset {asset_key}: {sp.get(asset_key)!r}")
+            if act and today_iso < act:
+                res["pending"].append(slug)
+            elif exp and today_iso > exp:
+                res["expired"].append(slug)
+            else:
+                res["active"].append(slug)
+        else:
+            res["pending"].append(slug)
+    return res
+
+
 def check_output(root, data, rep):
     """Checks against the generated site/ directory."""
     out = os.path.join(root, "site")
-    n_expected = (9 + len(data["reports"]) + len(data["tracks"])
-                  + len(data["events"]) + len(data["series"]))  # 9 base pages: /, winners-circle, mississippi/alabama/louisiana hubs, partners, privacy, thanks, tow-report index
+    sp_state = data["sponsors"]
+    active_sponsors = sp_state["active"]
+    inactive_sponsors = sp_state["pending"] + sp_state["expired"]
+    n_expected = (9 + len(active_sponsors) + len(data["reports"]) + len(data["tracks"])
+                  + len(data["events"]) + len(data["series"]))  # 9 base pages + active sponsor profiles + reports + tracks + events + series
     expected_urls = {"/", "/drag-strips/mississippi/", "/drag-strips/alabama/",
                      "/drag-strips/louisiana/", "/partners/", "/privacy/",
                      "/tow-report/", "/winners-circle/"}
+    expected_urls |= {f"/partners/{slug}/" for slug in active_sponsors}
     expected_urls |= {f"/tow-report/{r['slug']}/" for r in data["reports"]}
     expected_urls |= {f"/tracks/{t['slug']}/" for t in data["tracks"]}
     expected_urls |= {f"/events/{x['slug']}/" for x in data["events"]}
@@ -275,7 +394,7 @@ def check_output(root, data, rep):
                 pages.append(os.path.join(dirpath, fn))
     if len(pages) != n_expected:
         rep.err(f"page count {len(pages)} != expected {n_expected} "
-                "(9 + reports + tracks + events + series)")
+                f"(9 + {len(active_sponsors)} active sponsors + reports + tracks + events + series)")
 
     for rel in ("index.html", "sitemap.xml", "robots.txt", "llms.txt", "404.html"):
         if not os.path.isfile(os.path.join(out, rel)):
@@ -285,6 +404,10 @@ def check_output(root, data, rep):
             else os.path.join(out, "index.html")
         if not os.path.isfile(path):
             rep.err(f"missing generated page for {url}")
+    for slug in inactive_sponsors:
+        unexpected = os.path.join(out, "partners", slug, "index.html")
+        if os.path.isfile(unexpected):
+            rep.err(f"inactive sponsor profile page should not exist: /partners/{slug}/")
 
     # _redirects is generated only when some track has former_slugs.
     former = [t for t in data["tracks"] if t.get("former_slugs")]
@@ -307,6 +430,9 @@ def check_output(root, data, rep):
     missing = expected_sitemap - sitemap_urls
     if missing:
         rep.err(f"sitemap missing {len(missing)} URLs, e.g. {sorted(missing)[:3]}")
+    extra = sitemap_urls - expected_sitemap
+    if extra:
+        rep.err(f"sitemap has {len(extra)} unexpected URLs, e.g. {sorted(extra)[:3]}")
     with open(os.path.join(out, "robots.txt")) as f:
         robots = f.read()
     if "Sitemap:" not in robots:

@@ -1,0 +1,34 @@
+{
+  "sponsors": [
+    {
+      "slug": "revmind",
+      "name": "RevMind",
+      "company": "Redstone Performance Nutrition",
+      "category": "focus/performance nutrition supplements",
+      "payment_status": "paid",
+      "reservation_status": "reserved",
+      "branding_activation_status": "active",
+      "term_months": 12,
+      "activation_date": "2026-12-15",
+      "expiry_date": "2027-12-15",
+      "renewal_reminders_days_before_expiry": [60, 30],
+      "assets_approved": true,
+      "chad_activation_approved": true,
+      "website": "https://redstoneperformancenutrition.com/",
+      "banner": "/assets/revmind/revmind-banner.jpg",
+      "banner_qr": "/assets/revmind/revmind-banner-qr.jpg",
+      "preferred_language_attributed_to_sponsor": [
+        "Composure under pressure",
+        "Mental clarity",
+        "Pharmacist formulated"
+      ],
+      "utm": {
+        "website": "https://redstoneperformancenutrition.com/?utm_source=gulfsouthdrags&utm_medium=website&utm_campaign=founding_trackside_partner&utm_content=homepage-revmind",
+        "partner_profile": "https://redstoneperformancenutrition.com/?utm_source=gulfsouthdrags&utm_medium=website&utm_campaign=founding_trackside_partner&utm_content=partner-profile-revmind",
+        "tow_report_web": "https://redstoneperformancenutrition.com/?utm_source=gulfsouthdrags&utm_medium=website&utm_campaign=founding_trackside_partner&utm_content=tow-report-web-revmind",
+        "newsletter": "https://redstoneperformancenutrition.com/?utm_source=gulfsouthdrags&utm_medium=email&utm_campaign=founding_trackside_partner&utm_content=tow-report-revmind",
+        "facebook": "https://redstoneperformancenutrition.com/?utm_source=gulfsouthdrags&utm_medium=social&utm_campaign=founding_trackside_partner&utm_content=facebook-announcement-revmind"
+      }
+    }
+  ]
+}

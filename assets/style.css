@@ -1150,7 +1150,7 @@ footer p { margin: 0 0 0.5rem; max-width: var(--measure); }
 }
 .founding-partner strong { display: block; font-family: "Barlow Condensed", sans-serif; font-style: italic; font-size: 1.25rem; }
 .founding-partner p { margin: 0.15rem 0 0; color: var(--ink-soft); font-size: 0.88rem; }
-.partner-btn { white-space: nowrap; border-color: var(--blue); color: var(--blue-deep); }
+.partner-btn { white-space: nowrap; max-width: 100%; border-color: var(--blue); color: var(--blue-deep); }
 
 .partners-page { padding-bottom: 4rem; }
 .partner-offer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
@@ -1166,7 +1166,9 @@ footer p { margin: 0 0 0.5rem; max-width: var(--measure); }
 @media (max-width: 820px) {
   .tow-report-inner, .tow-report-compact .tow-report-inner { grid-template-columns: 1fr; }
   .partner-offer-grid { grid-template-columns: 1fr; }
-  .founding-partner { align-items: flex-start; flex-direction: column; }
+  .founding-partner { align-items: flex-start; flex-direction: column; min-width: 0; }
+  .founding-partner > div { min-width: 0; max-width: 100%; }
+  .partner-btn { white-space: normal; overflow-wrap: break-word; text-align: center; }
 }
 @media (max-width: 620px) {
   .tow-report .lead-form { grid-template-columns: 1fr; }
@@ -1582,4 +1584,28 @@ main.winners-circle table tbody tr:nth-child(even) {
   main.winners-circle > .section.wrap:nth-child(n+2) {
     padding: 1.1rem .85rem;
   }
+}
+
+/* --- sponsor placements (Founding Trackside Partner) --- */
+.sponsor-placement { margin-top: 1rem; margin-bottom: 1rem; }
+.sponsor-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 0.4rem; }
+.sponsor-banner-link { display: block; }
+.sponsor-banner { display: block; width: 100%; height: auto; border: 1px solid #28313a; }
+.sponsor-note { font-size: 0.85rem; color: var(--ink-soft); margin: 0.5rem 0 0; }
+/* Homepage / Tow Report placements only (profile banner unchanged):
+   cap artwork at ~650px on desktop, centered; mobile stays full wrap width. */
+.sponsor-placement .sponsor-label { max-width: 650px; margin-left: auto; margin-right: auto; }
+.sponsor-placement .sponsor-banner-link { max-width: 650px; margin-left: auto; margin-right: auto; }
+.sponsor-placement .sponsor-note { max-width: 650px; margin-left: auto; margin-right: auto; }
+.sponsor-profile .sponsor-banner { margin: 1rem 0; }
+
+.sponsor-profile-body { max-width: 920px; font-size: 1.06rem; }
+.sponsor-profile-body p { max-width: 78ch; }
+.sponsor-cta-row { margin: 1.6rem 0 2rem; }
+.btn.sponsor-cta { min-height: 60px; padding: 1rem 2.4rem; font-size: 1.25rem; letter-spacing: 0.04em; background: var(--orange-hot); border: 2px solid var(--orange); box-shadow: 0 6px 18px rgba(242, 107, 29, 0.35); }
+.btn.sponsor-cta:hover { background: var(--gold); border-color: var(--gold); color: var(--asphalt); }
+.sponsor-editorial-note { margin-top: 2.8rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.95rem; }
+.sponsor-editorial-note h2 { font-size: 1.25rem; }
+@media (max-width: 620px) {
+  .btn.sponsor-cta { width: 100%; padding: 1rem 1.2rem; }
 }
