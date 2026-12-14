@@ -1591,3 +1591,14 @@ main.winners-circle table tbody tr:nth-child(even) {
 .sponsor-banner { display: block; width: 100%; height: auto; border: 1px solid #28313a; }
 .sponsor-note { font-size: 0.85rem; color: var(--ink-soft); margin: 0.5rem 0 0; }
 .sponsor-profile .sponsor-banner { margin: 1rem 0; }
+
+.sponsor-profile-body { max-width: 920px; font-size: 1.06rem; }
+.sponsor-profile-body p { max-width: 78ch; }
+.sponsor-cta-row { margin: 1.6rem 0 2rem; }
+.btn.sponsor-cta { min-height: 60px; padding: 1rem 2.4rem; font-size: 1.25rem; letter-spacing: 0.04em; background: var(--orange-hot); border: 2px solid var(--orange); box-shadow: 0 6px 18px rgba(242, 107, 29, 0.35); }
+.btn.sponsor-cta:hover { background: var(--gold); border-color: var(--gold); color: var(--asphalt); }
+.sponsor-editorial-note { margin-top: 2.8rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.95rem; }
+.sponsor-editorial-note h2 { font-size: 1.25rem; }
+@media (max-width: 620px) {
+  .btn.sponsor-cta { width: 100%; padding: 1rem 1.2rem; }
+}

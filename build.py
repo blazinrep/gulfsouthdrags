@@ -552,7 +552,7 @@ def head(title, desc, path, schemas, modified, include_tags=True):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261214-revmind-sponsor">
+<link rel="stylesheet" href="/assets/style.css?v=20261214-revmind-profile-v2">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#14181c">
 {blocks}
@@ -889,14 +889,16 @@ def build_revmind_profile(data):
 <a class="sponsor-banner-link" data-sponsor-placement data-sponsor="revmind" data-placement="partner-profile" href="{e(url)}" rel="sponsored noopener" target="_blank">
 <img class="sponsor-banner" src="/assets/revmind/revmind-banner.jpg" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="eager" decoding="async">
 </a>
-<section class="section prose">
+<section class="section sponsor-profile-body">
 <h2>From RevMind</h2>
 <p>RevMind describes its focus supplement with three phrases: &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Those product descriptions are RevMind&rsquo;s marketing language, attributed to RevMind and not independently verified by Gulf South Drags.</p>
-<p><a class="btn" data-sponsor-placement data-sponsor="revmind" data-placement="partner-profile-cta" href="{e(url)}" rel="sponsored noopener" target="_blank">Visit Redstone Performance Nutrition &rarr;</a></p>
+<p class="sponsor-cta-row"><a class="btn sponsor-cta" data-sponsor-placement data-sponsor="revmind" data-placement="partner-profile-cta" href="{e(url)}" rel="sponsored noopener" target="_blank">Visit RevMind</a></p>
 <h2>Founding recognition</h2>
-<p>RevMind will be permanently recognized as a founding partner. Permanent recognition is not permanent advertising: paid placements run for the agreed 12-month sponsorship term, beginning on the agreed activation date.</p>
+<p>As our first Founding Trackside Partner, RevMind is helping Gulf South Drags build a stronger, more connected regional racing community. We&rsquo;re proud to recognize their support.</p>
+<div class="sponsor-editorial-note">
 <h2>Editorial independence</h2>
 <p>Sponsorship buys clearly labeled exposure only. It does not influence factual track or race information, verification, warnings, or editorial decisions. Sponsors can buy exposure. Nobody can buy the truth.</p>
+</div>
 </section>
 </main>
 {SPONSOR_TRACKING_SCRIPT}''' + FOOT
