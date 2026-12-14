@@ -552,7 +552,7 @@ def head(title, desc, path, schemas, modified, include_tags=True):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261030-tow-signup-hero">
+<link rel="stylesheet" href="/assets/style.css?v=20261214-revmind-sponsor">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#14181c">
 {blocks}
@@ -797,6 +797,111 @@ def tow_report_signup_hero():
 </section>'''
 
 
+# --- Founding Trackside Partner sponsor placements -------------------------
+# Payment/reservation status is separate from branding activation status in
+# sponsors.json. This branch renders the approved RevMind assets for Chad's
+# final activation preview; merging/publishing remains Chad's approval gate.
+SPONSORS = []
+
+def load_sponsors():
+    path = os.path.join(ROOT, "sponsors.json")
+    if not os.path.isfile(path):
+        return []
+    sponsors = json.load(open(path)).get("sponsors", [])
+    seen_categories = {}
+    for sp in sponsors:
+        cat = (sp.get("category") or "").strip().lower()
+        if cat and sp.get("reservation_status") == "reserved":
+            if cat in seen_categories:
+                raise ValueError(
+                    f"Sponsor category conflict: {cat} reserved by "
+                    f"{seen_categories[cat]} and {sp.get('slug')}")
+            seen_categories[cat] = sp.get("slug")
+        if sp.get("branding_activation_status") == "active":
+            missing = [k for k in ("activation_date", "expiry_date") if not sp.get(k)]
+            if missing or not sp.get("assets_approved") or not sp.get("chad_activation_approved"):
+                raise ValueError(
+                    f"Sponsor {sp.get('slug')} marked active without "
+                    f"activation dates/assets/Chad approval: {missing}")
+    return sponsors
+
+def sponsor_by_slug(slug):
+    return next((x for x in SPONSORS if x.get("slug") == slug), None)
+
+SPONSOR_TRACKING_SCRIPT = """<script>
+(function(){
+  if (window.__gsdSponsorTracking) return;
+  window.__gsdSponsorTracking = true;
+  function send(name, el){
+    // gtag exists only after analytics consent (or consent not applicable).
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', name, {
+      sponsor: el.getAttribute('data-sponsor') || '',
+      placement: el.getAttribute('data-placement') || '',
+      link_url: el.href || ''
+    });
+  }
+  document.querySelectorAll('[data-sponsor-placement]').forEach(function(el){
+    el.addEventListener('click', function(){ send('sponsor_click', el); });
+    if ('IntersectionObserver' in window) {
+      var seen = false;
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting && !seen) { seen = true; send('sponsor_impression', el); io.disconnect(); }
+        });
+      }, {threshold: 0.5});
+      io.observe(el);
+    }
+  });
+})();
+</script>"""
+
+def sponsor_placement(slug, placement, utm_key):
+    sp = sponsor_by_slug(slug)
+    if not sp:
+        return ""
+    url = sp["utm"][utm_key]
+    return f'''<aside class="sponsor-placement wrap" aria-label="Sponsored placement">
+<p class="sponsor-label">Sponsored &middot; Founding Trackside Partner</p>
+<a class="sponsor-banner-link" data-sponsor-placement data-sponsor="{e(slug)}" data-placement="{e(placement)}" href="{e(url)}" rel="sponsored noopener" target="_blank">
+<img class="sponsor-banner" src="{e(sp["banner"])}" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="lazy" decoding="async">
+</a>
+<p class="sponsor-note">RevMind describes its focus supplement as &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Product claims are RevMind&rsquo;s, not independently verified by Gulf South Drags. <a href="/partners/revmind/">Partner profile</a></p>
+</aside>
+{SPONSOR_TRACKING_SCRIPT}'''
+
+def build_revmind_profile(data):
+    sp = sponsor_by_slug("revmind") or {}
+    url = sp.get("utm", {}).get("partner_profile", "https://redstoneperformancenutrition.com/")
+    return head(
+        "RevMind — Founding Trackside Partner — Gulf South Drags",
+        "RevMind by Redstone Performance Nutrition, a Gulf South Drags Founding Trackside Partner. Sponsored profile.",
+        "/partners/revmind/", [], SITE["last_checked"],
+    ) + f'''
+<main class="wrap partners-page sponsor-profile">
+<a class="back" href="/partners/">&larr; Founding Trackside Partners</a>
+<div class="track-head">
+<span class="partner-kicker">Sponsored &middot; Founding Trackside Partner</span>
+<h1>RevMind</h1>
+<p class="track-where">Redstone Performance Nutrition &middot; Founding Trackside Partner</p>
+</div>
+<p class="answer">RevMind is a Founding Trackside Partner of Gulf South Drags. This is a sponsored profile.</p>
+<a class="sponsor-banner-link" data-sponsor-placement data-sponsor="revmind" data-placement="partner-profile" href="{e(url)}" rel="sponsored noopener" target="_blank">
+<img class="sponsor-banner" src="/assets/revmind/revmind-banner.jpg" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="eager" decoding="async">
+</a>
+<section class="section prose">
+<h2>From RevMind</h2>
+<p>RevMind describes its focus supplement with three phrases: &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Those product descriptions are RevMind&rsquo;s marketing language, attributed to RevMind and not independently verified by Gulf South Drags.</p>
+<p><a class="btn" data-sponsor-placement data-sponsor="revmind" data-placement="partner-profile-cta" href="{e(url)}" rel="sponsored noopener" target="_blank">Visit Redstone Performance Nutrition &rarr;</a></p>
+<h2>Founding recognition</h2>
+<p>RevMind will be permanently recognized as a founding partner. Permanent recognition is not permanent advertising: paid placements run for the agreed 12-month sponsorship term, beginning on the agreed activation date.</p>
+<h2>Editorial independence</h2>
+<p>Sponsorship buys clearly labeled exposure only. It does not influence factual track or race information, verification, warnings, or editorial decisions. Sponsors can buy exposure. Nobody can buy the truth.</p>
+</section>
+</main>
+{SPONSOR_TRACKING_SCRIPT}''' + FOOT
+
+
 def founding_partner_slot():
     return '''<aside class="founding-partner wrap" aria-label="Founding Trackside Partner opportunity">
 <div>
@@ -972,6 +1077,7 @@ def build_index(data):
 </div>
 </section>
 {tow_report_signup("homepage")}
+{sponsor_placement("revmind", "homepage", "website")}
 {founding_partner_slot()}
 {swamp_html}
 <section class="section home-section wrap" id="tracks">
@@ -1959,6 +2065,7 @@ def build_tow_report(r, events_by_slug):
 <span class="tow-report-kicker tow-blue-kicker">{e(worth["eyebrow"])}</span><h2>{e(worth["title"])}</h2><p>{e(worth["body"])}</p>
 <p><a href="{e(worth["href"])}"><strong>{e(intel_label(worth["href"], events_by_slug))} &rarr;</strong></a></p>
 </section>
+{sponsor_placement("revmind", "tow-report-web", "newsletter")}
 {founding_partner_slot()}
 {tow_report_signup("tow-report-" + r["slug"], compact=True)}
 {recheck_html}<section class="correction"><h2>How this report works</h2><p>We publish what we can verify and mark what we cannot. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
@@ -2004,6 +2111,8 @@ def build_partners(data):
 </section>
 
 <section class="section prose">
+<h2>Founding partners</h2>
+<p><strong>RevMind</strong> by Redstone Performance Nutrition &mdash; Founding Trackside Partner. <a href="/partners/revmind/">View the sponsored partner profile</a>. Permanent founding recognition is separate from paid advertising placements, which run for the agreed sponsorship term.</p>
 <h2>Download the partner overview</h2>
 <p><a href="/assets/founding-trackside-partner.pdf" download>Download the Founding Trackside Partner PDF</a> for the full package details.</p>
 <h2>Editorial independence</h2>
@@ -2170,7 +2279,8 @@ def build_winners_circle(results):
 
 
 def main():
-    global SITE, SERIES
+    global SITE, SERIES, SPONSORS
+    SPONSORS = load_sponsors()
     data = json.load(open(os.path.join(ROOT, "tracks.json")))
     SITE = data["site"]
     SERIES = data.get("series", [])
@@ -2194,6 +2304,7 @@ def main():
         write(os.path.join(OUT, "drag-strips", STATE_NAME[st].lower(), "index.html"),
               build_state_hub(data, st))
     write(os.path.join(OUT, "partners", "index.html"), build_partners(data))
+    write(os.path.join(OUT, "partners", "revmind", "index.html"), build_revmind_profile(data))
     write(os.path.join(OUT, "thanks", "index.html"), build_thanks(data))
     write(os.path.join(OUT, "privacy", "index.html"), build_privacy(data))
     write(os.path.join(OUT, "tow-report", "index.html"), build_tow_report_index(TOW_REPORTS))
@@ -2214,6 +2325,7 @@ def main():
     urls += [(f"/drag-strips/{STATE_NAME[st].lower()}/", SITE["last_checked"], "0.9")
              for st in ("MS", "AL", "LA")]
     urls += [("/partners/", SITE["last_checked"], "0.5")]
+    urls += [("/partners/revmind/", SITE["last_checked"], "0.5")]
     urls += [("/privacy/", SITE["last_checked"], "0.5")]
     urls += [("/tow-report/", SITE["last_checked"], "0.8")]
     urls += [("/winners-circle/", SITE["last_checked"], "0.8")]
@@ -2306,7 +2418,7 @@ def main():
             '<p class="answer">That link is wrong or the page has moved. '
             '<a href="/">Start from the track list</a>.</p></main>' + FOOT)
 
-    n = 9 + len(TOW_REPORTS) + len(data["tracks"]) + len(data["events"]) + len(SERIES)
+    n = 10 + len(TOW_REPORTS) + len(data["tracks"]) + len(data["events"]) + len(SERIES)
     print(f"Built {n} pages + sitemap, robots.txt, llms.txt, 404 into site/")
 
 

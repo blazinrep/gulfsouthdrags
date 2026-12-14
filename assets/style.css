@@ -1583,3 +1583,11 @@ main.winners-circle table tbody tr:nth-child(even) {
     padding: 1.1rem .85rem;
   }
 }
+
+/* --- sponsor placements (Founding Trackside Partner) --- */
+.sponsor-placement { margin-top: 1rem; margin-bottom: 1rem; }
+.sponsor-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 0.4rem; }
+.sponsor-banner-link { display: block; }
+.sponsor-banner { display: block; width: 100%; height: auto; border: 1px solid #28313a; }
+.sponsor-note { font-size: 0.85rem; color: var(--ink-soft); margin: 0.5rem 0 0; }
+.sponsor-profile .sponsor-banner { margin: 1rem 0; }
