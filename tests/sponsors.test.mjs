@@ -29,7 +29,10 @@ function makeTempRepo({ sponsorsOverride = null, createDummyRevmindAssets = fals
       fs.cpSync(src, path.join(dir, entry), { recursive: true });
     }
   }
-  if (createDummyRevmindAssets) {
+  if (createDummyRevmindAssets === false) {
+    // Allow tests to explicitly simulate missing sponsor creative files
+    fs.rmSync(path.join(dir, 'assets', 'revmind'), { recursive: true, force: true });
+  } else if (createDummyRevmindAssets === true) {
     const revDir = path.join(dir, 'assets', 'revmind');
     fs.mkdirSync(revDir, { recursive: true });
     // Minimal valid JPEG header bytes for asset-existence tests
@@ -617,4 +620,27 @@ test('9. Approved Jarvis desktop 650px banner cap and mobile recruitment CTA CSS
   assert.match(css, /\.partner-btn\s*\{\s*white-space:\s*normal;\s*overflow-wrap:\s*break-word;/);
   const home = fs.readFileSync(path.join(REPO_ROOT, 'site', 'index.html'), 'utf8');
   assert.match(home, /style\.css\?v=20261214-sponsor-placement-v4/);
+});
+
+test('10. Committed RevMind JPEGs exist in assets/revmind/, are valid JPEGs, and pass active build without stubs', () => {
+  for (const name of ['revmind-banner.jpg', 'revmind-banner-qr.jpg']) {
+    const p = path.join(REPO_ROOT, 'assets', 'revmind', name);
+    assert.equal(fs.existsSync(p), true, `Missing committed asset ${name}`);
+    const buf = fs.readFileSync(p);
+    assert.ok(buf.length > 50_000 && buf.length < 250_000, `${name} unexpected byte size: ${buf.length}`);
+    assert.equal(buf[0], 0xff);
+    assert.equal(buf[1], 0xd8);
+  }
+  const dir = makeTempRepo({
+    sponsorsOverride: activeSponsorsConfig(),
+    createDummyRevmindAssets: 'keep',
+  });
+  try {
+    const res = runPreflight(dir, '2026-12-15');
+    assert.equal(res.ok, true, `Active build with committed JPEGs failed:\n${res.stdout}\n${res.stderr}`);
+    assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind', 'revmind-banner.jpg')), true);
+    assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind', 'revmind-banner-qr.jpg')), true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
