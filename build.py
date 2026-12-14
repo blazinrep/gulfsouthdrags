@@ -802,7 +802,7 @@ def founding_partner_slot():
 <div>
 <span class="partner-kicker">Founding Trackside Partner</span>
 <strong>Reach racers while they are deciding where to tow.</strong>
-<p>Three founding partner positions are opening for Gulf South racing businesses &mdash; $100 one-time for 90 days.</p>
+<p>One of three founding partner positions is sold &mdash; two remain at $350 upfront for 12 months.</p>
 </div>
 <a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
 </aside>'''
@@ -1986,24 +1986,28 @@ def build_partners(data):
 <main class="wrap partners-page">
 <a class="back" href="/">&larr; Gulf South Drags</a>
 <div class="track-head">
-<span class="partner-kicker">Three founding positions</span>
+<span class="partner-kicker">Two of three founding positions remain</span>
 <h1>Reach racers before they hook up the trailer.</h1>
-<p class="track-where">Founding Trackside Partner &middot; $100 one-time for 90 days &middot; limited to three founding partners</p>
+<p class="track-where">Founding Trackside Partner &middot; $350 upfront for 12 months &middot; one of three positions sold, two remaining</p>
 </div>
-<p class="answer">Gulf South Drags is building the regional race-intelligence page racers use to decide where they are towing this weekend. Founding partners get tasteful visibility without influencing our factual track or race information. The introductory founding term is a one-time $100 for 90 days &mdash; not a monthly charge &mdash; and is limited to three founding partners. The 90-day sponsorship period begins on the agreed activation date. Renewal pricing has not been established; founding partners get the first opportunity to renew.</p>
+<p class="answer">Gulf South Drags is building the regional race-intelligence page racers use to decide where they are towing this weekend. Founding partners get tasteful visibility without influencing our factual track or race information. The founding term is $350 upfront for 12 months &mdash; not a monthly charge. One of the three founding positions is sold; two remain. The 12-month sponsorship period begins on the agreed activation date. Renewal pricing has not been established; founding partners get priority opportunity to renew.</p>
 
 <section class="section partner-offer-grid">
-<div class="partner-offer-card"><b>Weekend Tow Report</b><span>Sponsorship placement in every Weekend Tow Report published during the 90-day period.</span></div>
-<div class="partner-offer-card"><b>Homepage and Tow Report visibility</b><span>Sponsor visibility on the homepage and in the Weekend Tow Report.</span></div>
+<div class="partner-offer-card"><b>Weekend Tow Report</b><span>Advertising placement in every Weekend Tow Report published during the 12-month term.</span></div>
+<div class="partner-offer-card"><b>Website advertising</b><span>Sponsor visibility on the Gulf South Drags website, including the homepage.</span></div>
 <div class="partner-offer-card"><b>Category exclusivity</b><span>Your business category is exclusive to you during the sponsorship period.</span></div>
-<div class="partner-offer-card"><b>Facebook feature</b><span>One Facebook promotional feature per month during the term.</span></div>
+<div class="partner-offer-card"><b>Monthly Facebook promotion</b><span>One Facebook promotional feature per month during the term.</span></div>
 <div class="partner-offer-card"><b>Dedicated partner profile</b><span>A dedicated profile page for your business.</span></div>
 <div class="partner-offer-card"><b>Monthly reporting</b><span>Monthly performance reporting using available verified metrics. No audience or results are guaranteed.</span></div>
 <div class="partner-offer-card"><b>Founding recognition</b><span>Permanent recognition as a founding partner &mdash; recognition, not permanent advertising.</span></div>
-<div class="partner-offer-card"><b>First opportunity to renew</b><span>First opportunity to renew when the term ends. Renewal pricing is not yet established.</span></div>
+<div class="partner-offer-card"><b>Priority renewal</b><span>Priority opportunity to renew when the term ends. Renewal pricing is not yet established.</span></div>
 </section>
 
 <section class="section prose">
+<h2>Download the partner overview</h2>
+<p><a href="/assets/founding-trackside-partner.pdf" download>Download the Founding Trackside Partner PDF</a> for the full package details.</p>
+<h2>Editorial independence</h2>
+<p>Sponsorship buys clearly labeled exposure only. It does not influence factual track or race information, verification, warnings, or editorial decisions.</p>
 <h2>Who fits</h2>
 <p>Engine builders, transmission shops, chassis and fabrication shops, race-tire dealers, race-fuel vendors, trailer dealers, diesel and tow-vehicle shops, machine shops, performance shops, graphics/wrap businesses and other companies that already make money serving racers.</p>
 <h2>What we will not sell</h2>
@@ -2011,7 +2015,7 @@ def build_partners(data):
 </section>
 
 <section class="section partner-interest" id="partner-interest">
-<div class="home-section-head"><h2>Interested in one of the first three spots?</h2><p class="home-section-sub">No contract pitch. Tell us what you do and we will see if the audience fit makes sense.</p></div>
+<div class="home-section-head"><h2>Interested in one of the two remaining founding spots?</h2><p class="home-section-sub">No contract pitch. Tell us what you do and we will see if the audience fit makes sense.</p></div>
 {form}
 <p class="lead-note">We use this information only to respond about Gulf South Drags partnership opportunities.</p>
 </section>
