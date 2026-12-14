@@ -286,32 +286,40 @@ function createSponsorDomHarness(htmlText, consentValuesByStatus) {
   };
 }
 
-test('1. Pending sponsor (default repo config) does not appear anywhere publicly', () => {
+test('1. Pending sponsor (default repo config, even on proposed activation_date) does not appear anywhere publicly', () => {
+  const cfg = baseSponsors();
+  assert.equal(cfg.sponsors[0].branding_activation_status, 'pending_final_approval');
+  assert.equal(cfg.sponsors[0].chad_activation_approved, false);
+  assert.equal(cfg.sponsors[0].activation_date, '2026-12-15');
+  assert.equal(cfg.sponsors[0].expiry_date, '2027-12-15');
+
   const dir = makeTempRepo({ createDummyRevmindAssets: true });
   try {
-    const res = runPreflight(dir, '2026-12-14');
-    assert.equal(res.ok, true, `Expected preflight PASS:\n${res.stdout}\n${res.stderr}`);
-    assert.match(res.stdout, /pages: 84 \(expected 84\)/);
+    for (const testDate of ['2026-12-14', '2026-12-15']) {
+      const res = runPreflight(dir, testDate);
+      assert.equal(res.ok, true, `Expected preflight PASS on ${testDate}:\n${res.stdout}\n${res.stderr}`);
+      assert.match(res.stdout, /pages: 84 \(expected 84\)/);
 
-    const home = fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8');
-    const partners = fs.readFileSync(path.join(dir, 'site', 'partners', 'index.html'), 'utf8');
-    const sitemap = fs.readFileSync(path.join(dir, 'site', 'sitemap.xml'), 'utf8');
+      const home = fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8');
+      const partners = fs.readFileSync(path.join(dir, 'site', 'partners', 'index.html'), 'utf8');
+      const sitemap = fs.readFileSync(path.join(dir, 'site', 'sitemap.xml'), 'utf8');
 
-    assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), false);
-    assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind')), false, 'Pending sponsor assets must not be published into site/assets/');
-    assert.doesNotMatch(home, /class="sponsor-placement|revmind|__gsdSponsorState/i);
-    for (const slug of towReportSlugs(dir)) {
-      const towReport = fs.readFileSync(path.join(dir, 'site', 'tow-report', slug, 'index.html'), 'utf8');
-      assert.doesNotMatch(towReport, /class="sponsor-placement|revmind|__gsdSponsorState/i);
+      assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), false);
+      assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind')), false, 'Pending sponsor assets must not be published into site/assets/');
+      assert.doesNotMatch(home, /class="sponsor-placement|revmind|__gsdSponsorState/i);
+      for (const slug of towReportSlugs(dir)) {
+        const towReport = fs.readFileSync(path.join(dir, 'site', 'tow-report', slug, 'index.html'), 'utf8');
+        assert.doesNotMatch(towReport, /class="sponsor-placement|revmind|__gsdSponsorState/i);
+      }
+      assert.doesNotMatch(partners, /RevMind|\/partners\/revmind\//);
+      assert.doesNotMatch(sitemap, /\/partners\/revmind\//);
+
+      // Public pricing ($350 upfront / 12 months, two positions remaining) stays intact
+      assert.match(home, /\$350 upfront for 12 months/);
+      assert.match(home, /two remain/i);
+      assert.match(partners, /\$350 upfront for 12 months/);
+      assert.match(partners, /two remain/i);
     }
-    assert.doesNotMatch(partners, /RevMind|\/partners\/revmind\//);
-    assert.doesNotMatch(sitemap, /\/partners\/revmind\//);
-
-    // Public pricing ($350 upfront / 12 months, two positions remaining) stays intact
-    assert.match(home, /\$350 upfront for 12 months/);
-    assert.match(home, /two remain/i);
-    assert.match(partners, /\$350 upfront for 12 months/);
-    assert.match(partners, /two remain/i);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
