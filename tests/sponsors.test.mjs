@@ -46,10 +46,12 @@ function makeTempRepo({ sponsorsOverride = null, createDummyRevmindAssets = fals
   return dir;
 }
 
-function runPreflight(dir, buildDate = null) {
+function runPreflight(dir, buildDate = null, buildNow = null) {
   const env = { ...process.env };
   if (buildDate) env.GSD_BUILD_DATE = buildDate;
   else delete env.GSD_BUILD_DATE;
+  if (buildNow) env.GSD_BUILD_NOW = buildNow;
+  else delete env.GSD_BUILD_NOW;
   try {
     const stdout = execFileSync('python3', ['preflight.py', '--root', dir], {
       cwd: dir,
@@ -286,14 +288,12 @@ function createSponsorDomHarness(htmlText, consentValuesByStatus) {
   };
 }
 
-test('1. Pending sponsor (default repo config, even on proposed activation_date) does not appear anywhere publicly', () => {
-  const cfg = baseSponsors();
-  assert.equal(cfg.sponsors[0].branding_activation_status, 'pending_final_approval');
-  assert.equal(cfg.sponsors[0].chad_activation_approved, false);
-  assert.equal(cfg.sponsors[0].activation_date, '2026-12-15');
-  assert.equal(cfg.sponsors[0].expiry_date, '2027-12-15');
+test('1. Pending sponsor (pending_final_approval) never appears publicly, even on activation_date', () => {
+  const pendingCfg = baseSponsors();
+  pendingCfg.sponsors[0].branding_activation_status = 'pending_final_approval';
+  pendingCfg.sponsors[0].chad_activation_approved = false;
 
-  const dir = makeTempRepo({ createDummyRevmindAssets: true });
+  const dir = makeTempRepo({ sponsorsOverride: pendingCfg, createDummyRevmindAssets: true });
   try {
     for (const testDate of ['2026-12-14', '2026-12-15']) {
       const res = runPreflight(dir, testDate);
@@ -325,20 +325,43 @@ test('1. Pending sponsor (default repo config, even on proposed activation_date)
   }
 });
 
-test('2. Future-dated active sponsor stays hidden before activation_date', () => {
-  const dir = makeTempRepo({
-    sponsorsOverride: activeSponsorsConfig(),
-    createDummyRevmindAssets: true,
-  });
+test('2. Confirmed repo schedule (2026-12-15..2027-12-15) respects Central Time midnight boundaries (no early UTC activation)', () => {
+  const cfg = baseSponsors();
+  assert.equal(cfg.sponsors[0].branding_activation_status, 'active');
+  assert.equal(cfg.sponsors[0].chad_activation_approved, true);
+  assert.equal(cfg.sponsors[0].assets_approved, true);
+  assert.equal(cfg.sponsors[0].activation_date, '2026-12-15');
+  assert.equal(cfg.sponsors[0].expiry_date, '2027-12-15');
+
+  const dir = makeTempRepo({ createDummyRevmindAssets: 'keep' });
   try {
-    const res = runPreflight(dir, '2026-12-14'); // activation_date is 2026-12-15
-    assert.equal(res.ok, true, `Expected preflight PASS:\n${res.stdout}\n${res.stderr}`);
-    assert.match(res.stdout, /pages: 84 \(expected 84\)/);
+    // 2026-12-14 23:59:59 CST == 2026-12-15T05:59:59Z (already Dec 15 in UTC, still Dec 14 in Central Time)
+    const beforeMidnight = runPreflight(dir, null, '2026-12-15T05:59:59Z');
+    assert.equal(beforeMidnight.ok, true, `Expected PASS before Central midnight:\n${beforeMidnight.stdout}\n${beforeMidnight.stderr}`);
+    assert.match(beforeMidnight.stdout, /pages: 84 \(expected 84\)/);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), false);
-    const home = fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8');
-    const partners = fs.readFileSync(path.join(dir, 'site', 'partners', 'index.html'), 'utf8');
-    assert.doesNotMatch(home, /class="sponsor-placement|revmind/i);
-    assert.doesNotMatch(partners, /RevMind/);
+    assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind')), false);
+    assert.doesNotMatch(fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8'), /class="sponsor-placement|revmind/i);
+    assert.doesNotMatch(fs.readFileSync(path.join(dir, 'site', 'partners', 'index.html'), 'utf8'), /RevMind/);
+
+    // 2026-12-15 00:00:00 CST == 2026-12-15T06:00:00Z -> activates on Central Time start date
+    const atMidnight = runPreflight(dir, null, '2026-12-15T06:00:00Z');
+    assert.equal(atMidnight.ok, true, `Expected PASS at Central midnight:\n${atMidnight.stdout}\n${atMidnight.stderr}`);
+    assert.match(atMidnight.stdout, /pages: 85 \(expected 85\)/);
+    assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), true);
+    assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind', 'revmind-banner.jpg')), true);
+
+    // 2027-12-15 23:59:59 CST == 2027-12-16T05:59:59Z -> still active on final day Central Time
+    const endOfTerm = runPreflight(dir, null, '2027-12-16T05:59:59Z');
+    assert.equal(endOfTerm.ok, true);
+    assert.match(endOfTerm.stdout, /pages: 85 \(expected 85\)/);
+
+    // 2027-12-16 00:00:00 CST == 2027-12-16T06:00:00Z -> automatically expired, permanent recognition kept
+    const afterExpiry = runPreflight(dir, null, '2027-12-16T06:00:00Z');
+    assert.equal(afterExpiry.ok, true);
+    assert.match(afterExpiry.stdout, /pages: 84 \(expected 84\)/);
+    assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), false);
+    assert.match(fs.readFileSync(path.join(dir, 'site', 'partners', 'index.html'), 'utf8'), /<strong>RevMind<\/strong>/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -1,12 +1,13 @@
-# RevMind Founding Trackside Partner — activation pack (pending Chad final approval)
+# RevMind Founding Trackside Partner — activation pack
 
 Status: PAID ($350, 12 months), category RESERVED (focus/performance nutrition
-supplements, exclusive for term). Branding activation: PENDING Kline confirmation
-and Chad authorization. Proposed activation date: **2026-12-15**; proposed
-expiry: **2027-12-15** (full 12-month term; paid placements stop automatically
-on the 2027-12-16 daily rebuild); renewal reminders at expiry−60d (2027-10-16)
-and expiry−30d (2027-11-15). Build fails if a sponsor is marked active without
-dates, approved assets, and Chad approval.
+supplements, exclusive for term). Kline confirmed the **2026-12-15** start
+date; full 12-month term runs **2026-12-15** through **2027-12-15** (Central
+Time, `America/Chicago`). Public placements remain suppressed before
+`2026-12-15 00:00` Central Time and stop automatically on the `2027-12-16`
+daily rebuild; renewal reminders at expiry−60d (`2027-10-16`) and expiry−30d
+(`2027-11-15`). Build fails if a sponsor is marked active without dates,
+approved assets, and Chad approval.
 Permanent founding recognition is separate from paid advertising; recognition
 does not mean permanent advertising after expiration.
 

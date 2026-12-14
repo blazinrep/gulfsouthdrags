@@ -15,7 +15,8 @@ import os
 import random
 import re
 import shutil
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "site")
@@ -807,12 +808,25 @@ def tow_report_signup_hero():
 SPONSORS = []
 
 
+def _central_tz():
+    try:
+        return ZoneInfo("America/Chicago")
+    except Exception:
+        return timezone(timedelta(hours=-6))
+
+
 def sponsor_today():
     override = (os.environ.get("GSD_BUILD_DATE") or "").strip()
     if override:
         date.fromisoformat(override)
         return override
-    return date.today().isoformat()
+    override_now = (os.environ.get("GSD_BUILD_NOW") or "").strip()
+    if override_now:
+        dt = datetime.fromisoformat(override_now.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(_central_tz()).date().isoformat()
+    return datetime.now(_central_tz()).date().isoformat()
 
 
 def _parse_iso_date(value, label):

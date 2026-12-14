@@ -31,7 +31,8 @@ import os
 import re
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 TRACK_STATUSES = {"open", "closed", "at-risk", "likely-closed", "unconfirmed"}
@@ -257,19 +258,36 @@ class LinkParser(html.parser.HTMLParser):
             self.forms.append(d)
 
 
+def _central_tz():
+    try:
+        return ZoneInfo("America/Chicago")
+    except Exception:
+        return timezone(timedelta(hours=-6))
+
+
 def sponsor_today(rep):
     override = (os.environ.get("GSD_BUILD_DATE") or "").strip()
     if override:
         if not is_iso_date(override):
             rep.err(f"GSD_BUILD_DATE is not an ISO date: {override!r}")
-            return date.today().isoformat()
+            return datetime.now(_central_tz()).date().isoformat()
         try:
             date.fromisoformat(override)
         except ValueError as exc:
             rep.err(f"GSD_BUILD_DATE invalid: {exc}")
-            return date.today().isoformat()
+            return datetime.now(_central_tz()).date().isoformat()
         return override
-    return date.today().isoformat()
+    override_now = (os.environ.get("GSD_BUILD_NOW") or "").strip()
+    if override_now:
+        try:
+            dt = datetime.fromisoformat(override_now.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(_central_tz()).date().isoformat()
+        except ValueError as exc:
+            rep.err(f"GSD_BUILD_NOW invalid: {exc}")
+            return datetime.now(_central_tz()).date().isoformat()
+    return datetime.now(_central_tz()).date().isoformat()
 
 
 def check_sponsors(root, rep):
