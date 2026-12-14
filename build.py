@@ -802,7 +802,7 @@ def founding_partner_slot():
 <div>
 <span class="partner-kicker">Founding Trackside Partner</span>
 <strong>Reach racers while they are deciding where to tow.</strong>
-<p>Three founding partner positions are opening for Gulf South racing businesses.</p>
+<p>Three founding partner positions are opening for Gulf South racing businesses &mdash; $100 one-time for 90 days.</p>
 </div>
 <a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
 </aside>'''
@@ -1988,14 +1988,19 @@ def build_partners(data):
 <div class="track-head">
 <span class="partner-kicker">Three founding positions</span>
 <h1>Reach racers before they hook up the trailer.</h1>
-<p class="track-where">Founding Trackside Partner &middot; $100 one-time for 4 issues</p>
+<p class="track-where">Founding Trackside Partner &middot; $100 one-time for 90 days &middot; limited to three founding partners</p>
 </div>
-<p class="answer">Gulf South Drags is building the regional race-intelligence page racers use to decide where they are towing this weekend. Founding partners get tasteful visibility without influencing our factual track or race information. The founding term is a one-time $100 for four Weekend Tow Report issues — not a monthly charge. A founding partner gets first right to renew at the then-current rate.</p>
+<p class="answer">Gulf South Drags is building the regional race-intelligence page racers use to decide where they are towing this weekend. Founding partners get tasteful visibility without influencing our factual track or race information. The introductory founding term is a one-time $100 for 90 days &mdash; not a monthly charge &mdash; and is limited to three founding partners. The 90-day sponsorship period begins on the agreed activation date. Renewal pricing has not been established; founding partners get the first opportunity to renew.</p>
 
 <section class="section partner-offer-grid">
-<div class="partner-offer-card"><b>Homepage visibility</b><span>Presence around Race Next, where racers are deciding what is worth the tow.</span></div>
-<div class="partner-offer-card"><b>Relevant event placement</b><span>Selected race/event pages when the placement genuinely fits the audience.</span></div>
-<div class="partner-offer-card"><b>Weekend Tow Report</b><span>Founding partners get first opportunity for a tasteful sponsor position in the email briefing.</span></div>
+<div class="partner-offer-card"><b>Weekend Tow Report</b><span>Sponsorship placement in every Weekend Tow Report published during the 90-day period.</span></div>
+<div class="partner-offer-card"><b>Homepage and Tow Report visibility</b><span>Sponsor visibility on the homepage and in the Weekend Tow Report.</span></div>
+<div class="partner-offer-card"><b>Category exclusivity</b><span>Your business category is exclusive to you during the sponsorship period.</span></div>
+<div class="partner-offer-card"><b>Facebook feature</b><span>One Facebook promotional feature per month during the term.</span></div>
+<div class="partner-offer-card"><b>Dedicated partner profile</b><span>A dedicated profile page for your business.</span></div>
+<div class="partner-offer-card"><b>Monthly reporting</b><span>Monthly performance reporting using available verified metrics. No audience or results are guaranteed.</span></div>
+<div class="partner-offer-card"><b>Founding recognition</b><span>Permanent recognition as a founding partner &mdash; recognition, not permanent advertising.</span></div>
+<div class="partner-offer-card"><b>First opportunity to renew</b><span>First opportunity to renew when the term ends. Renewal pricing is not yet established.</span></div>
 </section>
 
 <section class="section prose">
