@@ -68,6 +68,7 @@ window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
     g.async = true;
     g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
     document.head.appendChild(g);
+    try { window.dispatchEvent(new Event('gsd:analytics-ready')); } catch (e) { /* ignore */ }
   }
   function loadAds() {
     if (adsLoaded) return;
@@ -173,7 +174,7 @@ window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261030-tow-signup-hero">
+<link rel="stylesheet" href="/assets/style.css?v=20261214-sponsor-placement-v4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Crect width='26' height='64' fill='%2314181c'/%3E%3Ccircle cx='6' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='13' cy='26' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='40' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#14181c">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Weekend Tow Report #2","datePublished":"2026-11-13","dateModified":"2026-11-14","author":{"@type":"Organization","name":"Gulf South Drags"},"publisher":{"@type":"Organization","name":"Gulf South Drags"},"mainEntityOfPage":"https://gulfsouthdrags.com/tow-report/edition-2/","description":"Gulfport's $25K weekend is underway. I-22, Swamp Bottom and No Problem all run Saturday. One Friday cancellation — Saturday is the day."}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Weekend Tow Report","item":"https://gulfsouthdrags.com/tow-report/"},{"@type":"ListItem","position":2,"name":"Weekend Tow Report #2","item":"https://gulfsouthdrags.com/tow-report/edition-2/"}]}</script>
@@ -236,6 +237,7 @@ window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
 <span class="tow-report-kicker tow-blue-kicker">WORTH THE TOW</span><h2>Coming up: Gobble Wobble, Turkey Trot, Throwdown</h2><p>Montgomery Gobble Wobble Nov 19–22 (Thursday gates 8 AM, Test and Tune noon–5 PM, $50). Alabama Turkey Trot Nov 20–21 (Footbrake Saturday $5,000 to win; Pro Saturday $10,000 to win). Holiday Thanksgiving Throwdown Nov 21. Turkey Beach Bash Nov 27–29 at Gulfport — no pre-registration required just to race. Montgomery Thanksgiving Footbrake Challenge Nov 27–28 ($400 pre-entry rate ended Nov 13; now $500 at the gate ($250 single-day)). Last time out: Gulfport Nov 11, Michael Lewis won King of the Mountain (49 entries, $1,000 purse; 2026 series paid $23,960 total). Baileyton pit bikes Nov 11: Erek Hallmark won, Bailey Benda runner-up. Do not tow: Byram closed its 2026 season Nov 10; Twin City&#x27;s season is over.</p>
 <p><a href="/events/montgomery-gobble-wobble-2026/"><strong>View Montgomery intel &rarr;</strong></a></p>
 </section>
+
 <aside class="founding-partner wrap" aria-label="Founding Trackside Partner opportunity">
 <div>
 <span class="partner-kicker">Founding Trackside Partner</span>

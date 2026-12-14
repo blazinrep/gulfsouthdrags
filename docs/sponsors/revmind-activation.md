@@ -11,24 +11,39 @@ does not mean permanent advertising after expiration.
 
 Assets (Kline-supplied/approved, artwork preserved; web copies resized/
 compressed only): `assets/revmind/revmind-banner.jpg` (no QR — homepage,
-profile), `assets/revmind/revmind-banner-qr.jpg` (QR — Tow Report email,
-Facebook). Preferred language, attributed to RevMind: "composure under
-pressure", "mental clarity", "pharmacist formulated". No additional health,
-safety, or performance claims; claims are RevMind's, not GSD-verified.
+Tow Report web editions, partner profile), `assets/revmind/revmind-banner-qr.jpg`
+(QR — Tow Report email, Facebook). Preferred language, attributed to RevMind:
+"composure under pressure", "mental clarity", "pharmacist formulated". No
+additional health, safety, or performance claims; claims are RevMind's, not
+GSD-verified.
 
 ## Placements in this PR
-1. Homepage sponsor placement (sponsored label, linked, UTM website).
-2. Weekend Tow Report web-edition placement (every edition template; email
-   snippet below for every issue published during term, UTM newsletter).
-3. Dedicated profile `/partners/revmind/` (sponsored label, editorial
+1. Homepage sponsor placement (sponsored label, linked, non-QR artwork,
+   `utm_medium=website`, `utm_content=homepage-revmind`).
+2. Weekend Tow Report web-edition placement (every web edition template,
+   non-QR artwork, `utm_medium=website`, `utm_content=tow-report-web-revmind`).
+   Separate email snippet below uses QR artwork and `utm_medium=email`
+   (`utm_content=tow-report-revmind`) for every email issue sent during term.
+3. Dedicated profile `/partners/revmind/` (sponsored label, non-QR artwork,
+   `utm_medium=website`, `utm_content=partner-profile-revmind`, editorial
    independence, attributed claims only).
-4. Facebook announcement draft below (draft only — Chad approves each post).
-5. Tracking: consent-gated GA4 `sponsor_impression` / `sponsor_click`
-   (fires only when gtag loaded after analytics consent / not applicable),
-   params sponsor/placement/link_url. Distinct UTMs per channel in
-   sponsors.json (website, partner-profile, email, social).
-6. Expiration/renewal: sponsors.json fields + reminders above; monthly
-   Facebook feature and monthly report logged in fulfillment checklist.
+4. Facebook announcement draft below (draft only — Chad approves each post;
+   QR artwork, `utm_medium=social`, `utm_content=facebook-announcement-revmind`).
+5. Tracking: consent-gated GA4 `sponsor_impression` (banner only, queued in
+   memory until `gsd:analytics-ready` if analytics initializes asynchronously;
+   never bypasses consent) and `sponsor_click` (banners + profile CTA),
+   params `sponsor`/`placement`/`link_url`. Distinct UTMs per channel in
+   `sponsors.json` (`website`, `partner_profile`, `tow_report_web`,
+   `newsletter`, `facebook`).
+6. Activation & automatic expiration: pending sponsors are never rendered
+   publicly (zero paid banners, zero `/partners/revmind/` page, zero public
+   naming on `/partners/`). Once activated (`branding_activation_status: "active"`,
+   approved dates & assets, `chad_activation_approved: true`), paid placements
+   run strictly within `[activation_date, expiry_date]` and stop automatically
+   after `expiry_date` via the scheduled daily rebuild workflow
+   (`.github/workflows/daily-rebuild.yml`, `13:00 UTC` / `07:00 Central`).
+   Permanent founding recognition remains on `/partners/` separately after
+   expiration (recognition only, no paid ads or broken profile links).
 
 ## Tow Report email snippet (insert in every issue during term)
 Replace the reserved presented-by block. Image must be hosted at the live
