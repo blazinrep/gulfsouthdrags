@@ -723,14 +723,15 @@ def track_card(t, i, next_ev):
 
 # GSD_REVENUE_V1 — Weekend Tow Report + Founding Trackside Partner
 
-def lead_capture_form(kind, source, button_label, fields_html=""):
+def lead_capture_form(kind, source, button_label, fields_html="", email_label_visible=False):
     # Small native HTML form posted to the Cloudflare Pages lead endpoint.
+    email_label_attr = '' if email_label_visible else ' class="sr-only"'
     return f'''<form class="lead-form" method="post" action="/api/lead">
 <input type="hidden" name="kind" value="{e(kind)}">
 <input type="hidden" name="source" value="{e(source)}">
 <input class="hp-field" type="text" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true">
 {fields_html}
-<label class="sr-only" for="lead-email-{e(source)}">Email address</label>
+<label{email_label_attr} for="lead-email-{e(source)}">Email address</label>
 <input id="lead-email-{e(source)}" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
 <button class="btn" type="submit">{e(button_label)}</button>
 </form>'''
@@ -2239,9 +2240,15 @@ def build_partners(data):
 <input id="partner-business" type="text" name="business_name" autocomplete="organization" required maxlength="160">
 <label for="partner-website">Website or Facebook page</label>
 <input id="partner-website" type="url" name="website" placeholder="https://" maxlength="500">
-<label for="partner-message">What do you sell racers?</label>
+<label for="partner-message">Tell us about your products or services</label>
 <textarea id="partner-message" name="message" rows="4" maxlength="1200" placeholder="Engine building, transmissions, race fuel, tires, trailers, fabrication..."></textarea>'''
-    form = lead_capture_form("partner", "partners-page", "Ask about a founding spot", fields)
+    form = lead_capture_form(
+        "partner",
+        "partners-page",
+        "Inquire About Sponsorship",
+        fields,
+        email_label_visible=True,
+    )
     return head(
         "Founding Trackside Partners — Gulf South Drags",
         "Founding sponsor opportunities for businesses serving drag racers across Mississippi, Louisiana and Alabama.",
@@ -2254,7 +2261,10 @@ def build_partners(data):
 <h1>Reach racers before they hook up the trailer.</h1>
 <p class="track-where">Founding Trackside Partner &middot; $350 upfront for 12 months &middot; one of three positions sold, two remaining</p>
 </div>
-<p class="answer">Gulf South Drags is building the regional race-intelligence page racers use to decide where they are towing this weekend. Founding partners get tasteful visibility without influencing our factual track or race information. The founding term is $350 upfront for 12 months &mdash; not a monthly charge. One of the three founding positions is sold; two remain. The 12-month sponsorship period begins on the agreed activation date. Renewal pricing has not been established; founding partners get priority opportunity to renew.</p>
+<div class="answer">
+<p>Gulf South Drags is building a trusted regional resource for racers planning their next race weekend. Founding partners gain year-round visibility within the racing community while supporting independent race coverage.</p>
+<p>Your 12-month sponsorship begins on the agreed activation date. Founding partners receive priority renewal opportunities, with future pricing to be determined.</p>
+</div>
 
 <section class="section partner-offer-grid">
 <div class="partner-offer-card"><b>Weekend Tow Report</b><span>Advertising placement in every Weekend Tow Report published during the 12-month term.</span></div>
@@ -2263,8 +2273,8 @@ def build_partners(data):
 <div class="partner-offer-card"><b>Monthly Facebook promotion</b><span>One Facebook promotional feature per month during the term.</span></div>
 <div class="partner-offer-card"><b>Dedicated partner profile</b><span>A dedicated profile page for your business.</span></div>
 <div class="partner-offer-card"><b>Monthly reporting</b><span>Monthly performance reporting using available verified metrics. No audience or results are guaranteed.</span></div>
-<div class="partner-offer-card"><b>Founding recognition</b><span>Permanent recognition as a founding partner &mdash; recognition, not permanent advertising.</span></div>
-<div class="partner-offer-card"><b>Priority renewal</b><span>Priority opportunity to renew when the term ends. Renewal pricing is not yet established.</span></div>
+<div class="partner-offer-card"><b>Founding recognition</b><span>Permanent recognition as one of our original Founding Trackside Partners.</span></div>
+<div class="partner-offer-card"><b>Priority renewal</b><span>First opportunity to renew your sponsorship at the end of your term.</span></div>
 </section>
 
 <section class="section prose">
@@ -2272,14 +2282,12 @@ def build_partners(data):
 <p><a href="/assets/founding-trackside-partner.pdf" download>Download the Founding Trackside Partner PDF</a> for the full package details.</p>
 <h2>Editorial independence</h2>
 <p>Sponsorship buys clearly labeled exposure only. It does not influence factual track or race information, verification, warnings, or editorial decisions.</p>
-<h2>Who fits</h2>
+<h2>Who Should Advertise With Us</h2>
 <p>Engine builders, transmission shops, chassis and fabrication shops, race-tire dealers, race-fuel vendors, trailer dealers, diesel and tow-vehicle shops, machine shops, performance shops, graphics/wrap businesses and other companies that already make money serving racers.</p>
-<h2>What we will not sell</h2>
-<p><strong>Sponsors can buy exposure. Nobody can buy the truth.</strong> A sponsor cannot purchase a false open/closed status, stronger verification, removal of a legitimate warning, or altered race information.</p>
 </section>
 
 <section class="section partner-interest" id="partner-interest">
-<div class="home-section-head"><h2>Interested in one of the two remaining founding spots?</h2><p class="home-section-sub">No contract pitch. Tell us what you do and we will see if the audience fit makes sense.</p></div>
+<div class="home-section-head"><h2>Become a Founding Trackside Partner</h2><p class="home-section-sub">Tell us about your business. We&rsquo;d love to explore how Gulf South Drags can help you reach the racing community.</p></div>
 {form}
 <p class="lead-note">We use this information only to respond about Gulf South Drags partnership opportunities.</p>
 </section>
