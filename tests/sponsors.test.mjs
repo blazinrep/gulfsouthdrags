@@ -10,6 +10,9 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
+const OFFICIAL_REVMIND_URL =
+  'https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&utm_medium=sponsorship&utm_campaign=revmind_founding_partner&utm_content=partner_link&selling_plan=1245478961&variant=40914412044337';
+const OFFICIAL_REVMIND_URL_HTML = OFFICIAL_REVMIND_URL.replace(/&/g, '&amp;');
 
 function makeTempRepo({ sponsorsOverride = null, createDummyRevmindAssets = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsd-sponsors-test-'));
@@ -368,7 +371,7 @@ test('2. Confirmed repo schedule (2026-12-15..2027-12-15) respects Central Time 
   }
 });
 
-test('3. Active sponsor renders on start date and expiry date with distinct web UTMs, non-QR web artwork, and single impression target', () => {
+test('3. Active sponsor renders on start date and expiry date with official sponsor tracking URL, non-QR web artwork, and single impression target', () => {
   const dir = makeTempRepo({
     sponsorsOverride: activeSponsorsConfig(),
     createDummyRevmindAssets: true,
@@ -387,16 +390,24 @@ test('3. Active sponsor renders on start date and expiry date with distinct web 
       // Homepage placement
       assert.match(home, /src="\/assets\/revmind\/revmind-banner\.jpg"/);
       assert.doesNotMatch(home, /revmind-banner-qr\.jpg/);
-      assert.match(home, /utm_medium=website&amp;utm_campaign=founding_trackside_partner&amp;utm_content=homepage-revmind/);
-      assert.match(home, /rel="sponsored noopener" target="_blank"/);
+      const homeAnchors = parseSponsorAnchors(home);
+      assert.equal(homeAnchors.length, 1);
+      assert.equal(homeAnchors[0].href, OFFICIAL_REVMIND_URL);
+      assert.equal(homeAnchors[0].rel, 'sponsored noopener');
+      assert.equal(homeAnchors[0].target, '_blank');
+      assert.ok(home.includes(`href="${OFFICIAL_REVMIND_URL_HTML}"`));
 
-      // Tow Report web placements use distinct web UTM (NOT email UTM) and non-QR artwork
+      // Tow Report web placements use official sponsor tracking URL verbatim and non-QR artwork
       for (const slug of towReportSlugs(dir)) {
         const tow = fs.readFileSync(path.join(dir, 'site', 'tow-report', slug, 'index.html'), 'utf8');
         assert.match(tow, /src="\/assets\/revmind\/revmind-banner\.jpg"/);
         assert.doesNotMatch(tow, /revmind-banner-qr\.jpg/);
-        assert.match(tow, /utm_medium=website&amp;utm_campaign=founding_trackside_partner&amp;utm_content=tow-report-web-revmind/);
-        assert.doesNotMatch(tow, /utm_medium=email/);
+        const towAnchors = parseSponsorAnchors(tow);
+        assert.equal(towAnchors.length, 1);
+        assert.equal(towAnchors[0].href, OFFICIAL_REVMIND_URL);
+        assert.equal(towAnchors[0].rel, 'sponsored noopener');
+        assert.equal(towAnchors[0].target, '_blank');
+        assert.equal(towAnchors[0]['data-placement'], 'tow-report-web');
       }
 
       // Profile page has exactly 1 impression element (banner) and 2 click elements (banner + CTA)
@@ -409,21 +420,23 @@ test('3. Active sponsor renders on start date and expiry date with distinct web 
       assert.deepEqual(clickAnchors.map((a) => a['data-placement']), ['partner-profile', 'partner-profile-cta']);
       for (const a of clickAnchors) {
         assert.equal(a.rel, 'sponsored noopener');
+        assert.equal(a.target, '_blank');
+        assert.equal(a.href, OFFICIAL_REVMIND_URL);
       }
       assert.match(profile, /src="\/assets\/revmind\/revmind-banner\.jpg"/);
       assert.doesNotMatch(profile, /revmind-banner-qr\.jpg/);
 
-      // Partners page lists active founding partner with profile link
+      // Partners page lists active founding partner with profile link and official tracking URL
       assert.match(partners, /<strong>RevMind<\/strong> by Redstone Performance Nutrition/);
       assert.match(partners, /\/partners\/revmind\//);
       assert.match(sitemap, /https:\/\/gulfsouthdrags\.com\/partners\/revmind\//);
     }
 
-    // Email & social docs retain QR artwork + email/social UTMs
+    // Email & social docs retain QR artwork + official sponsor tracking URL
     const doc = fs.readFileSync(path.join(REPO_ROOT, 'docs', 'sponsors', 'revmind-activation.md'), 'utf8');
     assert.match(doc, /revmind-banner-qr\.jpg/);
-    assert.match(doc, /utm_medium=email&utm_campaign=founding_trackside_partner&utm_content=tow-report-revmind/);
-    assert.match(doc, /utm_medium=social&utm_campaign=founding_trackside_partner&utm_content=facebook-announcement-revmind/);
+    assert.ok(doc.includes(OFFICIAL_REVMIND_URL), 'Activation doc must contain verbatim official sponsor URL');
+    assert.ok(doc.includes(OFFICIAL_REVMIND_URL_HTML), 'Email snippet must contain HTML-escaped official sponsor URL');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -588,7 +601,7 @@ test('7. Async consent race queues eligible impression until analytics-ready and
     assert.deepEqual({ ...impressions[0].params }, {
       sponsor: 'revmind',
       placement: 'partner-profile',
-      link_url: 'https://redstoneperformancenutrition.com/?utm_source=gulfsouthdrags&utm_medium=website&utm_campaign=founding_trackside_partner&utm_content=partner-profile-revmind',
+      link_url: OFFICIAL_REVMIND_URL,
     });
 
     // 3. Re-dispatching gsd:analytics-ready must NEVER duplicate the impression
@@ -742,10 +755,7 @@ test('12. /partners/ renders active sponsor artwork card with preserved UTMs, re
     for (const a of clicks) {
       assert.equal(a.rel, 'sponsored noopener');
       assert.equal(a.target, '_blank');
-      assert.equal(
-        a.href,
-        'https://redstoneperformancenutrition.com/?utm_source=gulfsouthdrags&utm_medium=website&utm_campaign=founding_trackside_partner&utm_content=partner-profile-revmind',
-      );
+      assert.equal(a.href, OFFICIAL_REVMIND_URL);
     }
 
     // Consent DENIED on /partners/ sends zero GA4 events
