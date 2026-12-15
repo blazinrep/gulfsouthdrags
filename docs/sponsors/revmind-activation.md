@@ -20,23 +20,27 @@ additional health, safety, or performance claims; claims are RevMind's, not
 GSD-verified.
 
 ## Placements in this PR
+Official sponsor-provided tracking URL (all query parameters preserved verbatim):
+`https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&utm_medium=sponsorship&utm_campaign=revmind_founding_partner&utm_content=partner_link&selling_plan=1245478961&variant=40914412044337`
+
 1. Homepage sponsor placement (sponsored label, linked, non-QR artwork,
-   `utm_medium=website`, `utm_content=homepage-revmind`).
+   official sponsor tracking URL, GA4 `placement=homepage`).
 2. Weekend Tow Report web-edition placement (every web edition template,
-   non-QR artwork, `utm_medium=website`, `utm_content=tow-report-web-revmind`).
-   Separate email snippet below uses QR artwork and `utm_medium=email`
-   (`utm_content=tow-report-revmind`) for every email issue sent during term.
-3. Dedicated profile `/partners/revmind/` (sponsored label, non-QR artwork,
-   `utm_medium=website`, `utm_content=partner-profile-revmind`, editorial
-   independence, attributed claims only).
+   non-QR artwork, official sponsor tracking URL, GA4 `placement=tow-report-web`).
+   Separate email snippet below uses QR artwork and the official sponsor
+   tracking URL for every email issue sent during term.
+3. Dedicated profile `/partners/revmind/` and `/partners/` sponsor artwork card
+   (sponsored label, non-QR artwork, official sponsor tracking URL, GA4
+   `placement=partner-profile` / `partner-profile-cta` / `partners-directory` /
+   `partners-directory-cta`, editorial independence, attributed claims only).
 4. Facebook announcement draft below (draft only — Chad approves each post;
-   QR artwork, `utm_medium=social`, `utm_content=facebook-announcement-revmind`).
+   QR artwork, official sponsor tracking URL).
 5. Tracking: consent-gated GA4 `sponsor_impression` (banner only, queued in
    memory until `gsd:analytics-ready` if analytics initializes asynchronously;
-   never bypasses consent) and `sponsor_click` (banners + profile CTA),
-   params `sponsor`/`placement`/`link_url`. Distinct UTMs per channel in
-   `sponsors.json` (`website`, `partner_profile`, `tow_report_web`,
-   `newsletter`, `facebook`).
+   never bypasses consent) and `sponsor_click` (banners + profile/directory CTAs),
+   params `sponsor`/`placement`/`link_url`. Official sponsor tracking URL stored
+   verbatim in `sponsors.json` across `website`, `partner_profile`,
+   `tow_report_web`, `newsletter`, and `facebook`.
 6. Activation & automatic expiration: pending sponsors are never rendered
    publicly (zero paid banners, zero `/partners/revmind/` page, zero public
    naming on `/partners/`). Once activated (`branding_activation_status: "active"`,
@@ -54,7 +58,7 @@ asset URL after activation deploy.
 ```html
 <tr><td style="padding:0 24px 0 24px;">
 <p style="font-size:11px;letter-spacing:2px;color:#666666;margin:0 0 4px 0;">SPONSORED &middot; FOUNDING TRACKSIDE PARTNER</p>
-<a href="https://redstoneperformancenutrition.com/?utm_source=gulfsouthdrags&utm_medium=email&utm_campaign=founding_trackside_partner&utm_content=tow-report-revmind" rel="sponsored noopener">
+<a href="https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&amp;utm_medium=sponsorship&amp;utm_campaign=revmind_founding_partner&amp;utm_content=partner_link&amp;selling_plan=1245478961&amp;variant=40914412044337" rel="sponsored noopener">
 <img src="https://gulfsouthdrags.com/assets/revmind/revmind-banner-qr.jpg" width="600" alt="RevMind by Redstone Performance Nutrition — sponsored placement" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
 </a>
 <p style="font-size:13px;color:#666666;line-height:1.5;margin:6px 0 0 0;">RevMind describes its focus supplement as &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Product claims are RevMind&rsquo;s, not independently verified by Gulf South Drags.</p>
@@ -63,7 +67,7 @@ asset URL after activation deploy.
 
 ## Facebook announcement draft (DO NOT POST without Chad approval)
 Graphic: `assets/revmind/revmind-banner-qr.jpg` (QR variant).
-Link: https://redstoneperformancenutrition.com/?utm_source=gulfsouthdrags&utm_medium=social&utm_campaign=founding_trackside_partner&utm_content=facebook-announcement-revmind
+Link: https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&utm_medium=sponsorship&utm_campaign=revmind_founding_partner&utm_content=partner_link&selling_plan=1245478961&variant=40914412044337
 
 > Welcome our first Founding Trackside Partner: RevMind by Redstone
 > Performance Nutrition. 🏁
