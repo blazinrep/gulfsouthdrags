@@ -1032,8 +1032,30 @@ def build_revmind_profile(data):
 {SPONSOR_TRACKING_SCRIPT}''' + FOOT
 
 
+def _sponsor_attributed_copy(sp):
+    name = e(sp.get("name", ""))
+    phrases = [p.strip() for p in sp.get("preferred_language_attributed_to_sponsor", []) if p and p.strip()]
+    if len(phrases) >= 3:
+        quoted = (
+            " ".join(f"&ldquo;{e(p.lower())},&rdquo;" for p in phrases[:-1])
+            + f" and &ldquo;{e(phrases[-1].lower())}.&rdquo;"
+        )
+        return (
+            f"{name} describes its focus supplement as {quoted} "
+            f"Product claims are {name}&rsquo;s, not independently verified by Gulf South Drags."
+        )
+    if phrases:
+        quoted = ", ".join(f"&ldquo;{e(p.lower())}&rdquo;" for p in phrases)
+        return (
+            f"{name} describes its offering as {quoted}. "
+            f"Product claims are {name}&rsquo;s, not independently verified by Gulf South Drags."
+        )
+    return f"Product claims are {name}&rsquo;s, not independently verified by Gulf South Drags."
+
+
 def founding_partners_recognition_html(today=None):
     items = []
+    has_active = False
     for sp in SPONSORS:
         st = sponsor_state(sp, today)
         if st == "pending":
@@ -1042,21 +1064,58 @@ def founding_partners_recognition_html(today=None):
         company = e(sp.get("company", ""))
         slug = e(sp.get("slug", ""))
         if st == "active":
+            has_active = True
+            url = sp.get("utm", {}).get("partner_profile", sp.get("website", ""))
+            banner = sp.get("banner", "")
+            category = (sp.get("category") or "").strip()
+            cat_html = (
+                f'<p class="founding-partner-cat"><span>Exclusive category</span> {e(category)}</p>\n'
+                if category else ""
+            )
+            desc_html = _sponsor_attributed_copy(sp)
             items.append(
-                f'<p><strong>{name}</strong> by {company} &mdash; Founding Trackside Partner. '
-                f'<a href="/partners/{slug}/">View the sponsored partner profile</a>. '
-                f'Permanent founding recognition is separate from paid advertising placements, '
-                f'which run for the agreed sponsorship term.</p>'
+                f'<article class="founding-partner-card">\n'
+                f'<a class="founding-partner-media" data-sponsor-click data-sponsor-impression '
+                f'data-sponsor="{slug}" data-placement="partners-directory" '
+                f'href="{e(url)}" rel="sponsored noopener" target="_blank">\n'
+                f'<img class="founding-partner-art" src="{e(banner)}" width="1600" height="709" '
+                f'alt="{name} by {company} — sponsored placement" loading="lazy" decoding="async">\n'
+                f'</a>\n'
+                f'<div class="founding-partner-body">\n'
+                f'<p class="sponsor-label">Sponsored &middot; Founding Trackside Partner</p>\n'
+                f'<p class="founding-partner-title"><strong>{name}</strong> by {company}</p>\n'
+                f'{cat_html}'
+                f'<p class="founding-partner-copy">{desc_html}</p>\n'
+                f'<div class="founding-partner-actions">\n'
+                f'<a class="btn founding-partner-profile-btn" href="/partners/{slug}/">View sponsored partner profile &rarr;</a>\n'
+                f'<a class="btn btn-ghost founding-partner-visit-btn" data-sponsor-click '
+                f'data-sponsor="{slug}" data-placement="partners-directory-cta" '
+                f'href="{e(url)}" rel="sponsored noopener" target="_blank">Visit {name}</a>\n'
+                f'</div>\n'
+                f'<p class="founding-partner-note">Permanent founding recognition is separate from '
+                f'paid advertising placements, which run for the agreed sponsorship term.</p>\n'
+                f'</div>\n'
+                f'</article>'
             )
         elif st == "expired":
             items.append(
-                f'<p><strong>{name}</strong> by {company} &mdash; Founding Trackside Partner. '
+                f'<p class="founding-partner-retired"><strong>{name}</strong> by {company} '
+                f'&mdash; Founding Trackside Partner. '
                 f'Permanent founding recognition is separate from paid advertising placements, '
                 f'which run for the agreed sponsorship term.</p>'
             )
     if not items:
         return ""
-    return "<h2>Founding partners</h2>\n" + "\n".join(items) + "\n"
+    script = f"\n{SPONSOR_TRACKING_SCRIPT}" if has_active else ""
+    return (
+        '<section class="section founding-partners-showcase" aria-label="Founding partners">\n'
+        '<h2>Founding partners</h2>\n'
+        '<div class="founding-partners-list">\n'
+        + "\n".join(items)
+        + "\n</div>\n</section>"
+        + script
+        + "\n"
+    )
 
 
 def founding_partner_slot():
@@ -2267,8 +2326,8 @@ def build_partners(data):
 <div class="partner-offer-card"><b>Priority renewal</b><span>Priority opportunity to renew when the term ends. Renewal pricing is not yet established.</span></div>
 </section>
 
-<section class="section prose">
-{founding_partners_recognition_html()}<h2>Download the partner overview</h2>
+{founding_partners_recognition_html()}<section class="section prose">
+<h2>Download the partner overview</h2>
 <p><a href="/assets/founding-trackside-partner.pdf" download>Download the Founding Trackside Partner PDF</a> for the full package details.</p>
 <h2>Editorial independence</h2>
 <p>Sponsorship buys clearly labeled exposure only. It does not influence factual track or race information, verification, warnings, or editorial decisions.</p>
