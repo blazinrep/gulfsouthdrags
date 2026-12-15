@@ -16,6 +16,7 @@ import random
 import re
 import shutil
 from datetime import date, datetime, timedelta, timezone
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -526,9 +527,38 @@ def build_map(tracks):
     return "\n".join(parts)
 
 
-def head(title, desc, path, schemas, modified, include_tags=True):
+def head(
+    title,
+    desc,
+    path,
+    schemas,
+    modified,
+    include_tags=True,
+    og_type="website",
+    og_title=None,
+    og_image=None,
+    og_image_alt=None,
+    published_time=None,
+):
     base = f'https://{SITE["domain"]}'
     url = base + path
+    social_title = og_title or title
+    twitter_card = "summary_large_image" if og_image else "summary"
+    extra_og = ""
+    if og_image:
+        extra_og += f'\n<meta property="og:image" content="{e(og_image)}">'
+        if og_image_alt:
+            extra_og += f'\n<meta property="og:image:alt" content="{e(og_image_alt)}">'
+    extra_twitter = ""
+    if og_image:
+        extra_twitter += f'\n<meta name="twitter:image" content="{e(og_image)}">'
+        if og_image_alt:
+            extra_twitter += f'\n<meta name="twitter:image:alt" content="{e(og_image_alt)}">'
+    published_meta = (
+        f'\n<meta property="article:published_time" content="{e(published_time)}">'
+        if published_time
+        else ""
+    )
     blocks = "".join(jsonld(s) for s in schemas if s)
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -539,17 +569,17 @@ def head(title, desc, path, schemas, modified, include_tags=True):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{e(og_type)}">
 <meta property="og:site_name" content="{e(SITE['name'])}">
-<meta property="og:title" content="{e(title)}">
+<meta property="og:title" content="{e(social_title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="{e(title)}">
-<meta name="twitter:description" content="{e(desc)}">
+<meta property="og:locale" content="en_US">{extra_og}
+<meta name="twitter:card" content="{e(twitter_card)}">
+<meta name="twitter:title" content="{e(social_title)}">
+<meta name="twitter:description" content="{e(desc)}">{extra_twitter}
 <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
-<meta name="author" content="{e(SITE['name'])}">
+<meta name="author" content="{e(SITE['name'])}">{published_meta}
 <meta property="article:modified_time" content="{modified}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2146,10 +2176,13 @@ def build_tow_report_index(reports):
         "description": "Archived Gulf South drag racing weekend intelligence: confirmed races, schedule changes, payouts and what racers should verify before towing.",
     }
 
+    archive_og_image = f'https://{SITE["domain"]}/assets/gulfsouthdrags-homepage-banner.png'
     return head(
         "Weekend Tow Report Archive - Gulf South Drags",
         "Archived Gulf South drag racing weekend intelligence: confirmed races, schedule changes, payouts and what to know before you tow.",
         "/tow-report/", [collection], SITE["last_checked"],
+        og_image=archive_og_image,
+        og_image_alt="Gulf South Drags — Weekend Tow Report Archive",
     ) + f"""
 <main class="wrap tow-archive-page">
 <a class="back" href="/">&larr; Gulf South Drags</a>
@@ -2175,6 +2208,170 @@ def build_tow_report_index(reports):
 {send_race_info_section()}
 </main>
 """ + FOOT
+
+
+TOW_REPORT_SHARE_SCRIPT = """<script>
+(function(){
+  if (window.__gsdTowShareInit) return;
+  window.__gsdTowShareInit = true;
+
+  function sendShare(channel, el){
+    // Strictly consent-gated: window.gtag only exists after Funding Choices
+    // reports analytics consent granted (or consent not applicable).
+    if (typeof window.gtag !== 'function') return false;
+    window.gtag('event', 'share', {
+      method: channel,
+      content_type: 'tow_report',
+      item_id: el.getAttribute('data-issue-slug') || '',
+      issue_number: el.getAttribute('data-issue-number') || '',
+      share_url: el.getAttribute('data-share-url') || ''
+    });
+    return true;
+  }
+
+  function showStatus(bar, msg){
+    var status = bar ? bar.querySelector('[data-share-status]') : null;
+    if (!status) return;
+    status.textContent = msg;
+    if (bar.__gsdShareTimer) clearTimeout(bar.__gsdShareTimer);
+    bar.__gsdShareTimer = setTimeout(function(){
+      status.textContent = '';
+    }, 3000);
+  }
+
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function copyUrl(url){
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(url).then(function(){ return true; }, function(){ return fallbackCopy(url); });
+    }
+    return Promise.resolve(fallbackCopy(url));
+  }
+
+  var canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  document.querySelectorAll('[data-tow-share]').forEach(function(bar){
+    var nativeBtn = bar.querySelector('[data-share-native]');
+    if (nativeBtn && canNativeShare) {
+      nativeBtn.hidden = false;
+      if (!nativeBtn.__gsdShareBound) {
+        nativeBtn.__gsdShareBound = true;
+        nativeBtn.addEventListener('click', function(){
+          var title = nativeBtn.getAttribute('data-share-title') || document.title;
+          var text = nativeBtn.getAttribute('data-share-text') || '';
+          var url = nativeBtn.getAttribute('data-share-url') || window.location.href;
+          navigator.share({ title: title, text: text, url: url }).then(function(){
+            sendShare('native', nativeBtn);
+            showStatus(bar, 'Shared.');
+          }, function(err){
+            if (err && err.name === 'AbortError') return;
+            showStatus(bar, 'Could not open system share sheet. Try Copy link instead.');
+          });
+        });
+      }
+    }
+
+    bar.querySelectorAll('[data-share-link]').forEach(function(link){
+      if (link.__gsdShareBound) return;
+      link.__gsdShareBound = true;
+      link.addEventListener('click', function(){
+        var channel = link.getAttribute('data-share-channel') || 'link';
+        sendShare(channel, link);
+      });
+    });
+
+    var copyBtn = bar.querySelector('[data-share-copy]');
+    if (copyBtn && !copyBtn.__gsdShareBound) {
+      copyBtn.__gsdShareBound = true;
+      var labelEl = copyBtn.querySelector('[data-share-copy-label]');
+      var defaultLabel = labelEl ? labelEl.textContent : 'Copy link';
+      copyBtn.addEventListener('click', function(){
+        var url = copyBtn.getAttribute('data-share-url') || window.location.href;
+        copyUrl(url).then(function(ok){
+          if (!ok) {
+            showStatus(bar, 'Copy failed. Copy the link from your browser address bar.');
+            return;
+          }
+          sendShare('copy_link', copyBtn);
+          if (labelEl) labelEl.textContent = 'Copied!';
+          copyBtn.classList.add('is-copied');
+          showStatus(bar, 'Link copied to clipboard.');
+          if (copyBtn.__gsdCopyTimer) clearTimeout(copyBtn.__gsdCopyTimer);
+          copyBtn.__gsdCopyTimer = setTimeout(function(){
+            if (labelEl) labelEl.textContent = defaultLabel;
+            copyBtn.classList.remove('is-copied');
+          }, 2500);
+        });
+      });
+    }
+  });
+})();
+</script>"""
+
+
+def tow_report_share_bar(r):
+    """Reusable 'Share the Tow Report' component wired into every Tow Report edition."""
+    base = f'https://{SITE["domain"]}'
+    slug = r["slug"]
+    number = str(r["number"])
+    issue_url = f'{base}/tow-report/{slug}/'
+    share_title = f'{r["title"]}: {r["subject"]}'
+    share_text = f'{r["title"]}: {r["subject"]} — {SITE["name"]}'
+    sms_body = f'{share_title} {issue_url}'
+    email_subject = f'{r["title"]} — {r["subject"]}'
+    email_body = f'{share_title}\n\n{r["preview"]}\n\nRead the full report:\n{issue_url}'
+
+    fb_href = f'https://www.facebook.com/sharer/sharer.php?u={quote(issue_url, safe="")}'
+    x_href = f'https://x.com/intent/tweet?text={quote(share_text, safe="")}&url={quote(issue_url, safe="")}'
+    sms_href = f'sms:?&body={quote(sms_body, safe="")}'
+    email_href = f'mailto:?subject={quote(email_subject, safe="")}&body={quote(email_body, safe="")}'
+
+    data_attrs = (
+        f'data-issue-slug="{e(slug)}" '
+        f'data-issue-number="{e(number)}" '
+        f'data-share-url="{e(issue_url)}"'
+    )
+
+    icon_share = '<svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'
+    icon_fb = '<svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V21h3.3z"/></svg>'
+    icon_x = '<svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>'
+    icon_sms = '<svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+    icon_email = '<svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>'
+    icon_copy = '<svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+
+    return f'''<section class="section tow-share" id="share-tow-report" data-tow-share aria-label="Share the Tow Report">
+<div class="tow-share-head">
+<span class="tow-report-kicker tow-blue-kicker">Share this edition &middot; Edition #{e(number)}</span>
+<h2>Share the Tow Report</h2>
+<p>Know a racer towing this weekend? Pass along this issue so they check track updates before hooking up the trailer.</p>
+</div>
+<div class="tow-share-actions">
+<button type="button" class="tow-share-btn tow-share-native" data-share-native data-share-channel="native" data-share-title="{e(share_title)}" data-share-text="{e(share_text)}" {data_attrs} hidden>{icon_share}<span>Share</span></button>
+<a class="tow-share-btn tow-share-fb" data-share-link data-share-channel="facebook" {data_attrs} href="{e(fb_href)}" target="_blank" rel="noopener noreferrer">{icon_fb}<span>Facebook</span></a>
+<a class="tow-share-btn tow-share-x" data-share-link data-share-channel="x" {data_attrs} href="{e(x_href)}" target="_blank" rel="noopener noreferrer">{icon_x}<span>X</span></a>
+<a class="tow-share-btn tow-share-sms" data-share-link data-share-channel="sms" {data_attrs} href="{e(sms_href)}">{icon_sms}<span>Text message</span></a>
+<a class="tow-share-btn tow-share-email" data-share-link data-share-channel="email" {data_attrs} href="{e(email_href)}">{icon_email}<span>Email</span></a>
+<button type="button" class="tow-share-btn tow-share-copy" data-share-copy data-share-channel="copy_link" {data_attrs}>{icon_copy}<span data-share-copy-label>Copy link</span></button>
+</div>
+<p class="tow-share-status" data-share-status role="status" aria-live="polite"></p>
+</section>
+{TOW_REPORT_SHARE_SCRIPT}'''
 
 
 def build_tow_report(r, events_by_slug):
@@ -2220,15 +2417,26 @@ def build_tow_report(r, events_by_slug):
     # An unpublished issue carries its planned release date in `date` and
     # the date its facts were last verified in `checked`.
     published = r.get("published", True)
+    base = f'https://{SITE["domain"]}'
+    raw_og_image = (r.get("og_image") or "").strip()
+    if raw_og_image.startswith("http://") or raw_og_image.startswith("https://"):
+        issue_og_image = raw_og_image
+    elif raw_og_image:
+        issue_og_image = base + "/" + raw_og_image.lstrip("/")
+    else:
+        issue_og_image = f'{base}/assets/gulfsouthdrags-homepage-banner.png'
+    issue_og_title = f'{r["title"]}: {r["subject"]} — {SITE["name"]}'
+    issue_og_alt = f'{r["title"]} — {SITE["name"]}'
     article = {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": r["title"],
+        "headline": f'{r["title"]}: {r["subject"]}',
         **({"datePublished": r["date"]} if published else {}),
         "dateModified": r.get("checked", r["date"]),
         "author": {"@type": "Organization", "name": SITE["name"]},
         "publisher": {"@type": "Organization", "name": SITE["name"]},
-        "mainEntityOfPage": f'https://{SITE["domain"]}/tow-report/{r["slug"]}/',
+        "image": issue_og_image,
+        "mainEntityOfPage": f'{base}/tow-report/{r["slug"]}/',
         "description": r["preview"],
     }
     bc = crumbs([
@@ -2246,6 +2454,11 @@ def build_tow_report(r, events_by_slug):
         r["preview"],
         f'/tow-report/{r["slug"]}/',
         [article, bc], r.get("checked", r["date"]),
+        og_type="article",
+        og_title=issue_og_title,
+        og_image=issue_og_image,
+        og_image_alt=issue_og_alt,
+        published_time=r["date"] if published else None,
     ) + f"""
 <main class="wrap tow-report-page">
 <a class="back" href="/tow-report/">&larr; Weekend Tow Report archive</a>
@@ -2282,6 +2495,7 @@ def build_tow_report(r, events_by_slug):
 <span class="tow-report-kicker tow-blue-kicker">{e(worth["eyebrow"])}</span><h2>{e(worth["title"])}</h2><p>{e(worth["body"])}</p>
 <p><a href="{e(worth["href"])}"><strong>{e(intel_label(worth["href"], events_by_slug))} &rarr;</strong></a></p>
 </section>
+{tow_report_share_bar(r)}
 {sponsor_placement("revmind", "tow-report-web", "tow_report_web")}
 {founding_partner_slot()}
 {tow_report_signup("tow-report-" + r["slug"], compact=True)}
