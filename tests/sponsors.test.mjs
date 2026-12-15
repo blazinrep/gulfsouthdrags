@@ -677,7 +677,42 @@ test('10. Committed RevMind JPEGs exist in assets/revmind/, are valid JPEGs, and
   }
 });
 
-test('11. /partners/ renders active sponsor artwork card with preserved UTMs, rel=sponsored, category exclusivity, and consent-gated tracking (while staying text-only when expired and hidden when pending)', () => {
+test('11. Partners page editorial polish preserves headline, pricing, 8 benefits, PDF, and visible email label without altering unrelated forms', () => {
+  const partners = fs.readFileSync(path.join(REPO_ROOT, 'site', 'partners', 'index.html'), 'utf8');
+  const home = fs.readFileSync(path.join(REPO_ROOT, 'site', 'index.html'), 'utf8');
+
+  // Headline, $350 pricing, availability subtitle, and PDF download preserved
+  assert.match(partners, /<h1>Reach racers before they hook up the trailer\.<\/h1>/);
+  assert.match(partners, /Founding Trackside Partner &middot; \$350 upfront for 12 months &middot; one of three positions sold, two remaining/);
+  assert.match(partners, /href="\/assets\/founding-trackside-partner\.pdf" download/);
+
+  // 1. Two-paragraph intro box
+  assert.match(partners, /<div class="answer">\n<p>Gulf South Drags is building a trusted regional resource for racers planning their next race weekend\. Founding partners gain year-round visibility within the racing community while supporting independent race coverage\.<\/p>\n<p>Your 12-month sponsorship begins on the agreed activation date\. Founding partners receive priority renewal opportunities, with future pricing to be determined\.<\/p>\n<\/div>/);
+
+  // 2 & 3. All 8 offer cards preserved with updated Founding recognition & Priority renewal copy
+  assert.equal((partners.match(/class="partner-offer-card"/g) || []).length, 8);
+  assert.match(partners, /<b>Founding recognition<\/b><span>Permanent recognition as one of our original Founding Trackside Partners\.<\/span>/);
+  assert.match(partners, /<b>Priority renewal<\/b><span>First opportunity to renew your sponsorship at the end of your term\.<\/span>/);
+
+  // 4 & 5. Heading updated, What we will not sell removed, Editorial independence preserved unchanged
+  assert.match(partners, /<h2>Who Should Advertise With Us<\/h2>/);
+  assert.doesNotMatch(partners, /Who fits/i);
+  assert.doesNotMatch(partners, /What we will not sell/i);
+  assert.match(partners, /<h2>Editorial independence<\/h2>\n<p>Sponsorship buys clearly labeled exposure only\. It does not influence factual track or race information, verification, warnings, or editorial decisions\.<\/p>/);
+
+  // 6-10. Sponsorship inquiry section & visible properly associated Email address label
+  assert.match(partners, /<h2>Become a Founding Trackside Partner<\/h2>/);
+  assert.match(partners, /Tell us about your business\. We&rsquo;d love to explore how Gulf South Drags can help you reach the racing community\./);
+  assert.match(partners, /<label for="partner-message">Tell us about your products or services<\/label>/);
+  assert.doesNotMatch(partners, /What do you sell racers\?/);
+  assert.match(partners, /<label for="lead-email-partners-page">Email address<\/label>\n<input id="lead-email-partners-page" type="email" name="email"/);
+  assert.match(partners, /<button class="btn" type="submit">Inquire About Sponsorship<\/button>/);
+
+  // Unrelated homepage Tow Report signup form remains unchanged (sr-only label preserved)
+  assert.match(home, /<label class="sr-only" for="lead-email-homepage">Email address<\/label>/);
+});
+
+test('12. /partners/ renders active sponsor artwork card with preserved UTMs, rel=sponsored, category exclusivity, and consent-gated tracking (while staying text-only when expired and hidden when pending)', () => {
   const dir = makeTempRepo({
     sponsorsOverride: activeSponsorsConfig(),
     createDummyRevmindAssets: 'keep',
@@ -737,7 +772,7 @@ test('11. /partners/ renders active sponsor artwork card with preserved UTMs, re
   }
 });
 
-test('12. Branded Founding Trackside Partner PDF is synced, single-page, preserves $350 pricing, spaced wordmark, and URI links without overflow', () => {
+test('13. Branded Founding Trackside Partner PDF is synced, single-page, preserves $350 pricing, spaced wordmark, and URI links without overflow', () => {
   const srcPdf = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'founding-trackside-partner.pdf'));
   const sitePdf = fs.readFileSync(path.join(REPO_ROOT, 'site', 'assets', 'founding-trackside-partner.pdf'));
   assert.equal(Buffer.compare(srcPdf, sitePdf), 0, 'assets/ and site/assets/ PDFs must match');
