@@ -1277,6 +1277,107 @@ a.tow-race-row:hover { background: var(--paper-2); }
 .tow-blue-kicker { color: var(--blue-deep); }
 @media (max-width: 620px) { .tow-archive-row { grid-template-columns: 2.5rem 1fr; } .tow-archive-cta { grid-column: 2; } .tow-race-row { grid-template-columns: 1fr; gap: 0.2rem; } }
 
+/* --- Reusable Share the Tow Report component ------------------------- */
+.tow-share {
+  padding: 1.35rem 1.5rem;
+  background: #fff;
+  border: 1px solid #cfd6dc;
+  border-top: 4px solid var(--blue);
+  box-shadow: 0 4px 16px rgba(20, 24, 28, 0.06);
+}
+.tow-share-head h2 {
+  margin-top: 0.35rem;
+}
+.tow-share-head p {
+  margin: 0.45rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  max-width: 62ch;
+}
+.tow-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.05rem;
+}
+.tow-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1.5px solid #c5cfd8;
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Barlow", system-ui, -apple-system, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.tow-share-btn:hover {
+  background: var(--paper-2);
+  border-color: var(--blue);
+  color: var(--blue-deep);
+}
+.tow-share-btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.tow-share-icon {
+  flex: 0 0 auto;
+}
+.tow-share-native {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+}
+.tow-share-native:hover {
+  background: var(--orange-hot);
+  border-color: var(--orange-hot);
+  color: #fff;
+}
+.tow-share-copy.is-copied {
+  background: #edf8f0;
+  border-color: var(--green);
+  color: #145a28;
+}
+.tow-share-status {
+  margin: 0.65rem 0 0;
+  min-height: 1.3em;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #145a28;
+}
+.tow-share-status:empty {
+  margin-top: 0;
+  min-height: 0;
+}
+@media (max-width: 620px) {
+  .tow-share {
+    padding: 1.1rem;
+  }
+  .tow-share-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .tow-share-btn {
+    width: 100%;
+    min-width: 0;
+    padding: 0.6rem 0.65rem;
+    font-size: 0.88rem;
+  }
+  .tow-share-native,
+  .tow-share-copy {
+    grid-column: 1 / -1;
+  }
+}
+
 
 /* --- GulfSouthDrags branded homepage banner --------------------------- */
 .hero.hero-branded {
