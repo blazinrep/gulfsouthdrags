@@ -92,6 +92,36 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 GA_MEASUREMENT_ID = "G-0HMR00W28S"
 ADSENSE_CLIENT = "ca-pub-7308855805307493"
 
+# --- Live broadcast (Watch Live on an existing event page) ----------------
+# Reusable: point "event_slug" at any event page and set the YouTube ID.
+# Indicators (homepage banner + Watch Live section) remove themselves
+# automatically after "ends" (Central date, inclusive) on the next build;
+# set LIVE_BROADCAST = None to remove immediately. Embedding verified via
+# YouTube oEmbed 2026-12-19: official player returned for this video ID.
+LIVE_BROADCAST = {
+    "event_slug": "gulfport-koc-jr-dragster-christmas-on-the-coast-2026",
+    "youtube_id": "hERCykgW_iw",
+    "title": "5th Annual BTE King of the Coast Jr. Dragster — Saturday",
+    "provider": "MotorManiaTV",
+    "provider_url": "https://www.youtube.com/@MotorManiaTV",
+    "watch_url": "https://www.youtube.com/watch?v=hERCykgW_iw",
+    "venue": "Gulfport Dragway, Gulfport, Mississippi",
+    "ends": "2026-12-21",
+    "detail": ("SDPC Raceshop Dream Team Challenge plus time trials and "
+               "Round 1 of the Right Trailers $10K Invitational today; "
+               "Caheely Performance $20K main event Sunday, Dec 20. "
+               "Schedule tentative per promoter."),
+}
+
+
+def live_broadcast():
+    """Active broadcast config, or None once it has ended / been removed."""
+    if not LIVE_BROADCAST:
+        return None
+    if sponsor_today() > LIVE_BROADCAST.get("ends", "9999-12-31"):
+        return None
+    return LIVE_BROADCAST
+
 # Funding Choices (Google Privacy & Messaging CMP) loader + consent-gated
 # Google tags (Basic Consent Mode). The AdSense tag and Google Analytics load
 # ONLY after Funding Choices reports consent granted (or that consent does not
@@ -584,7 +614,7 @@ def head(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261214-sponsor-placement-v4">
+<link rel="stylesheet" href="/assets/style.css?v=20261219-watch-live-v1">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#14181c">
 {blocks}
@@ -1159,6 +1189,74 @@ def founding_partner_slot():
 <a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
 </aside>'''
 
+def live_announcement():
+    """Homepage Live Racing Now banner; empty when no active broadcast."""
+    b = live_broadcast()
+    if not b:
+        return ""
+    return f'''<section class="live-banner wrap bleed" aria-label="Live racing now">
+<p><span class="live-dot" aria-hidden="true"></span><strong>Live Racing Now:</strong>
+{e(b["title"])} at {e(b["venue"])}, streaming free from {e(b["provider"])}.
+<a href="/events/{e(b["event_slug"])}/#watch-live" data-live-banner>Watch live &rarr;</a></p>
+</section>
+<script>
+document.querySelector("[data-live-banner]").addEventListener("click", function () {{
+  if (window.gtag) gtag("event", "live_banner_click", {{
+    event_slug: "{e(b["event_slug"])}", provider: "{e(b["provider"])}"}});
+}});
+</script>'''
+
+
+def watch_live_section(x):
+    """Watch Live block for the configured event page only.
+
+    Click-to-load: nothing loads from YouTube (no iframe, thumbnail or
+    script) until the visitor presses play, so viewing the page sets no
+    third-party cookies. Playback starts only from that click. Analytics
+    fire only through window.gtag, which exists solely after consent.
+    """
+    b = live_broadcast()
+    if not b or b["event_slug"] != x["slug"]:
+        return ""
+    return f'''<section class="section live-section" id="watch-live" aria-label="Watch live">
+<p class="live-kicker"><span class="live-dot" aria-hidden="true"></span>Watch live</p>
+<h2>{e(b["title"])}</h2>
+<p>Free live stream from {e(b["venue"])}, broadcast by
+<a href="{e(b["provider_url"])}" rel="noopener" target="_blank">{e(b["provider"])}</a>.
+{e(b["detail"])}</p>
+<div class="live-player" data-live-player>
+<button type="button" class="live-facade" data-live-play
+  aria-label="Play the {e(b["provider"])} live stream">
+<span class="live-play" aria-hidden="true">&#9654;</span>
+<span class="live-facade-text">Watch live &mdash; {e(b["provider"])} on YouTube</span>
+<span class="live-facade-note">Nothing loads from YouTube until you press play.</span>
+</button>
+</div>
+<p class="live-credit">Broadcast courtesy of
+<a href="{e(b["provider_url"])}" rel="noopener" target="_blank">{e(b["provider"])}</a>.
+Player not loading? <a href="{e(b["watch_url"])}" rel="noopener" target="_blank">Watch the original broadcast on YouTube</a>.</p>
+</section>
+<script>
+(function () {{
+  var box = document.querySelector("[data-live-player]");
+  var btn = document.querySelector("[data-live-play]");
+  if (!box || !btn) return;
+  btn.addEventListener("click", function () {{
+    if (window.gtag) gtag("event", "live_player_load", {{
+      event_slug: "{e(b["event_slug"])}", provider: "{e(b["provider"])}"}});
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/{e(b["youtube_id"])}?autoplay=1&rel=0";
+    f.title = "{e(b["title"])} — {e(b["provider"])} live stream";
+    f.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture; web-share";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.allowFullscreen = true;
+    box.replaceChildren(f);
+  }});
+}})();
+</script>
+'''
+
+
 def build_index(data):
     tracks, events, s = data["tracks"], data["events"], data["site"]
     base = f'https://{s["domain"]}'
@@ -1308,6 +1406,7 @@ def build_index(data):
 <p><strong>Facebook post from March? Screenshot somebody texted you? Schedule buried three posts deep?</strong> We check the information and tell you when we checked it.</p>
 </div>
 
+{live_announcement()}
 {tow_report_signup_hero()}
 <section class="section home-section wrap" id="race-next">
 <div class="home-section-head">
@@ -2037,7 +2136,8 @@ def build_event(x, tracks, results=None):
 </div>
 {verification_html}
 {event_alert_html}
-<p class="answer">{e(x['summary'])}</p>{results_html}
+<p class="answer">{e(x['summary'])}</p>
+{watch_live_section(x)}{results_html}
 <section class="section"><h2>Schedule</h2><dl class="facts">{sched}</dl></section>
 <section class="section"><h2>At the gate</h2><dl class="pricing">{prices}</dl></section>
 <section class="section prose"><h2>What to expect</h2>{detail}</section>
