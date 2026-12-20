@@ -1842,12 +1842,51 @@ main.winners-circle table tbody tr:nth-child(even) {
   }
 }
 
-/* Live Racing page + homepage banner (2026-12-19) */
-.live-banner { background: #14181c; color: #f2f4f6; padding: 0.9rem 0; }
+/* Live Racing page + homepage banner (2026-12-19; centered banner 2026-12-20) */
+/* Reusable: live_announcement() renders only for a verified active broadcast. */
+.live-banner { background: radial-gradient(circle at 50% 0, #2a1215 0, #14181c 62%);
+  color: #f2f4f6; padding: clamp(1.4rem, 4vw, 2.4rem) 0;
+  border-block: 1px solid rgba(255, 45, 45, 0.45); text-align: center; }
+.live-banner-inner { display: flex; flex-direction: column; align-items: center;
+  gap: 0.45rem; max-width: 880px; margin-inline: auto; padding-inline: 1rem; }
 .live-banner p { margin: 0; }
-.live-banner a { color: var(--gold); font-weight: 700; }
-.live-dot { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%;
-  background: #e33; margin-right: 0.5rem; vertical-align: baseline; }
+.live-banner-label { display: inline-flex; align-items: center; gap: 0.65rem;
+  background: #d40000; color: #fff; padding: 0.42rem 0.9rem; border-radius: 999px;
+  font-size: clamp(1rem, 3.5vw, 1.3rem); font-weight: 900; letter-spacing: 0.09em;
+  line-height: 1; box-shadow: 0 0 18px rgba(255, 30, 30, 0.45); }
+.live-banner-title { font-size: clamp(1.45rem, 5vw, 2.5rem); font-weight: 900;
+  line-height: 1.08; text-wrap: balance; }
+.live-banner-venue { color: #cfd6dd; font-size: clamp(1rem, 3vw, 1.2rem); font-weight: 650; }
+.live-banner-button { display: inline-flex; align-items: center; justify-content: center;
+  gap: 0.7rem; width: min(100%, 560px); margin-top: 0.65rem; padding: 1rem 1.4rem;
+  border-radius: 999px; background: #e10600; color: #fff; text-decoration: none;
+  font-size: clamp(1.2rem, 5vw, 1.75rem); font-weight: 950; letter-spacing: 0.045em;
+  line-height: 1; animation: live-button-pulse 1.5s ease-in-out infinite; }
+.live-banner-play { font-size: 0.82em; line-height: 1; }
+.live-banner-button:hover { background: #ff1710; filter: brightness(1.06); }
+.live-banner-button:focus-visible { outline: 4px solid #fff; outline-offset: 4px;
+  box-shadow: 0 0 0 8px #7a0000, 0 0 34px rgba(255, 30, 30, 0.9); }
+.live-banner-credit { color: #bdc8d1; font-size: 0.95rem; }
+.live-banner-credit a { color: var(--gold); font-weight: 750; }
+.live-dot { position: relative; display: inline-block; flex: none; width: 0.78rem;
+  height: 0.78rem; border-radius: 50%; background: #fff; }
+.live-banner .live-dot::before, .live-banner .live-dot::after { content: "";
+  position: absolute; inset: 0; border-radius: 50%; border: 2px solid #fff;
+  animation: live-dot-pulse 1.5s ease-out infinite; }
+.live-banner .live-dot::after { animation-delay: 0.75s; }
+@keyframes live-dot-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(3.1); opacity: 0; } }
+@keyframes live-button-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(225, 6, 0, 0.28); }
+  50% { transform: scale(1.025); box-shadow: 0 0 34px rgba(255, 30, 30, 0.88); } }
+@media (max-width: 640px) {
+  .live-banner-button { padding: 1rem 0.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-banner-button, .live-banner .live-dot::before,
+  .live-banner .live-dot::after { animation: none; }
+}
 .live-kicker { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: #c22; }
 .live-player { position: relative; aspect-ratio: 16 / 9; max-width: 960px;
   background: #14181c; border-radius: 8px; overflow: hidden; margin: 1rem 0; }

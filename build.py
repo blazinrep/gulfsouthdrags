@@ -615,7 +615,7 @@ def head(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261219-watch-live-v1">
+<link rel="stylesheet" href="/assets/style.css?v=20261220-live-banner-v3">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#14181c">
 {blocks}
@@ -1196,9 +1196,13 @@ def live_announcement():
     if not b:
         return ""
     return f'''<section class="live-banner wrap bleed" aria-label="Live racing now">
-<p><span class="live-dot" aria-hidden="true"></span><strong>Live Racing Now:</strong>
-{e(b["title"])} at {e(b["venue"])}, streaming free from {e(b["provider"])}.
-<a href="/events/{e(b["event_slug"])}/#watch-live" data-live-banner>Watch live &rarr;</a></p>
+<div class="live-banner-inner">
+<p class="live-banner-label"><span class="live-dot" aria-hidden="true"></span><strong>LIVE RACING NOW</strong></p>
+<p class="live-banner-title">{e(b["title"])}</p>
+<p class="live-banner-venue">{e(b["venue"])}</p>
+<a class="live-banner-button" href="/events/{e(b["event_slug"])}/#watch-live" data-live-banner aria-label="Watch {e(b["title"])} live and free from {e(b["provider"])}"><span class="live-banner-play" aria-hidden="true">&#9654;</span><span>WATCH LIVE &mdash; FREE</span></a>
+<p class="live-banner-credit">Live coverage courtesy of <a href="{e(b["provider_url"])}" rel="noopener" target="_blank">{e(b["provider"])}</a></p>
+</div>
 </section>
 <script>
 document.querySelector("[data-live-banner]").addEventListener("click", function () {{
