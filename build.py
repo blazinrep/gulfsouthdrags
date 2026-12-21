@@ -97,21 +97,20 @@ ADSENSE_CLIENT = "ca-pub-7308855805307493"
 # Indicators (homepage banner + Watch Live section) remove themselves
 # automatically after "ends" (Central date, inclusive) on the next build;
 # set LIVE_BROADCAST = None to remove immediately. Embedding verified via
-# Official MotorManiaTV Sunday broadcast verified 2026-12-20.
+# Official MotorManiaTV Monday broadcast verified 2026-12-21.
 LIVE_BROADCAST = {
     "event_slug": "gulfport-koc-jr-dragster-christmas-on-the-coast-2026",
-    "youtube_id": "_YMWMXSTPnY",
-    "title": "5th Annual BTE King of the Coast Jr. Dragster — Sunday",
+    "youtube_id": "meWvv4_r1xI",
+    "title": "5th Annual BTE King of the Coast Jr. Dragster — Monday",
     "provider": "MotorManiaTV",
     "provider_url": "https://www.youtube.com/@MotorManiaTV",
-    "watch_url": "https://www.youtube.com/watch?v=_YMWMXSTPnY",
+    "watch_url": "https://www.youtube.com/watch?v=meWvv4_r1xI",
     "venue": "Gulfport Dragway, Gulfport, Mississippi",
-    "ends": "2026-12-20",
-    "detail": ("Caheely Performance $20K main event today, plus the "
-               "Right Trailers $10K Invitational presented by Drag Champ "
-               "concludes. Free live stream courtesy of MotorManiaTV, "
-               "powered by Weldon High Performance. "
-               "Schedule tentative per promoter."),
+    "ends": "2026-12-21",
+    "detail": ("Monday $5K main event today at the BTE King of the Coast, "
+               "presented by David McMurtry Engines. Free live stream "
+               "courtesy of MotorManiaTV, powered by Weldon High "
+               "Performance. Schedule tentative per promoter."),
 }
 
 
