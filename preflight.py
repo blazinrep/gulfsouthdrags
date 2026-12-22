@@ -290,6 +290,8 @@ def check_articles(root, rep, track_slugs, event_slugs):
             sections = a.get("sections") or []
             if not sections or not any((sec.get("paragraphs") or []) for sec in sections if isinstance(sec, dict)):
                 rep.err(f"article {slug} published but has no body sections")
+            if a.get("faqs") is not None and not is_pair_list(a.get("faqs")):
+                rep.err(f"article {slug}: faqs must be a list of [question, answer] pairs")
             hero = a.get("hero") or {}
             img = (hero.get("image") or "").strip()
             if img and not img.startswith(("http://", "https://")):
