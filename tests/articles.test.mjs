@@ -225,7 +225,7 @@ test('7. Real Jr Dragster article: exact copy, SEO, homepage, news index, source
   assert.ok(html.includes('https://dragcoverage.com/the-girls-keep-dominating-alexa-berlett-wins-10000-jr-dragster-invitational/'));
   assert.ok(html.includes('https://kocbracketseries.com/'));
   assert.match(html, /property="og:image:width" content="1200"/);
-  assert.match(html, /race-spotlight-jr-dragster-og\.svg/);
+  assert.match(html, /race-spotlight-jr-dragster-og\.jpg/);
   assert.match(html, /data-placement="article-gulfport-junior-dragster/);
   assert.equal(exists(dir, 'news/index.html'), true);
   const home = read(dir, 'index.html');

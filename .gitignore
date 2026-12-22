@@ -1,5 +1,6 @@
 .DS_Store
 __pycache__/
+campaigns/
 
 # TrackWatch runtime data — never commit fetched content, run state, logs,
 # or review-queue session files. Code, README, source config and test
