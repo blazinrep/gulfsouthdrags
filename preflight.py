@@ -9,7 +9,7 @@ regenerates), no deployment. Exit 0 on PASS, 1 on FAIL.
 
 What it checks, in order:
   1. build.py compiles.
-  2. tracks.json / tow_reports.json parse and conform to the shapes
+  2. tracks.json / tow_reports.json / articles.json parse and conform
      build.py actually consumes (field presence, types, unique slugs,
      unique (track_slug, start_iso) pairs, resolvable track refs,
      event `alert` MUST be an object — the 2026-10-30 lesson: a string
@@ -241,7 +241,72 @@ def check_data(root, rep):
 
     return {"site": site, "tracks": tracks, "events": events,
             "series": series, "reports": reports,
+            "articles": check_articles(root, rep, track_slugs,
+                                       {x.get("slug") for x in events}),
             "sponsors": check_sponsors(root, rep)}
+
+
+def check_articles(root, rep, track_slugs, event_slugs):
+    """Validate articles.json (Race Spotlight /news/). Returns
+    {"published": [...], "unpublished": [...]}. Unpublished articles must
+    be excluded from build/sitemap/llms (checked in check_output);
+    published ones must carry verified title/dek/date/checked/body."""
+    res = {"published": [], "unpublished": []}
+    path = os.path.join(root, "articles.json")
+    if not os.path.isfile(path):
+        return res
+    try:
+        raw = json.load(open(path))
+    except (OSError, json.JSONDecodeError) as exc:
+        rep.err(f"articles.json unreadable/invalid JSON: {exc}")
+        return res
+    articles = raw.get("articles", [])
+    if not isinstance(articles, list):
+        rep.err("articles.json: 'articles' must be a list")
+        return res
+    seen = set()
+    for a in articles:
+        slug = a.get("slug") if isinstance(a, dict) else None
+        if not slug or not re.match(r"^[a-z0-9]+(?:-[a-z0-9]+)*$", slug):
+            rep.err(f"article invalid slug: {slug!r}")
+            continue
+        if slug in seen:
+            rep.err(f"duplicate article slug: {slug}")
+        seen.add(slug)
+        if not isinstance(a.get("published"), bool):
+            rep.err(f"article {slug}: 'published' must be true or false")
+            continue
+        if a.get("related_event_slug") and a["related_event_slug"] not in event_slugs:
+            rep.err(f"article {slug}: unknown related_event_slug {a['related_event_slug']!r}")
+        if a.get("related_track_slug") and a["related_track_slug"] not in track_slugs:
+            rep.err(f"article {slug}: unknown related_track_slug {a['related_track_slug']!r}")
+        if a["published"]:
+            for key in ("title", "dek", "date", "checked"):
+                if not (a.get(key) or "").strip():
+                    rep.err(f"article {slug} published but missing {key}")
+            for key in ("date", "checked"):
+                if a.get(key) and not is_iso_date(a[key]):
+                    rep.err(f"article {slug}: {key} not ISO date: {a[key]!r}")
+            sections = a.get("sections") or []
+            if not sections or not any((sec.get("paragraphs") or []) for sec in sections if isinstance(sec, dict)):
+                rep.err(f"article {slug} published but has no body sections")
+            hero = a.get("hero") or {}
+            img = (hero.get("image") or "").strip()
+            if img and not img.startswith(("http://", "https://")):
+                if not os.path.isfile(os.path.join(root, img.lstrip("/"))):
+                    rep.err(f"article {slug}: hero image missing locally: {img}")
+                if not (hero.get("alt") or "").strip():
+                    rep.err(f"article {slug}: hero image needs alt text")
+            res["published"].append(slug)
+        else:
+            res["unpublished"].append(slug)
+    homepage = raw.get("homepage_article") or {}
+    if homepage.get("expires") and not is_iso_date(homepage["expires"]):
+        rep.err(f"homepage_article.expires not ISO date: {homepage['expires']!r}")
+    if homepage.get("slug") and homepage["slug"] not in res["published"]:
+        rep.warn(f"homepage_article.slug {homepage['slug']!r} is not a published "
+                 "article — homepage slot stays off until it is published")
+    return res
 
 
 class LinkParser(html.parser.HTMLParser):
@@ -376,13 +441,20 @@ def check_output(root, data, rep):
     sp_state = data["sponsors"]
     active_sponsors = sp_state["active"]
     inactive_sponsors = sp_state["pending"] + sp_state["expired"]
+    published_articles = data.get("articles", {}).get("published", [])
+    unpublished_articles = data.get("articles", {}).get("unpublished", [])
+    news_archive = len(published_articles) >= 3
     n_expected = (9 + len(active_sponsors) + len(data["reports"]) + len(data["tracks"])
-                  + len(data["events"]) + len(data["series"]))  # 9 base pages + active sponsor profiles + reports + tracks + events + series
+                  + len(data["events"]) + len(data["series"])
+                  + len(published_articles) + (1 if news_archive else 0))  # 9 base + sponsor profiles + reports + tracks + events + series + published articles (+ /news/ archive at >=3)
     expected_urls = {"/", "/drag-strips/mississippi/", "/drag-strips/alabama/",
                      "/drag-strips/louisiana/", "/partners/", "/privacy/",
                      "/tow-report/", "/winners-circle/"}
     expected_urls |= {f"/partners/{slug}/" for slug in active_sponsors}
     expected_urls |= {f"/tow-report/{r['slug']}/" for r in data["reports"]}
+    expected_urls |= {f"/news/{slug}/" for slug in published_articles}
+    if news_archive:
+        expected_urls.add("/news/")
     expected_urls |= {f"/tracks/{t['slug']}/" for t in data["tracks"]}
     expected_urls |= {f"/events/{x['slug']}/" for x in data["events"]}
     expected_urls |= {f"/series/{s['slug']}/" for s in data["series"]}
@@ -394,7 +466,7 @@ def check_output(root, data, rep):
                 pages.append(os.path.join(dirpath, fn))
     if len(pages) != n_expected:
         rep.err(f"page count {len(pages)} != expected {n_expected} "
-                f"(9 + {len(active_sponsors)} active sponsors + reports + tracks + events + series)")
+                f"(9 + {len(active_sponsors)} active sponsors + reports + tracks + events + series + published articles)")
 
     for rel in ("index.html", "sitemap.xml", "robots.txt", "llms.txt", "404.html"):
         if not os.path.isfile(os.path.join(out, rel)):
@@ -404,6 +476,13 @@ def check_output(root, data, rep):
             else os.path.join(out, "index.html")
         if not os.path.isfile(path):
             rep.err(f"missing generated page for {url}")
+    for slug in unpublished_articles:
+        unexpected = os.path.join(out, "news", slug, "index.html")
+        if os.path.isfile(unexpected):
+            rep.err(f"unpublished article page should not exist: /news/{slug}/")
+    if unpublished_articles and not news_archive:
+        if os.path.isfile(os.path.join(out, "news", "index.html")):
+            rep.err("/news/ archive should not exist below 3 published articles")
     for slug in inactive_sponsors:
         unexpected = os.path.join(out, "partners", slug, "index.html")
         if os.path.isfile(unexpected):
@@ -441,6 +520,22 @@ def check_output(root, data, rep):
         llms = f.read()
     if "Last checked:" not in llms:
         rep.err("llms.txt has no Last checked line")
+    for slug in unpublished_articles:
+        if f"/news/{slug}/" in llms:
+            rep.err(f"unpublished article leaked into llms.txt: /news/{slug}/")
+    for slug in published_articles:
+        if f"/news/{slug}/" not in llms:
+            rep.err(f"published article missing from llms.txt: /news/{slug}/")
+    thanks_path = os.path.join(out, "thanks", "index.html")
+    if os.path.isfile(thanks_path):
+        with open(thanks_path) as f:
+            thanks_html = f.read()
+        if "generate_lead" not in thanks_html or "gsd:analytics-ready" not in thanks_html:
+            rep.err("thanks page missing consent-gated generate_lead event")
+    with open(os.path.join(out, "index.html")) as f:
+        home_html = f.read()
+    if 'property="og:image:width"' not in home_html:
+        rep.err("homepage missing og:image:width")
 
     # Internal links + per-page basics + signup forms.
     valid_targets = set()
@@ -572,7 +667,9 @@ def main():
     print(f"  pages: {stats['pages']} (expected {stats['expected']})")
     print(f"  broken internal links: {stats['broken_links']}")
     print(f"  tracks: {len(data['tracks'])}  events: {len(data['events'])}  "
-          f"series: {len(data['series'])}  tow reports: {len(data['reports'])}")
+          f"series: {len(data['series'])}  tow reports: {len(data['reports'])}  "
+          f"articles published/unpublished: {len(data.get('articles', {}).get('published', []))}/"
+          f"{len(data.get('articles', {}).get('unpublished', []))}")
     for msg in rep.errors:
         print(f"  ERROR: {msg}")
     for msg in rep.warnings:

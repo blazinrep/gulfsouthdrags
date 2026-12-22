@@ -1,0 +1,37 @@
+{
+  "_comment": "Race Spotlight editorial features. An article with published=false is excluded from the build, sitemap, llms.txt, homepage slot, and event/track backlinks entirely. Publishing requires verified title, dek, date, checked, and body sections \u2014 build.py fails closed otherwise. homepage_article.slug features one PUBLISHED story on the homepage until the optional expiry date; null = slot off.",
+  "homepage_article": {
+    "slug": null,
+    "expires": null
+  },
+  "articles": [
+    {
+      "slug": "gulfport-jr-dragster-christmas-on-the-coast-2026",
+      "published": false,
+      "_editorial_note": "UNPUBLISHED PLACEHOLDER \u2014 framework only. The exact approved editorial package (title/dek/body/SEO meta) was not supplied with this change, so no article content is included here and nothing renders. Insert the verified package, set date/checked, then flip published to true and set homepage_article.slug to feature it. Name spelling verified 2026-12-22 via DragCoverage: Julianna Gersten (not Gerston); $37,000 Caheely Performance main event, Sunday Dec 20, 2026, Gulfport Dragway. Minor athlete: names/photos/quotes need permission care before publishing; hero photo needs rights/credit verification or the branded text hero renders instead.",
+      "title": "",
+      "dek": "",
+      "date": null,
+      "checked": null,
+      "author": "",
+      "hero": {
+        "image": null,
+        "alt": "",
+        "credit": "",
+        "width": 1200,
+        "height": 630
+      },
+      "sections": [],
+      "related_event_slug": "gulfport-koc-jr-dragster-christmas-on-the-coast-2026",
+      "related_track_slug": "gulfport-dragway",
+      "sources": [
+        {
+          "label": "DragCoverage \u2014 10-Year-Old Racing Just Six Months Wins $37,000 in Largest Jr. Dragster Payout Ever",
+          "url": "https://dragcoverage.com/10-year-old-racing-just-six-months-wins-37000-in-largest-jr-dragster-payout-ever/"
+        }
+      ],
+      "correction": null,
+      "recheck_note": null
+    }
+  ]
+}
