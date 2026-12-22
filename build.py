@@ -2923,6 +2923,11 @@ def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
         related.append(f'<a class="event-card" href="/tracks/{e(tr["slug"])}/">'
                        f'<span class="event-when">Track guide</span>'
                        f'<span class="event-name">{e(tr["name"])} — {e(tr["city"])}, {e(tr["state"])}</span></a>')
+    if (f.get("category") or "").strip().lower() == "racing 101":
+        for st_slug, st_name in (("mississippi", "Mississippi"), ("louisiana", "Louisiana"), ("alabama", "Alabama")):
+            related.append(f'<a class="event-card" href="/drag-strips/{st_slug}/">'
+                           f'<span class="event-when">State hub</span>'
+                           f'<span class="event-name">{st_name} drag strips</span></a>')
     related.append('<a class="event-card" href="/winners-circle/">'
                    '<span class="event-when">Results</span>'
                    '<span class="event-name">Winner&rsquo;s Circle</span></a>')
@@ -2965,9 +2970,11 @@ def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
     back_label = "News" if has_archive else "Gulf South Drags"
     byline = f'By {e(author_name)} &middot; ' if author_name else ""
 
+    faq_html, faq_schema = faq_block(f.get("faqs") or [])
+    schemas = [article, bc] + ([faq_schema] if faq_schema else [])
     return head(
         f.get("seo_title") or f'{f["title"]} — {SITE["name"]}',
-        f.get("meta_description") or f["dek"], article_url(f), [article, bc], f["checked"],
+        f.get("meta_description") or f["dek"], article_url(f), schemas, f["checked"],
         og_type="article", og_title=f.get("seo_title") or f'{f["title"]} — {SITE["name"]}',
         og_image=og_image, og_image_alt=og_alt,
         og_image_width=og_w, og_image_height=og_h,
@@ -2985,7 +2992,7 @@ def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
 <p class="tow-web-trust"><strong>Sponsors can buy exposure.</strong> Nobody can buy the truth.</p>
 </div>
 </section>
-{correction_html}{sections_html}{sources_html}{related_html}{article_share_bar(f)}
+{correction_html}{sections_html}{faq_html}{sources_html}{related_html}{article_share_bar(f)}
 {sponsor_placement("revmind", "article-" + f["slug"], "article")}
 {founding_partner_slot()}
 {tow_report_signup("article-" + f["slug"], compact=True)}

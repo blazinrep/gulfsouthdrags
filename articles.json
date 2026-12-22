@@ -97,6 +97,155 @@
       "sources_note": "Reported payouts and historical distinctions are attributed to published race coverage and event organizers.",
       "correction": null,
       "recheck_note": null
+    },
+    {
+      "slug": "first-time-at-the-drag-strip",
+      "published": true,
+      "category": "Racing 101",
+      "title": "First Time at the Drag Strip: What to Expect, What to Bring, and How to Enjoy Race Night",
+      "dek": "A practical beginner's guide to attending a grassroots drag race in Mississippi, Louisiana, and Alabama — from hearing protection and open-pit access to reading the Christmas tree and understanding bracket racing.",
+      "seo_title": "First Time at the Drag Strip: What to Bring, Expect & Know | Gulf South Drags",
+      "meta_description": "Planning your first trip to a drag strip? Learn what to pack, how the Christmas tree and bracket racing work, pit etiquette, and how to verify schedules before you go.",
+      "date": "2026-12-22",
+      "checked": "2026-12-22",
+      "author": "",
+      "hero": {
+        "image": "/assets/racing-101-first-time-drag-strip-og.jpg",
+        "alt": "GSD Racing 101 illustrative artwork: First Time at the Drag Strip — two street-strip cars staged cleanly at the starting line Christmas tree under dusk stadium floodlights",
+        "credit": "Illustrative motorsport artwork — not actual event photography",
+        "width": 1200,
+        "height": 630
+      },
+      "sections": [
+        {
+          "eyebrow": "Quick Answer",
+          "heading": "What Makes Grassroots Drag Racing Different",
+          "paragraphs": [
+            "Your first visit to a local drag strip is very different from sitting high in the upper deck of a major stadium. At regional grassroots strips across Mississippi, Louisiana, and Alabama, general admission almost always gives you open access to both the grandstands and the pit area.",
+            "That means you can stand near the fence to feel the launches, walk through the pits between rounds to see race cars up close, and watch crews tune engines and check tire pressure just a few feet away. You do not need to be a mechanic or know every rule before showing up — a little preparation goes a long way."
+          ]
+        },
+        {
+          "eyebrow": "Know Before You Tow",
+          "heading": "Before You Leave Home: Verify the Schedule and Track Status",
+          "paragraphs": [
+            "Drag racing is outdoors and surface-sensitive. Rain, morning dew, track prep delays, and last-minute schedule changes happen regularly at regional facilities. Showing up to a locked gate is the fastest way to ruin a weekend trip.",
+            "Always confirm that a track is open and racing is still on before you drive out. Check verified operating statuses and recent track announcements on https://gulfsouthdrags.com/ and confirm the track's official Facebook page on race morning for gate opening times, weather updates, and any changes to entry fees or class order."
+          ]
+        },
+        {
+          "eyebrow": "Packing List",
+          "heading": "What to Bring for Your First Trip to the Drag Strip",
+          "paragraphs": [
+            "A drag strip is an outdoor motorsport venue with loud engines, open asphalt, and long race nights. Packing a few basics will keep you and your family comfortable from time trials through the final round:"
+          ],
+          "bullets": [
+            "Hearing protection (essential): Pack foam earplugs or over-ear earmuffs — especially for children. Even street-class and bracket cars get loud near the starting line, and open-header race cars can exceed safe sound levels.",
+            "Seating and weather layers: Most regional tracks have metal or concrete bleachers, so a stadium cushion or folding camp chair makes a long night far more comfortable. Bring sunscreen, sunglasses, and water for afternoon sessions, and a light jacket or hoodie once the Gulf Coast evening breeze drops.",
+            "Closed-toe shoes: You will walk across asphalt, gravel pit roads, and staging areas. Sneakers or work boots beat flip-flops every time.",
+            "Cash as backup: Many tracks accept cards at the front gate and concessions, but rural strips occasionally lose cell signal on busy race weekends. Carrying cash keeps you moving.",
+            "A small flashlight or charged phone: Helpful for walking back to the parking lot after late-night elimination rounds.",
+            "Check cooler rules first: Some tracks allow small personal coolers (usually no glass bottles) while others restrict outside food and drinks. Confirm the track's policy before packing."
+          ]
+        },
+        {
+          "eyebrow": "Gates, Pits & Test and Tune",
+          "heading": "Spectating vs. Running Your Own Car on Test & Tune Night",
+          "paragraphs": [
+            "Most first-time visitors come as spectators, paying a single gate admission that covers grandstand seating and pit access. Gate prices vary by track and event size — regular weekly bracket nights and Friday Test & Tune sessions are typically much less expensive than multi-day big-money bracket races.",
+            "If you want to try driving your own street car down the drag strip legally and safely, look for a track's Test & Tune night. You will pull through basic safety tech inspection (working seat belts, battery securely tied down, no fluid leaks, lug nuts intact, and a helmet if your car runs faster than the sanctioning body's cutoff), receive a car number on your window, and make solo or paired practice passes at your own pace. Always check your chosen track's current tech rules and helmet requirements before heading out."
+          ]
+        },
+        {
+          "eyebrow": "Starting Line Basics",
+          "heading": "How to Read the Christmas Tree",
+          "paragraphs": [
+            "The vertical tower of lights between the two lanes at the starting line is called the Christmas tree. Understanding the light sequence from top to bottom lets you follow every launch in real time:"
+          ],
+          "bullets": [
+            "Pre-Stage (top yellow bulbs): The driver has pulled within roughly seven inches of the starting line.",
+            "Stage (second yellow bulbs): Both front tires are squarely in the starting beam and the car is ready to race.",
+            "Countdown Ambers (three rows of yellow bulbs): On a Sportsman tree (common in bracket racing), the three ambers light sequentially top-to-bottom in half-second intervals. On a Pro tree (common in heads-up classes), all three ambers flash simultaneously before green.",
+            "Green Light: Go. Reaction time measures how quickly the driver leaves the starting line after the green light illuminates.",
+            "Red Light (bottom bulb): A foul start. Leaving the starting line even a thousandth of a second before the green light hands an automatic win to the other lane — unless both drivers foul, in which case the first offender loses."
+          ]
+        },
+        {
+          "eyebrow": "Understanding What You Are Watching",
+          "heading": "1/8-Mile vs. 1/4-Mile and How Bracket Racing Works",
+          "paragraphs": [
+            "Gulf South drag strips run two primary distances: 1/8-mile (660 feet) and 1/4-mile (1,320 feet). Several regional strips — including Holiday Raceway, I-22 Motorsports Park, Baileyton Goodtime Dragstrip, and Twin City Raceway — specialize in 1/8-mile racing, while facilities like Gulfport Dragway, Byram Dragway, No Problem Raceway Park, Swamp Bottom Dragstrip, Montgomery International Dragway, and Alabama International Dragway run 1/4-mile or both distances depending on the event.",
+            "One thing that surprises almost every first-time fan is watching a slower street car leave the starting line several seconds before a faster dragster. That is handicap bracket racing — the backbone of grassroots drag racing. Before each elimination round, every driver writes a predicted elapsed time (their dial-in) on the window. The timing system gives the slower car a head start equal to the difference between the two dial-ins, so if both drivers hit their exact numbers, they reach the finish line dead even.",
+            "There is one critical catch: running faster than your own dial-in is called breaking out and usually costs you the round. That makes bracket racing a test of reaction time, consistency, and finish-line judgment rather than just who spent the most money on an engine."
+          ]
+        },
+        {
+          "eyebrow": "Trackside Respect",
+          "heading": "Pit and Trackside Safety Etiquette",
+          "paragraphs": [
+            "Grassroots drag racing thrives on friendly, open-pit access, and a few simple habits keep everyone safe:"
+          ],
+          "bullets": [
+            "Yield to race cars and tow vehicles: Pit lanes and return roads stay busy. Race cars have limited visibility and loud exhausts — always step aside and keep children close.",
+            "Stay behind walls and fencing during runs: Never lean over concrete guardrails or cross restricted starting-line and staging-lane boundaries.",
+            "Respect active pit stalls: Most racers are happy to talk cars and answer questions between rounds, especially with curious kids, but wait if a crew is actively thrashing to make a call to the lanes — and always ask before touching a car.",
+            "Watch the scoreboard after each run: The big boards at the top end display elapsed time (ET) in seconds and trap speed in miles per hour, plus a win light in the winning lane."
+          ]
+        },
+        {
+          "eyebrow": "Plan Your First Night Out",
+          "heading": "Find a Verified Open Drag Strip Near You",
+          "paragraphs": [
+            "Whether you live near the Mississippi Gulf Coast, southern Louisiana, or central Alabama, there is likely an active grassroots drag strip within a couple of hours of home. Browse verified open facilities and upcoming weekend events in our regional track guides for Mississippi (https://gulfsouthdrags.com/drag-strips/mississippi/), Louisiana (https://gulfsouthdrags.com/drag-strips/louisiana/), and Alabama (https://gulfsouthdrags.com/drag-strips/alabama/).",
+            "Before you load up the family or hook up the trailer, check the latest Weekend Tow Report at https://gulfsouthdrags.com/tow-report/ to confirm who is actually racing this weekend. Gulf South Drags — Know before you tow."
+          ]
+        }
+      ],
+      "faqs": [
+        [
+          "What should I bring for my first time at a drag strip?",
+          "Bring hearing protection (foam plugs or over-ear muffs, especially for kids), closed-toe shoes, a folding camp chair or stadium cushion, water and sunscreen for daytime events, a light jacket for evening breezes, cash as backup, and a small flashlight for walking back to parking after night rounds."
+        ],
+        [
+          "Do you need hearing protection at a drag strip?",
+          "Yes. Hearing protection is strongly recommended for every spectator and essential for children. Open-header dragsters, bracket cars, and Pro Mods produce high decibel levels near the starting line and grandstands."
+        ],
+        [
+          "Can spectators walk through the pits at a drag strip?",
+          "At most grassroots drag strips across Mississippi, Louisiana, and Alabama, general spectator admission includes open pit access. Always yield to moving race cars and tow vehicles, stay out of restricted staging areas, and ask before touching any car."
+        ],
+        [
+          "How does the drag racing Christmas tree work?",
+          "The Christmas tree displays Pre-Stage (top yellow bulbs, about 7 inches from the line), Stage (second yellow bulbs, car locked in), three countdown amber rows, Green (go), and Red (foul start for leaving before green). Bracket classes typically use a sequential 0.5-second Sportsman countdown while heads-up classes use a simultaneous Pro tree."
+        ],
+        [
+          "What is the difference between 1/8-mile and 1/4-mile drag racing?",
+          "A 1/8-mile drag race covers 660 feet and focuses heavily on starting-line launch and mid-track acceleration, while a 1/4-mile drag race covers 1,320 feet and reaches higher top speeds. Both distances are widely run across Gulf South tracks."
+        ],
+        [
+          "Can I bring my own street car to race on Test and Tune night?",
+          "Yes. Most open drag strips host Test and Tune nights where licensed drivers can make legal, timed passes in a street car after passing basic safety tech inspection (working seat belts, battery tied down, no fluid leaks, lug nuts intact, and a helmet if required for your car's speed). Confirm current tech rules and fees with the track before going."
+        ]
+      ],
+      "related_event_slug": null,
+      "related_track_slug": null,
+      "sources": [
+        {
+          "label": "Gulf South Drags — Verified Mississippi Drag Strips",
+          "url": "https://gulfsouthdrags.com/drag-strips/mississippi/"
+        },
+        {
+          "label": "Gulf South Drags — Verified Louisiana Drag Strips",
+          "url": "https://gulfsouthdrags.com/drag-strips/louisiana/"
+        },
+        {
+          "label": "Gulf South Drags — Verified Alabama Drag Strips",
+          "url": "https://gulfsouthdrags.com/drag-strips/alabama/"
+        }
+      ],
+      "sources_note": "Track operating statuses, distances, and regional listings are verified against the Gulf South Drags track database. Always confirm gate fees, cooler rules, and tech inspection requirements directly with the host track before traveling.",
+      "correction": null,
+      "recheck_note": null
     }
   ]
 }

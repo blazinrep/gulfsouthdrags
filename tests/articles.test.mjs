@@ -236,3 +236,26 @@ test('7. Real Jr Dragster article: exact copy, SEO, homepage, news index, source
   }
   assert.ok(read(dir,'sitemap.xml').includes(`/news/${PLACEHOLDER_SLUG}/`));
 });
+
+test('8. First Time at the Drag Strip (Racing 101): SEO, FAQPage AEO schema, OG 1200x630 JPG, state hubs, llms.txt', () => {
+  const dir = makeTempRepo();
+  const r = run(dir);
+  assert.equal(r.ok, true, r.stdout + (r.stderr || ''));
+  assert.match(r.stdout, /PREFLIGHT: PASS/);
+  const slug = 'first-time-at-the-drag-strip';
+  const html = read(dir, `news/${slug}/index.html`);
+  assert.match(html, /<title>First Time at the Drag Strip: What to Bring, Expect &amp; Know \| Gulf South Drags<\/title>/);
+  assert.match(html, /"@type":"Article"/);
+  assert.match(html, /"articleSection":"Racing 101"/);
+  assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /How does the drag racing Christmas tree work\?/);
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.match(html, /racing-101-first-time-drag-strip-og\.jpg/);
+  assert.match(html, /Illustrative motorsport artwork/);
+  assert.match(html, /href="\/drag-strips\/mississippi\/"/);
+  assert.match(html, /href="\/drag-strips\/louisiana\/"/);
+  assert.match(html, /href="\/drag-strips\/alabama\/"/);
+  assert.ok(read(dir, 'news/index.html').includes(`/news/${slug}/`));
+  assert.ok(read(dir, 'sitemap.xml').includes(`/news/${slug}/`));
+  assert.ok(read(dir, 'llms.txt').includes(`/news/${slug}/`));
+});
