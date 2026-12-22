@@ -1,35 +1,100 @@
 {
-  "_comment": "Race Spotlight editorial features. An article with published=false is excluded from the build, sitemap, llms.txt, homepage slot, and event/track backlinks entirely. Publishing requires verified title, dek, date, checked, and body sections \u2014 build.py fails closed otherwise. homepage_article.slug features one PUBLISHED story on the homepage until the optional expiry date; null = slot off.",
+  "_comment": "Data-driven editorial articles at /news/<slug>/. Categories: Race Spotlight, Driver Spotlight, Track Spotlight, Racing 101. published=false excluded everywhere. homepage_article.slug features one published story.",
   "homepage_article": {
-    "slug": null,
+    "slug": "gulfport-junior-dragster-christmas-on-the-coast-2026-results",
     "expires": null
   },
   "articles": [
     {
-      "slug": "gulfport-jr-dragster-christmas-on-the-coast-2026",
-      "published": false,
-      "_editorial_note": "UNPUBLISHED PLACEHOLDER \u2014 framework only. The exact approved editorial package (title/dek/body/SEO meta) was not supplied with this change, so no article content is included here and nothing renders. Insert the verified package, set date/checked, then flip published to true and set homepage_article.slug to feature it. Name spelling verified 2026-12-22 via DragCoverage: Julianna Gersten (not Gerston); $37,000 Caheely Performance main event, Sunday Dec 20, 2026, Gulfport Dragway. Minor athlete: names/photos/quotes need permission care before publishing; hero photo needs rights/credit verification or the branded text hero renders instead.",
-      "title": "",
-      "dek": "",
-      "date": null,
-      "checked": null,
+      "slug": "gulfport-junior-dragster-christmas-on-the-coast-2026-results",
+      "published": true,
+      "category": "Race Spotlight",
+      "title": "The Next Generation of Drag Racing Shines on the Mississippi Gulf Coast",
+      "dek": "Two young competitors capture $47,000 in reported victories during Junior Dragster Christmas on the Coast at Gulfport Dragway.",
+      "seo_title": "Gulfport Junior Dragster Racing: Two Young Racers Win $47,000",
+      "meta_description": "Two young Junior Dragster racers capture $47,000 in reported victories at Gulfport Dragway's 2026 Christmas on the Coast event.",
+      "date": "2026-12-22",
+      "checked": "2026-12-22",
       "author": "",
       "hero": {
-        "image": null,
-        "alt": "",
+        "image": "/assets/race-spotlight-jr-dragster-og.svg",
+        "alt": "GSD Race Spotlight: $47,000 in reported Junior Dragster victories at Gulfport Dragway — Julianna Gersten and Alexa Berlett",
         "credit": "",
         "width": 1200,
         "height": 630
       },
-      "sections": [],
+      "sections": [
+        {
+          "heading": "",
+          "paragraphs": [
+            "You don't have to be old enough to have a driver's license to make a name for yourself in motorsports.",
+            "This past weekend at Gulfport Dragway, two young competitors demonstrated exactly that.",
+            "The fifth annual BTE King of the Coast Jr. Dragster Christmas on the Coast, presented by David McMurtry Engines, brought young racers and their families to the Mississippi Gulf Coast for five days of competition, December 17–21.",
+            "Among the weekend's standout performances were two young ladies whose accomplishments deserve recognition well beyond the racing community."
+          ]
+        },
+        {
+          "heading": "Six Months Behind the Wheel",
+          "paragraphs": [
+            "According to reporting by DragCoverage, 10-year-old Julianna Gersten had been competing in Junior Dragsters for just six months when she won Sunday night's Caheely Performance main event.",
+            "Gersten defeated Calvin Weaver in the final, earning a reported $37,000 winner's payout.",
+            "Originally advertised at $20,000 to win, the event ultimately delivered a significantly larger payout. Event organizers described it as the highest-paying race in Junior Dragster history.",
+            "For a young competitor still in her first year of racing, it was a remarkable accomplishment."
+          ]
+        },
+        {
+          "heading": "Thirteen Consecutive Wins",
+          "paragraphs": [
+            "Alexa Berlett of Illinois took a different path to the winner's circle.",
+            "Berlett earned her place in the Right Trailers $10,000 Invitational, presented by DragChamp, by winning the preliminary Race Your Way In competition.",
+            "She then continued her winning streak through the Invitational, recording 13 consecutive round victories across the two competitions.",
+            "According to published event coverage, Berlett became the first Race Your Way In qualifier to go on to win the Invitational."
+          ]
+        },
+        {
+          "heading": "A National Field on the Mississippi Gulf Coast",
+          "paragraphs": [
+            "The King of the Coast Bracket Racing Series announced an Invitational roster featuring 64 competitors representing 19 states.",
+            "That geographic reach demonstrates the ability of regional racing facilities to attract interest well beyond their immediate communities.",
+            "For Gulf Coast residents, it's also a reminder that compelling motorsports competition is taking place close to home."
+          ]
+        },
+        {
+          "heading": "What Is Junior Dragster Racing?",
+          "paragraphs": [
+            "For those unfamiliar with the sport, Junior Dragsters are scaled-down race cars that allow young competitors to develop their driving skills in an organized motorsports environment.",
+            "In bracket racing, winning isn't simply about having the fastest car. Drivers must combine precise reaction times with consistent performance while staying within the rules of their competition.",
+            "It's a sport that rewards concentration, discipline, practice and composure under pressure.",
+            "Behind the drivers are families, crews, track personnel, promoters and sponsors who help make these opportunities possible."
+          ]
+        },
+        {
+          "heading": "Supporting the Future of Grassroots Racing",
+          "paragraphs": [
+            "The accomplishments of Gersten and Berlett represent more than two impressive paydays. They offer a glimpse into the next generation of motorsports and the opportunities available through grassroots racing.",
+            "Congratulations to both competitors, their families and everyone who helped make Christmas on the Coast possible.",
+            "If you've never experienced drag racing in person, consider visiting one of our regional tracks. You might discover an exciting sport and a welcoming community closer to home than you realized.",
+            "Gulf South Drags — Connecting racers, fans and the tracks that keep grassroots drag racing alive."
+          ]
+        }
+      ],
       "related_event_slug": "gulfport-koc-jr-dragster-christmas-on-the-coast-2026",
       "related_track_slug": "gulfport-dragway",
       "sources": [
         {
-          "label": "DragCoverage \u2014 10-Year-Old Racing Just Six Months Wins $37,000 in Largest Jr. Dragster Payout Ever",
+          "label": "DragCoverage — Julianna Gersten's $37,000 victory",
           "url": "https://dragcoverage.com/10-year-old-racing-just-six-months-wins-37000-in-largest-jr-dragster-payout-ever/"
+        },
+        {
+          "label": "DragCoverage — Alexa Berlett's $10,000 Invitational victory",
+          "url": "https://dragcoverage.com/the-girls-keep-dominating-alexa-berlett-wins-10000-jr-dragster-invitational/"
+        },
+        {
+          "label": "BTE King of the Coast Bracket Racing Series",
+          "url": "https://kocbracketseries.com/"
         }
       ],
+      "sources_note": "Reported payouts and historical distinctions are attributed to published race coverage and event organizers.",
       "correction": null,
       "recheck_note": null
     }

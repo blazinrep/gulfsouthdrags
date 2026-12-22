@@ -443,10 +443,10 @@ def check_output(root, data, rep):
     inactive_sponsors = sp_state["pending"] + sp_state["expired"]
     published_articles = data.get("articles", {}).get("published", [])
     unpublished_articles = data.get("articles", {}).get("unpublished", [])
-    news_archive = len(published_articles) >= 3
+    news_archive = len(published_articles) >= 1
     n_expected = (9 + len(active_sponsors) + len(data["reports"]) + len(data["tracks"])
                   + len(data["events"]) + len(data["series"])
-                  + len(published_articles) + (1 if news_archive else 0))  # 9 base + sponsor profiles + reports + tracks + events + series + published articles (+ /news/ archive at >=3)
+                  + len(published_articles) + (1 if news_archive else 0))  # 9 base + sponsor profiles + reports + tracks + events + series + published articles (+ /news/ index at >=1)
     expected_urls = {"/", "/drag-strips/mississippi/", "/drag-strips/alabama/",
                      "/drag-strips/louisiana/", "/partners/", "/privacy/",
                      "/tow-report/", "/winners-circle/"}
@@ -480,9 +480,8 @@ def check_output(root, data, rep):
         unexpected = os.path.join(out, "news", slug, "index.html")
         if os.path.isfile(unexpected):
             rep.err(f"unpublished article page should not exist: /news/{slug}/")
-    if unpublished_articles and not news_archive:
-        if os.path.isfile(os.path.join(out, "news", "index.html")):
-            rep.err("/news/ archive should not exist below 3 published articles")
+    if not published_articles and os.path.isfile(os.path.join(out, "news", "index.html")):
+        rep.err("/news/ index should not exist with no published articles")
     for slug in inactive_sponsors:
         unexpected = os.path.join(out, "partners", slug, "index.html")
         if os.path.isfile(unexpected):

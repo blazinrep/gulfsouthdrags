@@ -595,6 +595,7 @@ def head(
         else ""
     )
     blocks = "".join(jsonld(s) for s in schemas if s)
+    news_link = '<a href="/news/">News</a>\n' if any(a.get("published") for a in globals().get("ARTICLES", [])) else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -629,7 +630,7 @@ def head(
 <a class="wordmark" href="/">{TREE_SVG}<span class="wm-text">Gulf South<em>Drags</em></span></a>
 <nav class="topnav">
 <a href="/#race-next">Race next</a>
-<a href="/tow-report/">Tow report</a>
+{news_link}<a href="/tow-report/">Tow report</a>
 <a href="/winners-circle/">Winners</a>
 <a href="/#tracks">Tracks</a>
 <a href="/#intel">Racer intel</a>
@@ -2630,10 +2631,10 @@ def build_tow_report(r, events_by_slug):
 # datePublished, nothing to index. Flipping an article to published requires
 # verified title/dek/date/checked/body sections (load_articles raises
 # otherwise), so an unfinished placeholder can never ship by accident.
-# Archive /news/ is built only once >= 3 stories are published.
+# /news/ index builds once >= 1 story is published; no empty category pages.
 ARTICLES = []
 ARTICLE_HOMEPAGE = {"slug": None, "expires": None}
-NEWS_ARCHIVE_MIN = 3
+NEWS_ARCHIVE_MIN = 1
 _ARTICLE_SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
@@ -2663,6 +2664,8 @@ def load_articles():
                     raise ValueError(
                         f"article {slug} is published but missing {key} — "
                         "unverified/incomplete stories stay unpublished")
+            if f.get("category") not in ("Race Spotlight", "Driver Spotlight", "Track Spotlight", "Racing 101"):
+                raise ValueError(f"article {slug}: invalid category {f.get('category')!r}")
             _parse_iso_date(f["date"], f"article {slug} date")
             _parse_iso_date(f["checked"], f"article {slug} checked")
             sections = f.get("sections") or []
@@ -2712,7 +2715,7 @@ def _article_text_hero(f):
     """Branded CSS/SVG text hero used when no verified photo is supplied.
     Text-only by design: no invented imagery, no unlicensed photo."""
     return f'''<div class="feature-text-hero" role="img" aria-label="{e(f.get("title", ""))} — Gulf South Drags Race Spotlight">
-<span class="feature-text-hero-kicker">Race Spotlight</span>
+<span class="feature-text-hero-kicker">{e(f.get("category") or "Race Spotlight")}</span>
 <span class="feature-text-hero-brand">Gulf South<em>Drags</em></span>
 <span class="feature-text-hero-rule" aria-hidden="true"></span>
 <span class="feature-text-hero-tag">Know before you tow</span>
@@ -2729,7 +2732,7 @@ def _article_card(f):
     return f'''<a class="feature-card" href="{article_url(f)}">
 {media}
 <span class="feature-card-body">
-<span class="tow-report-kicker">Race Spotlight</span>
+<span class="tow-report-kicker">{e(f.get("category") or "Race Spotlight")}</span>
 <strong>{e(f["title"])}</strong>
 <span>{e(f["dek"])}</span>
 <small>{nice_date(f["date"])}</small>
@@ -2890,8 +2893,9 @@ def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
             f'<li><a href="{e(s["url"])}" rel="noopener noreferrer">{e(s.get("label") or s["url"])}</a></li>'
             if s.get("url") else f'<li>{e(s.get("label", ""))}</li>'
             for s in sources)
-        sources_html = (f'<section class="section prose feature-sources"><h2>Sources</h2>'
-                        f'<p>Checked against these sources on {nice_date(f["checked"])}.</p><ul>{items}</ul></section>\n')
+        note = f.get("sources_note") or ""
+        sources_html = (f'<section class="section prose feature-sources"><h2>Reporting Sources</h2>'
+                        f'<ul>{items}</ul>' + (f'<p>{e(note)}</p>' if note else '') + '</section>\n')
 
     correction = f.get("correction")
     correction_html = ""
@@ -2942,29 +2946,29 @@ def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": f["title"],
-        "description": f["dek"],
+        "description": f.get("meta_description") or f["dek"],
         "datePublished": f["date"],
         "dateModified": f["checked"],
         "author": author,
         "publisher": {"@type": "Organization", "name": SITE["name"]},
         "image": og_image,
         "mainEntityOfPage": base + article_url(f),
-        "articleSection": "Race Spotlight",
+        "articleSection": f.get("category") or "Race Spotlight",
         **({"about": about} if about else {}),
     }
     crumbs_items = [("Gulf South Drags", "/")]
     if has_archive:
-        crumbs_items.append(("Race Spotlight", "/news/"))
+        crumbs_items.append(("News", "/news/"))
     crumbs_items.append((f["title"], article_url(f)))
     bc = crumbs(crumbs_items)
     back_href = "/news/" if has_archive else "/"
-    back_label = "Race Spotlight" if has_archive else "Gulf South Drags"
+    back_label = "News" if has_archive else "Gulf South Drags"
     byline = f'By {e(author_name)} &middot; ' if author_name else ""
 
     return head(
-        f'{f["title"]} — {SITE["name"]}',
-        f["dek"], article_url(f), [article, bc], f["checked"],
-        og_type="article", og_title=f'{f["title"]} — {SITE["name"]}',
+        f.get("seo_title") or f'{f["title"]} — {SITE["name"]}',
+        f.get("meta_description") or f["dek"], article_url(f), [article, bc], f["checked"],
+        og_type="article", og_title=f.get("seo_title") or f'{f["title"]} — {SITE["name"]}',
         og_image=og_image, og_image_alt=og_alt,
         og_image_width=og_w, og_image_height=og_h,
         published_time=f["date"],
@@ -2974,7 +2978,7 @@ def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
 <section class="tow-web-hero feature-hero-block">
 {hero_html}
 <div class="tow-web-hero-copy">
-<span class="tow-report-kicker">Race Spotlight</span>
+<span class="tow-report-kicker">GSD {e(f.get("category") or "Race Spotlight")} | {nice_date(f["date"])}</span>
 <h1>{e(f["title"])}</h1>
 <p>{e(f["dek"])}</p>
 <p class="tow-report-meta">{byline}Published {nice_date(f["date"])} &middot; Checked {nice_date(f["checked"])}</p>
@@ -2991,29 +2995,29 @@ def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
 
 
 def build_news_index(features):
-    """Race Spotlight archive — built only at >= NEWS_ARCHIVE_MIN stories."""
+    """Racing News index — built once >= NEWS_ARCHIVE_MIN stories."""
     base = f'https://{SITE["domain"]}'
     cards = "".join(_article_card(f) for f in features)
     collection = {
         "@context": "https://schema.org", "@type": "CollectionPage",
-        "name": "Race Spotlight",
+        "name": "Racing News",
         "url": f"{base}/news/",
         "description": "Verified Gulf South drag racing stories: the racers, tracks and weekends behind the results.",
     }
     return head(
-        "Race Spotlight — Gulf South Drags",
+        "Racing News — Gulf South Drags",
         "Verified Gulf South drag racing stories: the racers, tracks and weekends behind the results.",
         "/news/", [collection], SITE["last_checked"],
         og_image=f"{base}/assets/gulfsouthdrags-homepage-banner.png",
-        og_image_alt="Gulf South Drags — Race Spotlight",
+        og_image_alt="Gulf South Drags — Racing News",
         og_image_width=2032, og_image_height=774,
     ) + f"""
 <main class="wrap tow-archive-page">
 <a class="back" href="/">&larr; Gulf South Drags</a>
 <section class="tow-web-hero tow-web-hero-archive">
 <div class="tow-web-hero-copy">
-<span class="tow-report-kicker">Race Spotlight</span>
-<h1>Race Spotlight</h1>
+<span class="tow-report-kicker">Gulf South Drags</span>
+<h1>Racing News</h1>
 <p>The story behind the results — verified, sourced, and checked before it goes up.</p>
 </div>
 </section>

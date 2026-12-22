@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const OFFICIAL_REVMIND_URL =
   'https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&utm_medium=sponsorship&utm_campaign=revmind_founding_partner&utm_content=partner_link&selling_plan=1245478961&variant=40914412044337';
-const PLACEHOLDER_SLUG = 'gulfport-jr-dragster-christmas-on-the-coast-2026';
+const PLACEHOLDER_SLUG = 'gulfport-junior-dragster-christmas-on-the-coast-2026-results';
 
 function makeTempRepo(articlesOverride = null) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsd-articles-test-'));
@@ -44,7 +44,7 @@ function exists(dir, rel) { return fs.existsSync(path.join(dir, 'site', rel)); }
 
 function testArticle(slug, overrides = {}) {
   return {
-    slug, published: true,
+    slug, published: true, category: 'Race Spotlight',
     title: `Test story ${slug}`, dek: 'A test dek for framework verification.',
     date: '2026-12-22', checked: '2026-12-22', author: '',
     hero: { image: null, alt: '', credit: '', width: 1200, height: 630 },
@@ -57,8 +57,9 @@ function testArticle(slug, overrides = {}) {
   };
 }
 
-test('1. Unpublished placeholder is excluded from build, sitemap, llms, homepage, and Gulfport backlinks', () => {
-  const dir = makeTempRepo();
+test('1. Unpublished article is excluded from build, sitemap, llms, homepage, and Gulfport backlinks', () => {
+  const dir = makeTempRepo({ homepage_article: { slug: PLACEHOLDER_SLUG, expires: null },
+    articles: [testArticle(PLACEHOLDER_SLUG, { published: false })] });
   const r = run(dir);
   assert.equal(r.ok, true, r.stdout + (r.stderr || ''));
   assert.match(r.stdout, /PREFLIGHT: PASS/);
@@ -114,13 +115,14 @@ test('2. Published article renders Article schema, OG dims, share, RevMind utm.a
   assert.ok(home.indexOf('id="tow-report-top"') < home.indexOf('id="featured-story"'));
   assert.ok(home.indexOf('id="featured-story"') < home.indexOf('id="race-next"'));
   assert.match(home, /property="og:image:width" content="2032"/);
-  // Sitemap + llms include it; no archive below 3 stories
+  // Sitemap + llms include it; /news/ index builds at 1 story
   assert.ok(read(dir, 'sitemap.xml').includes('/news/test-story/'));
   assert.ok(read(dir, 'llms.txt').includes('/news/test-story/'));
-  assert.equal(exists(dir, 'news/index.html'), false);
+  assert.equal(exists(dir, 'news/index.html'), true);
+  assert.ok(read(dir, 'index.html').includes('href="/news/"'), 'News nav link');
 });
 
-test('3. Homepage slot respects expiry and unpublished slug; archive builds at 3 published', () => {
+test('3. Homepage slot respects expiry; archive builds at 1 published', () => {
   const expired = makeTempRepo({
     homepage_article: { slug: 'test-story', expires: '2026-12-21' },
     articles: [testArticle('test-story')],
@@ -206,4 +208,31 @@ test('6. sponsors.json utm.article is the exact official RevMind URL (no invente
   const utm = sponsors.sponsors[0].utm;
   assert.equal(utm.article, OFFICIAL_REVMIND_URL);
   assert.equal(utm.article, utm.tow_report_web);
+});
+
+test('7. Real Jr Dragster article: exact copy, SEO, homepage, news index, sources, OG', () => {
+  const dir = makeTempRepo();
+  const r = run(dir);
+  assert.equal(r.ok, true, r.stdout + (r.stderr || ''));
+  assert.match(r.stdout, /PREFLIGHT: PASS/);
+  const html = read(dir, `news/${PLACEHOLDER_SLUG}/index.html`);
+  assert.match(html, /<title>Gulfport Junior Dragster Racing: Two Young Racers Win \$47,000<\/title>/);
+  assert.match(html, /name="description" content="Two young Junior Dragster racers capture \$47,000/);
+  assert.match(html, /The Next Generation of Drag Racing Shines on the Mississippi Gulf Coast/);
+  assert.match(html, /Julianna Gersten/); assert.match(html, /Alexa Berlett/);
+  assert.match(html, /13 consecutive round victories/);
+  assert.match(html, /Reporting Sources/);
+  assert.ok(html.includes('https://dragcoverage.com/the-girls-keep-dominating-alexa-berlett-wins-10000-jr-dragster-invitational/'));
+  assert.ok(html.includes('https://kocbracketseries.com/'));
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.match(html, /race-spotlight-jr-dragster-og\.svg/);
+  assert.match(html, /data-placement="article-gulfport-junior-dragster/);
+  assert.equal(exists(dir, 'news/index.html'), true);
+  const home = read(dir, 'index.html');
+  assert.ok(home.includes('id="featured-story"'));
+  assert.ok(home.includes(`/news/${PLACEHOLDER_SLUG}/`));
+  for (const rel of ['events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/index.html','tracks/gulfport-dragway/index.html']) {
+    assert.ok(read(dir, rel).includes(`/news/${PLACEHOLDER_SLUG}/`), rel);
+  }
+  assert.ok(read(dir,'sitemap.xml').includes(`/news/${PLACEHOLDER_SLUG}/`));
 });
