@@ -1810,8 +1810,9 @@ the closest confirmed operating choices in our current directory are {nearby_ans
         + ".</p></section>")
 
     return head(
-        f"{name} Drag Strips — Schedules, Results & Track Status",
-        desc,
+        (f"{name} Drag Strips | Race Schedules & Track Status" if state in ("MS", "AL")
+         else f"{name} Drag Strips — Schedules, Results & Track Status"),
+        (f"Find {len(open_tracks)} open drag strips in {name}. Check race dates, track status and directions before you tow." if state in ("MS", "AL") else desc),
         f"/drag-strips/{slug}/",
         [itemlist, bc, faq_schema],
         SITE["last_checked"],
@@ -1865,6 +1866,7 @@ showing what we know, what we do not know and when we last checked it.</p>
 
 
 def build_track(t, events):
+    focus = t["slug"] in ("swamp-bottom-dragstrip", "no-problem-raceway", "gulfport-dragway")
     facts = [
         ("Track length", t["length"]),
         ("Surface", t["surface"]),
@@ -1984,8 +1986,8 @@ def build_track(t, events):
     bc = crumbs([("Tracks", "/"), (t["name"], f'/tracks/{t["slug"]}/')])
 
     return head(
-        t.get("meta_title") or f'{t["name"]} — {t["city"]}, {t["state"]} drag strip',
-        t.get("meta_description") or answer[:155], f'/tracks/{t["slug"]}/',
+        (f'{t["name"]} Schedule & Track Info' if focus else None) or t.get("meta_title") or f'{t["name"]} — {t["city"]}, {t["state"]} drag strip',
+        (f'Check the race schedule for {t["name"]} in {t["city"]}, {t["state"]}. Find the track address, surface and race days before you tow.' if focus else None) or t.get("meta_description") or answer[:155], f'/tracks/{t["slug"]}/',
         [track_schema(t), bc, faq_schema], t["verified"],
     ) + f"""
 <main class="wrap">
@@ -2012,6 +2014,9 @@ def build_track(t, events):
 </section>
 </main>
 """ + FOOT
+
+
+JR_RESULTS_LINK = '<p><a href="/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/">Read the Gulfport Jr. Dragster race results spotlight &rarr;</a></p>'
 
 
 def build_event(x, tracks, results=None):
@@ -2064,6 +2069,8 @@ def build_event(x, tracks, results=None):
     ev_schema = {
         "@context": "https://schema.org", "@type": "SportsEvent",
         "name": x["name"],
+        **({"image": [base + "/assets/race-spotlight-jr-dragster-og.jpg"]}
+           if x["slug"] == "gulfport-koc-jr-dragster-christmas-on-the-coast-2026" else {}),
         "startDate": x["start_iso"], "endDate": x.get("end_iso", x["start_iso"]),
         **({"eventStatus": event_status} if event_status else {}),
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
@@ -2146,6 +2153,7 @@ def build_event(x, tracks, results=None):
 <a class="back" href="/">&larr; All tracks</a>
 <div class="track-head">
 <h1>{e(x['name'])}</h1>
+{JR_RESULTS_LINK if x["slug"] in ("gulfport-koc-jr-dragster-christmas-on-the-coast-2026", "bte-king-of-the-coast") else ""}
 <p class="track-where">{e(x['track_name'])} &mdash; {e(x['city'])}, {e(x['state'])}<br>
 <time datetime="{x['start_iso']}">{e(x['dates'])}</time></p>
 </div>
@@ -2211,6 +2219,7 @@ def build_series(x, tracks):
 <a class="back" href="/">&larr; All tracks</a>
 <div class="track-head">
 <h1>{e(x['name'])}</h1>
+{JR_RESULTS_LINK if x["slug"] in ("gulfport-koc-jr-dragster-christmas-on-the-coast-2026", "bte-king-of-the-coast") else ""}
 <p class="track-where">{e(x['region'])}</p>
 </div>
 <p class="answer">{e(x['answer'])}</p>
