@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script>
+/* Consent-gated Google tags — Basic Consent Mode.
+   Analytics and advertising consent are respected SEPARATELY:
+   - Google Analytics (gtag.js + GA config) loads when the analytics
+     purpose (analyticsStorage) is allowed, even if advertising is denied.
+   - The AdSense tag loads when the advertising purposes (adStorage,
+     adUserData, adPersonalization) are all allowed, even if analytics
+     is denied.
+   A purpose is allowed when its consent-mode value is GRANTED,
+   NOT_APPLICABLE (EU regulations do not apply to this visitor, e.g. a
+   US visitor — no consent message is shown and the tags load without
+   waiting for a decision), or NOT_CONFIGURED. DENIED or UNKNOWN blocks
+   that purpose's tags. No Google tag loads before Funding Choices
+   reports consent-mode data. Do NOT rely on gtag consent defaults set
+   to 'denied' — the tags are not loaded at all until consent is
+   confirmed for that purpose. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var analyticsLoaded = false;
+  var adsLoaded = false;
+  function purposeAllowed(v) {
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    return v === E.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED;
+  }
+  function consentValues() {
+    try { return window.googlefc.getGoogleConsentModeValues(); } catch (e) { return null; }
+  }
+  function adsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.adStoragePurposeConsentStatus) &&
+           purposeAllowed(s.adUserDataPurposeConsentStatus) &&
+           purposeAllowed(s.adPersonalizationPurposeConsentStatus);
+  }
+  function analyticsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.analyticsStoragePurposeConsentStatus);
+  }
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    var s = consentValues();
+    var adsOk = adsAllowed(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': adsOk ? 'granted' : 'denied',
+      'ad_user_data': adsOk ? 'granted' : 'denied',
+      'ad_personalization': adsOk ? 'granted' : 'denied',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+    try { window.dispatchEvent(new Event('gsd:analytics-ready')); } catch (e) { /* ignore */ }
+  }
+  function loadAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function evaluateAndLoad() {
+    var s = consentValues();
+    if (!s) return;
+    if (analyticsAllowed(s)) loadAnalytics();
+    if (adsAllowed(s)) loadAds();
+  }
+  function deleteCookiesMatching(re) {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (re.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  /* Analytics cookies: _ga, _ga_<container>, _gid, _gat. The pattern
+     deliberately excludes _gac* / _gcl* (advertising click cookies). */
+  var ANALYTICS_COOKIE_RE = /^(_ga$|_ga_|_gid|_gat)/;
+  /* Advertising cookies: _gac*, _gcl*, __gads, __gpi, __eoi. */
+  var AD_COOKIE_RE = /^(_gac|_gcl|__gads|__gpi|__eoi)/;
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try { evaluateAndLoad(); } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        var s = consentValues();
+        if (!s) return;
+        var needReload = false;
+        if (analyticsLoaded && !analyticsAllowed(s)) {
+          deleteCookiesMatching(ANALYTICS_COOKIE_RE);
+          needReload = true;
+        }
+        if (adsLoaded && !adsAllowed(s)) {
+          deleteCookiesMatching(AD_COOKIE_RE);
+          needReload = true;
+        }
+        if (needReload) {
+          /* Reload so the page runs with only the still-allowed tags. */
+          window.location.reload();
+        } else {
+          /* No withdrawal — a purpose may have been newly granted. */
+          try { evaluateAndLoad(); } catch (e) { /* ignore */ }
+        }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gulfport Junior Dragster Racing: Two Young Racers Win $47,000</title>
+<meta name="description" content="Two young Junior Dragster racers capture $47,000 in reported victories at Gulfport Dragway&#x27;s 2026 Christmas on the Coast event.">
+<link rel="canonical" href="https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Gulf South Drags">
+<meta property="og:title" content="Gulfport Junior Dragster Racing: Two Young Racers Win $47,000">
+<meta property="og:description" content="Two young Junior Dragster racers capture $47,000 in reported victories at Gulfport Dragway&#x27;s 2026 Christmas on the Coast event.">
+<meta property="og:url" content="https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://gulfsouthdrags.com/assets/race-spotlight-jr-dragster-og.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GSD Race Spotlight: $47,000 in reported Junior Dragster victories at Gulfport Dragway — Julianna Gersten and Alexa Berlett">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gulfport Junior Dragster Racing: Two Young Racers Win $47,000">
+<meta name="twitter:description" content="Two young Junior Dragster racers capture $47,000 in reported victories at Gulfport Dragway&#x27;s 2026 Christmas on the Coast event.">
+<meta name="twitter:image" content="https://gulfsouthdrags.com/assets/race-spotlight-jr-dragster-og.svg">
+<meta name="twitter:image:alt" content="GSD Race Spotlight: $47,000 in reported Junior Dragster victories at Gulfport Dragway — Julianna Gersten and Alexa Berlett">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Gulf South Drags">
+<meta property="article:published_time" content="2026-12-22">
+<meta property="article:modified_time" content="2026-12-22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261222-race-spotlight-v1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Crect width='26' height='64' fill='%2314181c'/%3E%3Ccircle cx='6' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='13' cy='26' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='40' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14181c">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The Next Generation of Drag Racing Shines on the Mississippi Gulf Coast","description":"Two young Junior Dragster racers capture $47,000 in reported victories at Gulfport Dragway's 2026 Christmas on the Coast event.","datePublished":"2026-12-22","dateModified":"2026-12-22","author":{"@type":"Organization","name":"Gulf South Drags"},"publisher":{"@type":"Organization","name":"Gulf South Drags"},"image":"https://gulfsouthdrags.com/assets/race-spotlight-jr-dragster-og.svg","mainEntityOfPage":"https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/","articleSection":"Race Spotlight","about":[{"@type":"SportsEvent","name":"5th Annual BTE King of the Coast Jr. Dragster Christmas on the Coast","url":"https://gulfsouthdrags.com/events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/"},{"@type":"SportsActivityLocation","name":"Gulfport Dragway","url":"https://gulfsouthdrags.com/tracks/gulfport-dragway/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gulf South Drags","item":"https://gulfsouthdrags.com/"},{"@type":"ListItem","position":2,"name":"News","item":"https://gulfsouthdrags.com/news/"},{"@type":"ListItem","position":3,"name":"The Next Generation of Drag Racing Shines on the Mississippi Gulf Coast","item":"https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/"}]}</script>
+</head>
+<body>
+<header class="masthead wrap">
+<a class="wordmark" href="/"><svg class="tree" viewBox="0 0 26 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect x="10" y="0" width="6" height="64" rx="1" fill="#0d1114"/>
+<circle cx="6" cy="6" r="3.4" fill="#ffc94f"/><circle cx="20" cy="6" r="3.4" fill="#ffc94f"/>
+<circle cx="6" cy="15" r="3.4" fill="#ffc94f"/><circle cx="20" cy="15" r="3.4" fill="#ffc94f"/>
+<circle cx="13" cy="26" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="37" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="48" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="59" r="4.9" fill="#3ceb72"/>
+</svg><span class="wm-text">Gulf South<em>Drags</em></span></a>
+<nav class="topnav">
+<a href="/#race-next">Race next</a>
+<a href="/news/">News</a>
+<a href="/tow-report/">Tow report</a>
+<a href="/winners-circle/">Winners</a>
+<a href="/#tracks">Tracks</a>
+<a href="/#intel">Racer intel</a>
+<a href="/#series-list">Series</a>
+</nav>
+<span class="stamp">Checked <time datetime="2026-12-12">12 December 2026</time></span>
+</header>
+
+<main class="wrap tow-report-page feature-page">
+<a class="back" href="/news/">&larr; News</a>
+<section class="tow-web-hero feature-hero-block">
+<figure class="feature-hero"><img src="/assets/race-spotlight-jr-dragster-og.svg" width="1200" height="630" alt="GSD Race Spotlight: $47,000 in reported Junior Dragster victories at Gulfport Dragway — Julianna Gersten and Alexa Berlett" loading="eager" fetchpriority="high" decoding="async"></figure>
+<div class="tow-web-hero-copy">
+<span class="tow-report-kicker">GSD Race Spotlight | 22 December 2026</span>
+<h1>The Next Generation of Drag Racing Shines on the Mississippi Gulf Coast</h1>
+<p>Two young competitors capture $47,000 in reported victories during Junior Dragster Christmas on the Coast at Gulfport Dragway.</p>
+<p class="tow-report-meta">Published 22 December 2026 &middot; Checked 22 December 2026</p>
+<p class="tow-web-trust"><strong>Sponsors can buy exposure.</strong> Nobody can buy the truth.</p>
+</div>
+</section>
+<section class="section prose feature-section"><p>You don&#x27;t have to be old enough to have a driver&#x27;s license to make a name for yourself in motorsports.</p><p>This past weekend at Gulfport Dragway, two young competitors demonstrated exactly that.</p><p>The fifth annual BTE King of the Coast Jr. Dragster Christmas on the Coast, presented by David McMurtry Engines, brought young racers and their families to the Mississippi Gulf Coast for five days of competition, December 17–21.</p><p>Among the weekend&#x27;s standout performances were two young ladies whose accomplishments deserve recognition well beyond the racing community.</p></section>
+<section class="section prose feature-section"><h2>Six Months Behind the Wheel</h2><p>According to reporting by DragCoverage, 10-year-old Julianna Gersten had been competing in Junior Dragsters for just six months when she won Sunday night&#x27;s Caheely Performance main event.</p><p>Gersten defeated Calvin Weaver in the final, earning a reported $37,000 winner&#x27;s payout.</p><p>Originally advertised at $20,000 to win, the event ultimately delivered a significantly larger payout. Event organizers described it as the highest-paying race in Junior Dragster history.</p><p>For a young competitor still in her first year of racing, it was a remarkable accomplishment.</p></section>
+<section class="section prose feature-section"><h2>Thirteen Consecutive Wins</h2><p>Alexa Berlett of Illinois took a different path to the winner&#x27;s circle.</p><p>Berlett earned her place in the Right Trailers $10,000 Invitational, presented by DragChamp, by winning the preliminary Race Your Way In competition.</p><p>She then continued her winning streak through the Invitational, recording 13 consecutive round victories across the two competitions.</p><p>According to published event coverage, Berlett became the first Race Your Way In qualifier to go on to win the Invitational.</p></section>
+<section class="section prose feature-section"><h2>A National Field on the Mississippi Gulf Coast</h2><p>The King of the Coast Bracket Racing Series announced an Invitational roster featuring 64 competitors representing 19 states.</p><p>That geographic reach demonstrates the ability of regional racing facilities to attract interest well beyond their immediate communities.</p><p>For Gulf Coast residents, it&#x27;s also a reminder that compelling motorsports competition is taking place close to home.</p></section>
+<section class="section prose feature-section"><h2>What Is Junior Dragster Racing?</h2><p>For those unfamiliar with the sport, Junior Dragsters are scaled-down race cars that allow young competitors to develop their driving skills in an organized motorsports environment.</p><p>In bracket racing, winning isn&#x27;t simply about having the fastest car. Drivers must combine precise reaction times with consistent performance while staying within the rules of their competition.</p><p>It&#x27;s a sport that rewards concentration, discipline, practice and composure under pressure.</p><p>Behind the drivers are families, crews, track personnel, promoters and sponsors who help make these opportunities possible.</p></section>
+<section class="section prose feature-section"><h2>Supporting the Future of Grassroots Racing</h2><p>The accomplishments of Gersten and Berlett represent more than two impressive paydays. They offer a glimpse into the next generation of motorsports and the opportunities available through grassroots racing.</p><p>Congratulations to both competitors, their families and everyone who helped make Christmas on the Coast possible.</p><p>If you&#x27;ve never experienced drag racing in person, consider visiting one of our regional tracks. You might discover an exciting sport and a welcoming community closer to home than you realized.</p><p>Gulf South Drags — Connecting racers, fans and the tracks that keep grassroots drag racing alive.</p></section>
+<section class="section prose feature-sources"><h2>Reporting Sources</h2><ul><li><a href="https://dragcoverage.com/10-year-old-racing-just-six-months-wins-37000-in-largest-jr-dragster-payout-ever/" rel="noopener noreferrer">DragCoverage — Julianna Gersten&#x27;s $37,000 victory</a></li><li><a href="https://dragcoverage.com/the-girls-keep-dominating-alexa-berlett-wins-10000-jr-dragster-invitational/" rel="noopener noreferrer">DragCoverage — Alexa Berlett&#x27;s $10,000 Invitational victory</a></li><li><a href="https://kocbracketseries.com/" rel="noopener noreferrer">BTE King of the Coast Bracket Racing Series</a></li></ul><p>Reported payouts and historical distinctions are attributed to published race coverage and event organizers.</p></section>
+<section class="section feature-related"><h2>Keep digging</h2><a class="event-card" href="/events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/"><span class="event-when">Thursday 17 to Monday 21 December 2026</span><span class="event-name">5th Annual BTE King of the Coast Jr. Dragster Christmas on the Coast</span></a><a class="event-card" href="/tracks/gulfport-dragway/"><span class="event-when">Track guide</span><span class="event-name">Gulfport Dragway — Gulfport, MS</span></a><a class="event-card" href="/winners-circle/"><span class="event-when">Results</span><span class="event-name">Winner&rsquo;s Circle</span></a><a class="event-card" href="/tow-report/"><span class="event-when">Briefing</span><span class="event-name">Weekend Tow Report archive</span></a></section>
+<section class="section tow-share" data-article-share aria-label="Share this story">
+<div class="tow-share-head">
+<span class="tow-report-kicker tow-blue-kicker">Share this story</span>
+<h2>Share the Race Spotlight</h2>
+<p>Know a racer who should read this? Pass it along.</p>
+</div>
+<div class="tow-share-actions">
+<button type="button" class="tow-share-btn tow-share-native" data-share-native data-share-channel="native" data-share-title="The Next Generation of Drag Racing Shines on the Mississippi Gulf Coast" data-share-text="The Next Generation of Drag Racing Shines on the Mississippi Gulf Coast" data-article-slug="gulfport-junior-dragster-christmas-on-the-coast-2026-results" data-share-url="https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/" hidden><span>Share</span></button>
+<a class="tow-share-btn tow-share-fb" data-share-link data-share-channel="facebook" data-article-slug="gulfport-junior-dragster-christmas-on-the-coast-2026-results" data-share-url="https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fgulfsouthdrags.com%2Fnews%2Fgulfport-junior-dragster-christmas-on-the-coast-2026-results%2F" target="_blank" rel="noopener noreferrer"><span>Facebook</span></a>
+<a class="tow-share-btn tow-share-x" data-share-link data-share-channel="x" data-article-slug="gulfport-junior-dragster-christmas-on-the-coast-2026-results" data-share-url="https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/" href="https://x.com/intent/tweet?text=The%20Next%20Generation%20of%20Drag%20Racing%20Shines%20on%20the%20Mississippi%20Gulf%20Coast%20%E2%80%94%20Gulf%20South%20Drags&amp;url=https%3A%2F%2Fgulfsouthdrags.com%2Fnews%2Fgulfport-junior-dragster-christmas-on-the-coast-2026-results%2F" target="_blank" rel="noopener noreferrer"><span>X</span></a>
+<a class="tow-share-btn tow-share-sms" data-share-link data-share-channel="sms" data-article-slug="gulfport-junior-dragster-christmas-on-the-coast-2026-results" data-share-url="https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/" href="sms:?&amp;body=The%20Next%20Generation%20of%20Drag%20Racing%20Shines%20on%20the%20Mississippi%20Gulf%20Coast%20https%3A%2F%2Fgulfsouthdrags.com%2Fnews%2Fgulfport-junior-dragster-christmas-on-the-coast-2026-results%2F"><span>Text message</span></a>
+<a class="tow-share-btn tow-share-email" data-share-link data-share-channel="email" data-article-slug="gulfport-junior-dragster-christmas-on-the-coast-2026-results" data-share-url="https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/" href="mailto:?subject=The%20Next%20Generation%20of%20Drag%20Racing%20Shines%20on%20the%20Mississippi%20Gulf%20Coast&amp;body=The%20Next%20Generation%20of%20Drag%20Racing%20Shines%20on%20the%20Mississippi%20Gulf%20Coast%0A%0ATwo%20young%20competitors%20capture%20%2447%2C000%20in%20reported%20victories%20during%20Junior%20Dragster%20Christmas%20on%20the%20Coast%20at%20Gulfport%20Dragway.%0A%0Ahttps%3A%2F%2Fgulfsouthdrags.com%2Fnews%2Fgulfport-junior-dragster-christmas-on-the-coast-2026-results%2F"><span>Email</span></a>
+<button type="button" class="tow-share-btn tow-share-copy" data-share-copy data-share-channel="copy_link" data-article-slug="gulfport-junior-dragster-christmas-on-the-coast-2026-results" data-share-url="https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/"><span>Copy link</span></button>
+</div>
+<p class="tow-share-status" data-share-status role="status" aria-live="polite"></p>
+</section>
+<script>
+(function(){
+  if (window.__gsdFeatureShareInit) return;
+  window.__gsdFeatureShareInit = true;
+  function sendShare(channel, el){
+    // Consent-gated: gtag exists only after analytics consent (or N/A).
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', 'share', {
+      method: channel,
+      content_type: 'news_article',
+      item_id: el.getAttribute('data-article-slug') || '',
+      share_url: el.getAttribute('data-share-url') || ''
+    });
+  }
+  document.querySelectorAll('[data-article-share]').forEach(function(bar){
+    var status = bar.querySelector('[data-share-status]');
+    function show(msg){
+      if (!status) return;
+      status.textContent = msg;
+      setTimeout(function(){ status.textContent = ''; }, 3000);
+    }
+    var nativeBtn = bar.querySelector('[data-share-native]');
+    if (nativeBtn && typeof navigator.share === 'function') {
+      nativeBtn.hidden = false;
+      nativeBtn.addEventListener('click', function(){
+        navigator.share({
+          title: nativeBtn.getAttribute('data-share-title') || document.title,
+          text: nativeBtn.getAttribute('data-share-text') || '',
+          url: nativeBtn.getAttribute('data-share-url') || window.location.href
+        }).then(function(){ sendShare('native', nativeBtn); show('Shared.'); },
+          function(err){ if (!err || err.name !== 'AbortError') show('Could not open system share sheet. Try Copy link instead.'); });
+      });
+    }
+    bar.querySelectorAll('[data-share-link]').forEach(function(link){
+      link.addEventListener('click', function(){
+        sendShare(link.getAttribute('data-share-channel') || 'link', link);
+      });
+    });
+    var copyBtn = bar.querySelector('[data-share-copy]');
+    if (copyBtn) copyBtn.addEventListener('click', function(){
+      var url = copyBtn.getAttribute('data-share-url') || window.location.href;
+      var done = function(){ sendShare('copy_link', copyBtn); show('Link copied to clipboard.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function(){ show('Copy failed. Copy the link from your browser address bar.'); });
+      } else { show('Copy failed. Copy the link from your browser address bar.'); }
+    });
+  });
+})();
+</script>
+<aside class="sponsor-placement wrap" aria-label="Sponsored placement">
+<p class="sponsor-label">Sponsored &middot; Founding Trackside Partner</p>
+<a class="sponsor-banner-link" data-sponsor-click data-sponsor-impression data-sponsor="revmind" data-placement="article-gulfport-junior-dragster-christmas-on-the-coast-2026-results" href="https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&amp;utm_medium=sponsorship&amp;utm_campaign=revmind_founding_partner&amp;utm_content=partner_link&amp;selling_plan=1245478961&amp;variant=40914412044337" rel="sponsored noopener" target="_blank">
+<img class="sponsor-banner" src="/assets/revmind/revmind-banner.jpg" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="lazy" decoding="async">
+</a>
+<p class="sponsor-note">RevMind describes its focus supplement as &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Product claims are RevMind&rsquo;s, not independently verified by Gulf South Drags. <a href="/partners/revmind/">Partner profile</a></p>
+</aside>
+<script>
+(function(){
+  var state = window.__gsdSponsorState = window.__gsdSponsorState || {
+    pending: [],
+    sent: {},
+    listenerBound: false
+  };
+  function impressionKey(el){
+    return (el.getAttribute('data-sponsor') || '') + '|' + (el.getAttribute('data-placement') || '');
+  }
+  function send(name, el){
+    // gtag exists only after analytics consent (or consent not applicable).
+    if (typeof window.gtag !== 'function') return false;
+    window.gtag('event', name, {
+      sponsor: el.getAttribute('data-sponsor') || '',
+      placement: el.getAttribute('data-placement') || '',
+      link_url: el.href || ''
+    });
+    return true;
+  }
+  function emitImpression(el){
+    var key = impressionKey(el);
+    if (state.sent[key]) return;
+    if (send('sponsor_impression', el)) {
+      state.sent[key] = true;
+    } else if (state.pending.indexOf(el) === -1) {
+      state.pending.push(el);
+    }
+  }
+  function flushPending(){
+    if (typeof window.gtag !== 'function' || !state.pending.length) return;
+    var queue = state.pending.slice();
+    state.pending.length = 0;
+    queue.forEach(function(el){ emitImpression(el); });
+  }
+  if (!state.listenerBound) {
+    state.listenerBound = true;
+    window.addEventListener('gsd:analytics-ready', flushPending);
+  }
+  document.querySelectorAll('[data-sponsor-click]').forEach(function(el){
+    if (el.__gsdSponsorClickBound) return;
+    el.__gsdSponsorClickBound = true;
+    el.addEventListener('click', function(){ send('sponsor_click', el); });
+  });
+  if ('IntersectionObserver' in window) {
+    document.querySelectorAll('[data-sponsor-impression]').forEach(function(el){
+      if (el.__gsdSponsorImpressionBound) return;
+      el.__gsdSponsorImpressionBound = true;
+      var seen = false;
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting && !seen) {
+            seen = true;
+            emitImpression(el);
+            io.disconnect();
+          }
+        });
+      }, {threshold: 0.5});
+      io.observe(el);
+    });
+  }
+})();
+</script>
+<aside class="founding-partner wrap" aria-label="Founding Trackside Partner opportunity">
+<div>
+<span class="partner-kicker">Founding Trackside Partner</span>
+<strong>Reach racers while they are deciding where to tow.</strong>
+<p>One of three founding partner positions is sold &mdash; two remain at $350 upfront for 12 months.</p>
+</div>
+<a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
+</aside>
+<section class="tow-report tow-report-compact" id="tow-report">
+<div class="tow-report-inner">
+<div class="tow-report-copy">
+<span class="tow-report-kicker">Know before you tow</span>
+<h2>Get the Weekend Tow Report</h2>
+<p>Confirmed races, schedule changes and the things worth checking before you hook up the trailer.</p>
+</div>
+<div class="tow-report-form-wrap">
+<form class="lead-form" method="post" action="/api/lead">
+<input type="hidden" name="kind" value="tow_report">
+<input type="hidden" name="source" value="article-gulfport-junior-dragster-christmas-on-the-coast-2026-results">
+<input class="hp-field" type="text" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<label class="sr-only" for="lead-email-article-gulfport-junior-dragster-christmas-on-the-coast-2026-results">Email address</label>
+<input id="lead-email-article-gulfport-junior-dragster-christmas-on-the-coast-2026-results" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+<button class="btn" type="submit">Send me the Tow Report</button>
+</form>
+<p class="lead-note">Free. No generic racing-news blast — just useful Gulf South tow intel. Your email is not sold.</p>
+</div>
+</div>
+</section>
+<section class="correction"><h2>How this story works</h2><p>We publish what we can verify and mark what we cannot. Sponsorship buys clearly labeled exposure only — it does not influence this story. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
+</main>
+
+<footer class="wrap">
+<p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
+<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
+<p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
+<p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
+</footer>
+</body>
+</html>
