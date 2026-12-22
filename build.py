@@ -614,7 +614,7 @@ def head(
 <meta name="twitter:card" content="{e(twitter_card)}">
 <meta name="twitter:title" content="{e(social_title)}">
 <meta name="twitter:description" content="{e(desc)}">{extra_twitter}
-<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="robots" content="{'noindex,follow' if path == '/thanks/' else 'index,follow,max-snippet:-1,max-image-preview:large'}">
 <meta name="author" content="{e(SITE['name'])}">{published_meta}
 <meta property="article:modified_time" content="{modified}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3123,6 +3123,9 @@ def build_thanks(data):
   // keeps a refresh from double-counting the same lead.
   var kind = p.get('kind');
   if (kind === 'tow-report' || kind === 'partner') {
+    // Consume the short-lived confirmation before waiting for consent.
+    if (!document.cookie.split('; ').includes('gsd_new=' + kind)) return;
+    document.cookie = 'gsd_new=; Max-Age=0; Path=/thanks/; Secure; SameSite=Lax';
     var guardKey = 'gsd:generate-lead:' + kind;
     var sent = false;
     try { sent = window.sessionStorage.getItem(guardKey) === '1'; } catch (err) { sent = false; }
