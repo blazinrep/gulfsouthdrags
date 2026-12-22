@@ -2016,6 +2016,11 @@ def build_track(t, events):
 """ + FOOT
 
 
+def jr_results_published():
+    return any(a.get("published") and a.get("slug") == "gulfport-junior-dragster-christmas-on-the-coast-2026-results"
+               for a in globals().get("ARTICLES", []))
+
+
 JR_RESULTS_LINK = '<p><a href="/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/">Read the Gulfport Jr. Dragster race results spotlight &rarr;</a></p>'
 
 
@@ -2070,7 +2075,7 @@ def build_event(x, tracks, results=None):
         "@context": "https://schema.org", "@type": "SportsEvent",
         "name": x["name"],
         **({"image": [base + "/assets/race-spotlight-jr-dragster-og.jpg"]}
-           if x["slug"] == "gulfport-koc-jr-dragster-christmas-on-the-coast-2026" else {}),
+           if jr_results_published() and x["slug"] == "gulfport-koc-jr-dragster-christmas-on-the-coast-2026" else {}),
         "startDate": x["start_iso"], "endDate": x.get("end_iso", x["start_iso"]),
         **({"eventStatus": event_status} if event_status else {}),
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
@@ -2153,7 +2158,7 @@ def build_event(x, tracks, results=None):
 <a class="back" href="/">&larr; All tracks</a>
 <div class="track-head">
 <h1>{e(x['name'])}</h1>
-{JR_RESULTS_LINK if x["slug"] in ("gulfport-koc-jr-dragster-christmas-on-the-coast-2026", "bte-king-of-the-coast") else ""}
+{JR_RESULTS_LINK if jr_results_published() and x["slug"] in ("gulfport-koc-jr-dragster-christmas-on-the-coast-2026", "bte-king-of-the-coast") else ""}
 <p class="track-where">{e(x['track_name'])} &mdash; {e(x['city'])}, {e(x['state'])}<br>
 <time datetime="{x['start_iso']}">{e(x['dates'])}</time></p>
 </div>
@@ -2219,7 +2224,7 @@ def build_series(x, tracks):
 <a class="back" href="/">&larr; All tracks</a>
 <div class="track-head">
 <h1>{e(x['name'])}</h1>
-{JR_RESULTS_LINK if x["slug"] in ("gulfport-koc-jr-dragster-christmas-on-the-coast-2026", "bte-king-of-the-coast") else ""}
+{JR_RESULTS_LINK if jr_results_published() and x["slug"] in ("gulfport-koc-jr-dragster-christmas-on-the-coast-2026", "bte-king-of-the-coast") else ""}
 <p class="track-where">{e(x['region'])}</p>
 </div>
 <p class="answer">{e(x['answer'])}</p>
