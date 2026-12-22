@@ -40,6 +40,7 @@ function makeD1(initialRows = []) {
               queries.push({ op: 'run', sql, params });
               if (sql.includes('INSERT INTO leads')) {
                 const [kind, email, firstName, businessName, website, message, source] = params;
+                if (rows.has(kind + ':' + email)) return { success: true, meta: { changes: 0 } };
                 rows.set(`${kind}:${email}`, {
                   kind,
                   email,
@@ -49,7 +50,7 @@ function makeD1(initialRows = []) {
                   message,
                   source,
                 });
-                return { success: true };
+                return { success: true, meta: { changes: 1 } };
               }
               return { success: true };
             },
@@ -163,6 +164,7 @@ test('1. First-time Tow Report signup saves D1, syncs Resend, sends gsd.towrepor
     });
 
     assert.equal(res.status, 303);
+    assert.match(res.headers.get('Set-Cookie'), /^gsd_new=tow-report;/);
     assert.equal(res.headers.get('Location'), 'https://gulfsouthdrags.com/thanks/?kind=tow-report');
 
     // D1 persisted normalized lowercase email
@@ -222,6 +224,7 @@ test('2. Duplicate signup already in D1 does NOT emit gsd.towreport.subscribed o
       });
 
       assert.equal(res.status, 303);
+      assert.equal(res.headers.get('Set-Cookie'), null);
       assert.equal(
         calls.filter((c) => c.path === '/events/send').length,
         0,
@@ -253,6 +256,7 @@ test('3. Globally unsubscribed Resend contact is NOT re-subscribed and does NOT 
       });
 
       assert.equal(res.status, 303);
+      assert.equal(res.headers.get('Set-Cookie'), null);
       assert.equal(db.rows.has('tow_report:optedout@example.com'), true);
       assert.equal(
         calls.filter((c) => c.method === 'POST' && c.path === '/contacts').length,
@@ -292,6 +296,7 @@ test('4. Contact opted out of Weekend Tow Report topic is NOT opted back in and 
       });
 
       assert.equal(res.status, 303);
+      assert.equal(res.headers.get('Set-Cookie'), null);
       assert.equal(
         calls.filter((c) => c.method === 'PATCH' && c.path.endsWith('/topics')).length,
         0,
@@ -325,6 +330,7 @@ test('5. Existing Tow Report subscriber in Resend (absent from D1) does NOT trig
       });
 
       assert.equal(res.status, 303);
+      assert.equal(res.headers.get('Set-Cookie'), null);
       assert.equal(db.rows.has('tow_report:legacy@example.com'), true);
       assert.equal(
         calls.filter((c) => c.path === '/events/send').length,
@@ -354,6 +360,7 @@ test('6. Existing non-unsubscribed Resend contact NOT in Tow Report segment gets
       });
 
       assert.equal(res.status, 303);
+      assert.match(res.headers.get('Set-Cookie'), /^gsd_new=tow-report;/);
       assert.equal(
         calls.filter((c) => c.method === 'POST' && c.path.includes(`/segments/${SEGMENT_ID}`)).length,
         1,
@@ -392,6 +399,7 @@ test('7. Event delivery HTTP 500 or network error never fails subscription or bl
       });
 
       assert.equal(res.status, 303);
+      assert.match(res.headers.get('Set-Cookie'), /^gsd_new=tow-report;/);
       assert.equal(res.headers.get('Location'), 'https://gulfsouthdrags.com/thanks/?kind=tow-report');
       assert.equal(db.rows.has('tow_report:resilient@example.com'), true);
       assert.equal(calls.filter((c) => c.path === '/events/send').length, 1);
@@ -420,6 +428,7 @@ test('7. Event delivery HTTP 500 or network error never fails subscription or bl
       });
 
       assert.equal(res.status, 303);
+      assert.match(res.headers.get('Set-Cookie'), /^gsd_new=tow-report;/);
       assert.equal(db2.rows.has('tow_report:networkfail@example.com'), true);
       assert.equal(calls.filter((c) => c.path === '/emails').length, 1);
     },
@@ -448,6 +457,7 @@ test('8. Contact sync failure fails closed on welcome event without failing sign
       });
 
       assert.equal(res.status, 303);
+      assert.equal(res.headers.get('Set-Cookie'), null);
       assert.equal(db.rows.has('tow_report:outage@example.com'), true);
       assert.equal(
         calls.filter((c) => c.path === '/events/send').length,
@@ -481,6 +491,7 @@ test('9. Falls back to email in /events/send if POST /contacts returns ok withou
       });
 
       assert.equal(res.status, 303);
+      assert.match(res.headers.get('Set-Cookie'), /^gsd_new=tow-report;/);
       const ev = calls.find((c) => c.path === '/events/send');
       assert.ok(ev);
       assert.equal(ev.body.email, 'noid@example.com');
@@ -502,6 +513,7 @@ test('10. Partner signups and honeypot submissions never trigger Resend or gsd.t
       env: { GSD_LEADS_DB: db, RESEND_API_KEY: API_KEY },
     });
     assert.equal(partnerRes.status, 303);
+    assert.match(partnerRes.headers.get('Set-Cookie'), /^gsd_new=partner;/);
     assert.equal(partnerRes.headers.get('Location'), 'https://gulfsouthdrags.com/thanks/?kind=partner');
     assert.equal(db.rows.has('partner:sponsor@example.com'), true);
     assert.equal(calls.length, 0);
@@ -516,6 +528,7 @@ test('10. Partner signups and honeypot submissions never trigger Resend or gsd.t
       env: { GSD_LEADS_DB: db, RESEND_API_KEY: API_KEY },
     });
     assert.equal(botRes.status, 303);
+    assert.equal(botRes.headers.get('Set-Cookie'), null);
     assert.equal(db.rows.has('tow_report:bot@example.com'), false);
     assert.equal(calls.length, 0);
   });
@@ -559,6 +572,7 @@ test('12. Idempotency-Key and event payload are deterministic per normalized ema
         env: { GSD_LEADS_DB: db, RESEND_API_KEY: API_KEY },
       });
       assert.equal(res.status, 303);
+      assert.match(res.headers.get('Set-Cookie'), /^gsd_new=tow-report;/);
       const ev = calls.find((c) => c.path === '/events/send');
       assert.ok(ev);
       keys.push(ev.headers['Idempotency-Key']);
@@ -606,6 +620,7 @@ test('13. POST /contacts 409 race with active contact re-fetches contact/topics/
       });
 
       assert.equal(res.status, 303);
+      assert.equal(res.headers.get('Set-Cookie'), null);
       assert.equal(contactGetCount, 2, 'Must re-fetch contact after 409');
       const location = res.headers.get('Location') || '';
       const text = await res.text();
@@ -666,6 +681,7 @@ test('14. POST /contacts 409 race with globally unsubscribed contact makes ZERO 
       });
 
       assert.equal(res.status, 303);
+      assert.equal(res.headers.get('Set-Cookie'), null);
       assert.equal(contactGetCount, 2);
       assert.equal(db.rows.has('tow_report:race-unsub@example.com'), true);
       assert.equal(
@@ -722,6 +738,7 @@ test('15. POST /contacts 409 race with topic opt_out contact makes ZERO opt-in m
       });
 
       assert.equal(res.status, 303);
+      assert.equal(res.headers.get('Set-Cookie'), null);
       assert.equal(contactGetCount, 2);
       assert.equal(
         calls.filter((c) => c.method === 'GET' && c.path.startsWith('/contacts/') && c.path.endsWith('/topics')).length,
@@ -775,6 +792,7 @@ test('16. POST /contacts 409 race where re-fetch fails (503) fails closed with Z
       });
 
       assert.equal(res.status, 303);
+      assert.equal(res.headers.get('Set-Cookie'), null);
       assert.equal(contactGetCount, 2);
       assert.equal(db.rows.has('tow_report:race-503@example.com'), true);
       assert.equal(calls.filter((c) => c.method === 'PATCH' && c.path.endsWith('/topics')).length, 0);
@@ -813,6 +831,7 @@ test('17. Failed welcome event emits structured PII-free recovery log with conta
         });
 
         assert.equal(res.status, 303);
+      assert.match(res.headers.get('Set-Cookie'), /^gsd_new=tow-report;/);
         const ev = calls.find((c) => c.path === '/events/send');
         assert.ok(ev);
 
