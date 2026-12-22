@@ -87,6 +87,31 @@ def check_data(root, rep):
             rep.err(f"tracks.json: site.{key} missing/empty")
     if not is_iso_date(site.get("last_checked", "")):
         rep.err(f"tracks.json: site.last_checked not ISO date: {site.get('last_checked')!r}")
+    else:
+        # Stale-stamp guard (Dec 22, 2026): warn when site.last_checked is
+        # more than 7 days older than the newest published article or Tow
+        # Report date. Warning only — never auto-bump; the stamp is an
+        # honest human claim that listings were checked.
+        newest = []
+        try:
+            with open(os.path.join(root, "articles.json")) as f:
+                for a in json.load(f).get("articles", []):
+                    if a.get("published") and is_iso_date(a.get("date", "")):
+                        newest.append(a["date"])
+        except (OSError, json.JSONDecodeError, AttributeError):
+            pass
+        for r in tow.get("reports", []) if isinstance(tow, dict) else []:
+            if isinstance(r, dict) and r.get("published") and is_iso_date(r.get("date", "")):
+                newest.append(r["date"])
+        if newest:
+            latest = max(newest)
+            gap = (date.fromisoformat(latest)
+                   - date.fromisoformat(site["last_checked"])).days
+            if gap > 7:
+                rep.warn(
+                    f"site.last_checked {site['last_checked']} is {gap} days "
+                    f"older than newest article/Tow Report date {latest}; "
+                    "bump it only after actually checking listings")
 
     tracks = data.get("tracks")
     events = data.get("events")
