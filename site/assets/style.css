@@ -1899,3 +1899,43 @@ main.winners-circle table tbody tr:nth-child(even) {
 .live-facade-text { font-weight: 700; font-size: 1.15rem; text-align: center; }
 .live-facade-note { color: #bdc8d1; font-size: 0.9rem; text-align: center; }
 .live-credit { color: #444; }
+
+/* Race Spotlight features (2026-12-22) — editorial story pages, homepage
+   featured slot, event/track backlinks. Reuses tow-report hero/share styles;
+   text hero is the branded fallback when no verified photo is supplied. */
+.feature-page { padding-bottom: 4rem; }
+.feature-hero-block { padding-top: 0; }
+.feature-hero { margin: 0 0 1.2rem; }
+.feature-hero img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 6px; }
+.feature-hero figcaption { color: #8fa3b3; font-size: 0.85rem; margin-top: 0.45rem; }
+.feature-text-hero { display: flex; flex-direction: column; justify-content: center; gap: 0.35rem;
+  aspect-ratio: 1200 / 630; max-height: 420px; width: 100%; box-sizing: border-box;
+  background: radial-gradient(circle at 18% 0, #24313c 0, #14181c 62%);
+  border-top: 6px solid var(--orange); border-bottom: 5px solid var(--blue);
+  border-radius: 6px; padding: clamp(1rem, 4vw, 2.4rem); margin-bottom: 1.2rem; overflow: hidden; }
+.feature-text-hero-kicker { color: var(--gold); font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase;
+  font-size: clamp(0.85rem, 2.6vw, 1.3rem); }
+.feature-text-hero-brand { color: #fff; font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800; font-style: italic; line-height: 0.95;
+  font-size: clamp(2.2rem, 8vw, 4.6rem); }
+.feature-text-hero-brand em { color: var(--orange); font-style: italic; }
+.feature-text-hero-rule { width: min(58%, 420px); height: 5px; background: var(--orange); margin: 0.35rem 0; }
+.feature-text-hero-tag { color: #b9c6d1; font-weight: 600; font-size: clamp(0.95rem, 2.6vw, 1.25rem); }
+.feature-section .tow-report-kicker { display: block; margin-bottom: 0.3rem; }
+.feature-card { display: block; text-decoration: none; color: inherit;
+  background: var(--paper-2); border-top: 4px solid var(--orange);
+  border-radius: 6px; overflow: hidden; margin: 0.8rem 0; }
+.feature-card:hover, .feature-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.feature-card .feature-text-hero { margin-bottom: 0; border-radius: 0; max-height: 300px; }
+.feature-card-img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; }
+.feature-card-body { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem 1.3rem 1.3rem; }
+.feature-card-body strong { font-family: "Barlow Condensed", sans-serif; font-weight: 800;
+  font-size: clamp(1.5rem, 4.5vw, 2.2rem); line-height: 1.05; }
+.feature-card-body small { color: #5a6a76; font-weight: 650; }
+.feature-card-list { display: grid; gap: 1rem; }
+.feature-backlink .feature-card { max-width: 760px; }
+@media (max-width: 640px) {
+  .feature-text-hero { aspect-ratio: auto; min-height: 190px; }
+  .feature-card-body { padding: 0.95rem 1rem 1.1rem; }
+}
