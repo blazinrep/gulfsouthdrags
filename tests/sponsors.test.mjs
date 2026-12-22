@@ -21,6 +21,7 @@ function makeTempRepo({ sponsorsOverride = null, createDummyRevmindAssets = fals
     'preflight.py',
     'tracks.json',
     'tow_reports.json',
+    'articles.json',
     'race_results.json',
     'sponsors.json',
     'ads.txt',
@@ -302,7 +303,7 @@ test('1. Pending sponsor (pending_final_approval) never appears publicly, even o
     for (const testDate of ['2026-12-14', '2026-12-15']) {
       const res = runPreflight(dir, testDate);
       assert.equal(res.ok, true, `Expected preflight PASS on ${testDate}:\n${res.stdout}\n${res.stderr}`);
-      assert.match(res.stdout, /pages: 84 \(expected 84\)/);
+      assert.match(res.stdout, /pages: 86 \(expected 86\)/);
 
       const home = fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8');
       const partners = fs.readFileSync(path.join(dir, 'site', 'partners', 'index.html'), 'utf8');
@@ -342,7 +343,7 @@ test('2. Confirmed repo schedule (2026-12-15..2027-12-15) respects Central Time 
     // 2026-12-14 23:59:59 CST == 2026-12-15T05:59:59Z (already Dec 15 in UTC, still Dec 14 in Central Time)
     const beforeMidnight = runPreflight(dir, null, '2026-12-15T05:59:59Z');
     assert.equal(beforeMidnight.ok, true, `Expected PASS before Central midnight:\n${beforeMidnight.stdout}\n${beforeMidnight.stderr}`);
-    assert.match(beforeMidnight.stdout, /pages: 84 \(expected 84\)/);
+    assert.match(beforeMidnight.stdout, /pages: 86 \(expected 86\)/);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), false);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind')), false);
     assert.doesNotMatch(fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8'), /class="sponsor-placement|revmind/i);
@@ -351,19 +352,19 @@ test('2. Confirmed repo schedule (2026-12-15..2027-12-15) respects Central Time 
     // 2026-12-15 00:00:00 CST == 2026-12-15T06:00:00Z -> activates on Central Time start date
     const atMidnight = runPreflight(dir, null, '2026-12-15T06:00:00Z');
     assert.equal(atMidnight.ok, true, `Expected PASS at Central midnight:\n${atMidnight.stdout}\n${atMidnight.stderr}`);
-    assert.match(atMidnight.stdout, /pages: 85 \(expected 85\)/);
+    assert.match(atMidnight.stdout, /pages: 87 \(expected 87\)/);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), true);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind', 'revmind-banner.jpg')), true);
 
     // 2027-12-15 23:59:59 CST == 2027-12-16T05:59:59Z -> still active on final day Central Time
     const endOfTerm = runPreflight(dir, null, '2027-12-16T05:59:59Z');
     assert.equal(endOfTerm.ok, true);
-    assert.match(endOfTerm.stdout, /pages: 85 \(expected 85\)/);
+    assert.match(endOfTerm.stdout, /pages: 87 \(expected 87\)/);
 
     // 2027-12-16 00:00:00 CST == 2027-12-16T06:00:00Z -> automatically expired, permanent recognition kept
     const afterExpiry = runPreflight(dir, null, '2027-12-16T06:00:00Z');
     assert.equal(afterExpiry.ok, true);
-    assert.match(afterExpiry.stdout, /pages: 84 \(expected 84\)/);
+    assert.match(afterExpiry.stdout, /pages: 86 \(expected 86\)/);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), false);
     assert.match(fs.readFileSync(path.join(dir, 'site', 'partners', 'index.html'), 'utf8'), /<strong>RevMind<\/strong>/);
   } finally {
@@ -380,7 +381,7 @@ test('3. Active sponsor renders on start date and expiry date with official spon
     for (const activeDate of ['2026-12-15', '2027-06-01', '2027-12-15']) {
       const res = runPreflight(dir, activeDate);
       assert.equal(res.ok, true, `Expected preflight PASS on ${activeDate}:\n${res.stdout}\n${res.stderr}`);
-      assert.match(res.stdout, /pages: 85 \(expected 85\)/);
+      assert.match(res.stdout, /pages: 87 \(expected 87\)/);
 
       const home = fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8');
       const profile = fs.readFileSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html'), 'utf8');
@@ -450,7 +451,7 @@ test('4. Expired sponsor automatically stops all paid placements on daily rebuil
   try {
     const res = runPreflight(dir, '2027-12-16'); // 1 day after expiry_date 2027-12-15
     assert.equal(res.ok, true, `Expected preflight PASS after expiry:\n${res.stdout}\n${res.stderr}`);
-    assert.match(res.stdout, /pages: 84 \(expected 84\)/);
+    assert.match(res.stdout, /pages: 86 \(expected 86\)/);
     assert.match(res.stdout, /broken internal links: 0/);
 
     const home = fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8');
@@ -664,7 +665,7 @@ test('9. Approved Jarvis desktop 650px banner cap and mobile recruitment CTA CSS
   assert.match(css, /\.sponsor-placement \.sponsor-banner-link\s*\{\s*max-width:\s*650px;/);
   assert.match(css, /\.partner-btn\s*\{\s*white-space:\s*normal;\s*overflow-wrap:\s*break-word;/);
   const home = fs.readFileSync(path.join(REPO_ROOT, 'site', 'index.html'), 'utf8');
-  assert.match(home, /style\.css\?v=20261214-sponsor-placement-v4/);
+  assert.match(home, /style\.css\?v=20261222-race-spotlight-v1/);
 });
 
 test('10. Committed RevMind JPEGs exist in assets/revmind/, are valid JPEGs, and pass active build without stubs', () => {

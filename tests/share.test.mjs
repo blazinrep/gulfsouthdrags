@@ -293,7 +293,7 @@ test('1. Every Tow Report edition renders reusable Share the Tow Report controls
 test('2. Publishing template automatically adds sharing and issue-specific social metadata to any new future Tow Report', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsd-tow-share-future-'));
   try {
-    for (const entry of ['build.py', 'preflight.py', 'tracks.json', 'tow_reports.json', 'race_results.json', 'sponsors.json', 'ads.txt', 'assets', 'functions']) {
+    for (const entry of ['build.py', 'preflight.py', 'tracks.json', 'tow_reports.json', 'articles.json', 'race_results.json', 'sponsors.json', 'ads.txt', 'assets', 'functions']) {
       const src = path.join(REPO_ROOT, entry);
       if (fs.existsSync(src)) fs.cpSync(src, path.join(dir, entry), { recursive: true });
     }

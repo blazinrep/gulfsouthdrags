@@ -568,6 +568,8 @@ def head(
     og_title=None,
     og_image=None,
     og_image_alt=None,
+    og_image_width=None,
+    og_image_height=None,
     published_time=None,
 ):
     base = f'https://{SITE["domain"]}'
@@ -577,6 +579,9 @@ def head(
     extra_og = ""
     if og_image:
         extra_og += f'\n<meta property="og:image" content="{e(og_image)}">'
+        if og_image_width and og_image_height:
+            extra_og += (f'\n<meta property="og:image:width" content="{int(og_image_width)}">'
+                         f'\n<meta property="og:image:height" content="{int(og_image_height)}">')
         if og_image_alt:
             extra_og += f'\n<meta property="og:image:alt" content="{e(og_image_alt)}">'
     extra_twitter = ""
@@ -590,6 +595,7 @@ def head(
         else ""
     )
     blocks = "".join(jsonld(s) for s in schemas if s)
+    news_link = '<a href="/news/">News</a>\n' if any(a.get("published") for a in globals().get("ARTICLES", [])) else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -614,7 +620,7 @@ def head(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261220-live-banner-v3">
+<link rel="stylesheet" href="/assets/style.css?v=20261222-race-spotlight-v1">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#14181c">
 {blocks}
@@ -624,7 +630,7 @@ def head(
 <a class="wordmark" href="/">{TREE_SVG}<span class="wm-text">Gulf South<em>Drags</em></span></a>
 <nav class="topnav">
 <a href="/#race-next">Race next</a>
-<a href="/tow-report/">Tow report</a>
+{news_link}<a href="/tow-report/">Tow report</a>
 <a href="/winners-circle/">Winners</a>
 <a href="/#tracks">Tracks</a>
 <a href="/#intel">Racer intel</a>
@@ -1045,7 +1051,7 @@ def sponsor_placement(slug, placement, utm_key, today=None):
     sp = active_sponsor_by_slug(slug, today)
     if not sp:
         return ""
-    url = sp["utm"][utm_key]
+    url = sp.get("utm", {}).get(utm_key) or sp.get("utm", {}).get("tow_report_web") or sp.get("website", "")
     return f'''<aside class="sponsor-placement wrap" aria-label="Sponsored placement">
 <p class="sponsor-label">Sponsored &middot; Founding Trackside Partner</p>
 <a class="sponsor-banner-link" data-sponsor-click data-sponsor-impression data-sponsor="{e(slug)}" data-placement="{e(placement)}" href="{e(url)}" rel="sponsored noopener" target="_blank">
@@ -1382,6 +1388,9 @@ def build_index(data):
     return head(
         f'Drag races near me in Mississippi, Louisiana & Alabama — {s["name"]}',
         s["description"], "/", [website, itemlist, faq_schema], s["last_checked"],
+        og_image=f'{base}/assets/gulfsouthdrags-homepage-banner.png',
+        og_image_alt="Gulf South Drags — Know Before You Tow.",
+        og_image_width=2032, og_image_height=774,
     ) + f"""
 <main>
 <section class="hero hero-branded wrap bleed">
@@ -1412,6 +1421,7 @@ def build_index(data):
 
 {live_announcement()}
 {tow_report_signup_hero()}
+{featured_story_html()}
 <section class="section home-section wrap" id="race-next">
 <div class="home-section-head">
 <h2>Race next</h2>
@@ -1993,6 +2003,7 @@ def build_track(t, events):
 {series_html}
 {ev_html}
 {past_html}
+{article_backlink_html("track", t["slug"])}
 {faq_html}
 {tow_report_signup("track-" + t["slug"], compact=True)}
 <section class="correction">
@@ -2142,6 +2153,7 @@ def build_event(x, tracks, results=None):
 {event_alert_html}
 <p class="answer">{e(x['summary'])}</p>
 {watch_live_section(x)}{results_html}
+{article_backlink_html("event", x["slug"])}
 <section class="section"><h2>Schedule</h2><dl class="facts">{sched}</dl></section>
 <section class="section"><h2>At the gate</h2><dl class="pricing">{prices}</dl></section>
 <section class="section prose"><h2>What to expect</h2>{detail}</section>
@@ -2287,6 +2299,7 @@ def build_tow_report_index(reports):
         "/tow-report/", [collection], SITE["last_checked"],
         og_image=archive_og_image,
         og_image_alt="Gulf South Drags — Weekend Tow Report Archive",
+        og_image_width=2032, og_image_height=774,
     ) + f"""
 <main class="wrap tow-archive-page">
 <a class="back" href="/">&larr; Gulf South Drags</a>
@@ -2562,6 +2575,8 @@ def build_tow_report(r, events_by_slug):
         og_title=issue_og_title,
         og_image=issue_og_image,
         og_image_alt=issue_og_alt,
+        og_image_width=2032 if not raw_og_image else r.get("og_image_width"),
+        og_image_height=774 if not raw_og_image else r.get("og_image_height"),
         published_time=r["date"] if published else None,
     ) + f"""
 <main class="wrap tow-report-page">
@@ -2604,6 +2619,410 @@ def build_tow_report(r, events_by_slug):
 {founding_partner_slot()}
 {tow_report_signup("tow-report-" + r["slug"], compact=True)}
 {recheck_html}<section class="correction"><h2>How this report works</h2><p>We publish what we can verify and mark what we cannot. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
+</main>
+""" + FOOT
+
+
+# --- Race Spotlight articles (editorial, /news/) -----------------------------------
+# Evergreen editorial stories at /news/<slug>/, data-driven from
+# articles.json (mirrors tow_reports.json). Publishing gate is fail-closed:
+# an article with "published": false is excluded from the build, sitemap,
+# llms.txt, homepage slot and event/track backlinks entirely — no page, no
+# datePublished, nothing to index. Flipping an article to published requires
+# verified title/dek/date/checked/body sections (load_articles raises
+# otherwise), so an unfinished placeholder can never ship by accident.
+# /news/ index builds once >= 1 story is published; no empty category pages.
+ARTICLES = []
+ARTICLE_HOMEPAGE = {"slug": None, "expires": None}
+NEWS_ARCHIVE_MIN = 1
+_ARTICLE_SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+
+def load_articles():
+    """Load + validate articles.json. Missing file = no features (older
+    checkouts and test fixtures without the file still build)."""
+    path = os.path.join(ROOT, "articles.json")
+    if not os.path.isfile(path):
+        return [], {"slug": None, "expires": None}
+    raw = json.load(open(path))
+    features = raw.get("articles", [])
+    if not isinstance(features, list):
+        raise ValueError("articles.json: 'articles' must be a list")
+    seen = set()
+    for f in features:
+        slug = f.get("slug") or ""
+        if not _ARTICLE_SLUG_RE.match(slug):
+            raise ValueError(f"articles.json: invalid article slug {slug!r}")
+        if slug in seen:
+            raise ValueError(f"articles.json: duplicate article slug {slug}")
+        seen.add(slug)
+        if not isinstance(f.get("published"), bool):
+            raise ValueError(f"article {slug}: 'published' must be true or false")
+        if f["published"]:
+            for key in ("title", "dek", "date", "checked"):
+                if not (f.get(key) or "").strip():
+                    raise ValueError(
+                        f"article {slug} is published but missing {key} — "
+                        "unverified/incomplete stories stay unpublished")
+            if f.get("category") not in ("Race Spotlight", "Driver Spotlight", "Track Spotlight", "Racing 101"):
+                raise ValueError(f"article {slug}: invalid category {f.get('category')!r}")
+            _parse_iso_date(f["date"], f"article {slug} date")
+            _parse_iso_date(f["checked"], f"article {slug} checked")
+            sections = f.get("sections") or []
+            if not sections or not any(
+                    (sec.get("paragraphs") or []) for sec in sections):
+                raise ValueError(
+                    f"article {slug} is published but has no body sections")
+            hero = f.get("hero") or {}
+            img = (hero.get("image") or "").strip()
+            if img and not img.startswith(("http://", "https://")):
+                if not os.path.isfile(os.path.join(ROOT, img.lstrip("/"))):
+                    raise ValueError(
+                        f"article {slug}: hero image not found locally: {img}")
+                if not (hero.get("alt") or "").strip():
+                    raise ValueError(f"article {slug}: hero image needs alt text")
+    homepage = raw.get("homepage_article") or {"slug": None, "expires": None}
+    if homepage.get("expires"):
+        _parse_iso_date(homepage["expires"], "homepage_article expires")
+    return features, homepage
+
+
+def published_articles():
+    return sorted((f for f in ARTICLES if f.get("published")),
+                  key=lambda f: f.get("date", ""), reverse=True)
+
+
+def article_url(f):
+    return f'/news/{f["slug"]}/'
+
+
+def _article_hero(f):
+    """(og_image_url, width, height, alt). Real verified hero when supplied;
+    otherwise the branded homepage banner (flagged weak for social in the
+    editorial plan — supply a rights-verified 1200x630 hero per story)."""
+    base = f'https://{SITE["domain"]}'
+    hero = f.get("hero") or {}
+    img = (hero.get("image") or "").strip()
+    if img:
+        url = img if img.startswith(("http://", "https://")) else base + "/" + img.lstrip("/")
+        return url, hero.get("width") or 1200, hero.get("height") or 630, \
+            hero.get("alt") or f.get("title", "")
+    return (f"{base}/assets/gulfsouthdrags-homepage-banner.png", 2032, 774,
+            "Gulf South Drags — Know Before You Tow.")
+
+
+def _article_text_hero(f):
+    """Branded CSS/SVG text hero used when no verified photo is supplied.
+    Text-only by design: no invented imagery, no unlicensed photo."""
+    return f'''<div class="feature-text-hero" role="img" aria-label="{e(f.get("title", ""))} — Gulf South Drags Race Spotlight">
+<span class="feature-text-hero-kicker">{e(f.get("category") or "Race Spotlight")}</span>
+<span class="feature-text-hero-brand">Gulf South<em>Drags</em></span>
+<span class="feature-text-hero-rule" aria-hidden="true"></span>
+<span class="feature-text-hero-tag">Know before you tow</span>
+</div>'''
+
+
+def _article_card(f):
+    hero = f.get("hero") or {}
+    img = (hero.get("image") or "").strip()
+    media = (f'<img class="feature-card-img" src="{e(img if img.startswith(("http://", "https://")) else "/" + img.lstrip("/"))}" '
+             f'width="{int(hero.get("width") or 1200)}" height="{int(hero.get("height") or 630)}" '
+             f'alt="{e(hero.get("alt") or f.get("title", ""))}" loading="lazy" decoding="async">'
+             if img else _article_text_hero(f))
+    return f'''<a class="feature-card" href="{article_url(f)}">
+{media}
+<span class="feature-card-body">
+<span class="tow-report-kicker">{e(f.get("category") or "Race Spotlight")}</span>
+<strong>{e(f["title"])}</strong>
+<span>{e(f["dek"])}</span>
+<small>{nice_date(f["date"])}</small>
+</span>
+</a>'''
+
+
+def featured_story_html(today=None):
+    """Homepage featured-story slot. Config-gated in articles.json
+    (homepage_article.slug + optional expiry) and only ever renders a
+    PUBLISHED feature; off by default, so the homepage is unchanged
+    until a verified story is published and featured."""
+    slug = (ARTICLE_HOMEPAGE or {}).get("slug")
+    if not slug:
+        return ""
+    expires = (ARTICLE_HOMEPAGE or {}).get("expires")
+    if expires and (today or sponsor_today()) > expires:
+        return ""
+    f = next((x for x in published_articles() if x["slug"] == slug), None)
+    if not f:
+        return ""
+    return f'''<section class="section home-section wrap" id="featured-story" aria-label="Featured story">
+<div class="home-section-head">
+<h2>Race Spotlight</h2>
+<p class="home-section-sub">The story behind the results — verified, sourced, and checked before it goes up.</p>
+</div>
+{_article_card(f)}
+</section>
+'''
+
+
+def article_backlink_html(kind, slug):
+    """'Race feature' block on an event/track page. Published features only;
+    an unpublished placeholder never leaks a link or title here."""
+    key = "related_event_slug" if kind == "event" else "related_track_slug"
+    mine = [f for f in published_articles() if f.get(key) == slug]
+    if not mine:
+        return ""
+    cards = "".join(_article_card(f) for f in mine[:2])
+    return f'''<section class="section feature-backlink" aria-label="Race feature">
+<h2>Race feature</h2>
+{cards}
+</section>
+'''
+
+
+ARTICLE_SHARE_SCRIPT = """<script>
+(function(){
+  if (window.__gsdFeatureShareInit) return;
+  window.__gsdFeatureShareInit = true;
+  function sendShare(channel, el){
+    // Consent-gated: gtag exists only after analytics consent (or N/A).
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', 'share', {
+      method: channel,
+      content_type: 'news_article',
+      item_id: el.getAttribute('data-article-slug') || '',
+      share_url: el.getAttribute('data-share-url') || ''
+    });
+  }
+  document.querySelectorAll('[data-article-share]').forEach(function(bar){
+    var status = bar.querySelector('[data-share-status]');
+    function show(msg){
+      if (!status) return;
+      status.textContent = msg;
+      setTimeout(function(){ status.textContent = ''; }, 3000);
+    }
+    var nativeBtn = bar.querySelector('[data-share-native]');
+    if (nativeBtn && typeof navigator.share === 'function') {
+      nativeBtn.hidden = false;
+      nativeBtn.addEventListener('click', function(){
+        navigator.share({
+          title: nativeBtn.getAttribute('data-share-title') || document.title,
+          text: nativeBtn.getAttribute('data-share-text') || '',
+          url: nativeBtn.getAttribute('data-share-url') || window.location.href
+        }).then(function(){ sendShare('native', nativeBtn); show('Shared.'); },
+          function(err){ if (!err || err.name !== 'AbortError') show('Could not open system share sheet. Try Copy link instead.'); });
+      });
+    }
+    bar.querySelectorAll('[data-share-link]').forEach(function(link){
+      link.addEventListener('click', function(){
+        sendShare(link.getAttribute('data-share-channel') || 'link', link);
+      });
+    });
+    var copyBtn = bar.querySelector('[data-share-copy]');
+    if (copyBtn) copyBtn.addEventListener('click', function(){
+      var url = copyBtn.getAttribute('data-share-url') || window.location.href;
+      var done = function(){ sendShare('copy_link', copyBtn); show('Link copied to clipboard.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function(){ show('Copy failed. Copy the link from your browser address bar.'); });
+      } else { show('Copy failed. Copy the link from your browser address bar.'); }
+    });
+  });
+})();
+</script>"""
+
+
+def article_share_bar(f):
+    base = f'https://{SITE["domain"]}'
+    url = base + article_url(f)
+    title = f["title"]
+    attrs = f'data-article-slug="{e(f["slug"])}" data-share-url="{e(url)}"'
+    fb = f'https://www.facebook.com/sharer/sharer.php?u={quote(url, safe="")}'
+    x = f'https://x.com/intent/tweet?text={quote(title + " — " + SITE["name"], safe="")}&url={quote(url, safe="")}'
+    sms = f'sms:?&body={quote(title + " " + url, safe="")}'
+    mail = f'mailto:?subject={quote(title, safe="")}&body={quote(title + chr(10) + chr(10) + f["dek"] + chr(10) + chr(10) + url, safe="")}'
+    return f'''<section class="section tow-share" data-article-share aria-label="Share this story">
+<div class="tow-share-head">
+<span class="tow-report-kicker tow-blue-kicker">Share this story</span>
+<h2>Share the Race Spotlight</h2>
+<p>Know a racer who should read this? Pass it along.</p>
+</div>
+<div class="tow-share-actions">
+<button type="button" class="tow-share-btn tow-share-native" data-share-native data-share-channel="native" data-share-title="{e(title)}" data-share-text="{e(title)}" {attrs} hidden><span>Share</span></button>
+<a class="tow-share-btn tow-share-fb" data-share-link data-share-channel="facebook" {attrs} href="{e(fb)}" target="_blank" rel="noopener noreferrer"><span>Facebook</span></a>
+<a class="tow-share-btn tow-share-x" data-share-link data-share-channel="x" {attrs} href="{e(x)}" target="_blank" rel="noopener noreferrer"><span>X</span></a>
+<a class="tow-share-btn tow-share-sms" data-share-link data-share-channel="sms" {attrs} href="{e(sms)}"><span>Text message</span></a>
+<a class="tow-share-btn tow-share-email" data-share-link data-share-channel="email" {attrs} href="{e(mail)}"><span>Email</span></a>
+<button type="button" class="tow-share-btn tow-share-copy" data-share-copy data-share-channel="copy_link" {attrs}><span>Copy link</span></button>
+</div>
+<p class="tow-share-status" data-share-status role="status" aria-live="polite"></p>
+</section>
+{ARTICLE_SHARE_SCRIPT}'''
+
+
+def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
+    """One published Race Spotlight story. Callers must pass published
+    features only — unpublished entries never reach the build."""
+    base = f'https://{SITE["domain"]}'
+    og_image, og_w, og_h, og_alt = _article_hero(f)
+    hero = f.get("hero") or {}
+    img = (hero.get("image") or "").strip()
+    if img:
+        src = img if img.startswith(("http://", "https://")) else "/" + img.lstrip("/")
+        credit = (f'<figcaption>{e(hero["credit"])}</figcaption>'
+                  if (hero.get("credit") or "").strip() else "")
+        hero_html = (f'<figure class="feature-hero"><img src="{e(src)}" '
+                     f'width="{int(hero.get("width") or 1200)}" height="{int(hero.get("height") or 630)}" '
+                     f'alt="{e(hero.get("alt") or f["title"])}" loading="eager" fetchpriority="high" decoding="async">'
+                     f'{credit}</figure>')
+    else:
+        hero_html = _article_text_hero(f)
+
+    sections_html = ""
+    for sec in f.get("sections", []):
+        eyebrow = (f'<span class="tow-report-kicker">{e(sec["eyebrow"])}</span>'
+                   if (sec.get("eyebrow") or "").strip() else "")
+        heading = f'<h2>{e(sec["heading"])}</h2>' if (sec.get("heading") or "").strip() else ""
+        paras = "".join(f"<p>{linkify_bare_urls(p)}</p>" for p in sec.get("paragraphs", []))
+        bullets = sec.get("bullets") or []
+        bullets_html = ("<ul>" + "".join(f"<li>{linkify_bare_urls(b)}</li>" for b in bullets) + "</ul>") if bullets else ""
+        sections_html += f'<section class="section prose feature-section">{eyebrow}{heading}{paras}{bullets_html}</section>\n'
+
+    sources = f.get("sources") or []
+    sources_html = ""
+    if sources:
+        items = "".join(
+            f'<li><a href="{e(s["url"])}" rel="noopener noreferrer">{e(s.get("label") or s["url"])}</a></li>'
+            if s.get("url") else f'<li>{e(s.get("label", ""))}</li>'
+            for s in sources)
+        note = f.get("sources_note") or ""
+        sources_html = (f'<section class="section prose feature-sources"><h2>Reporting Sources</h2>'
+                        f'<ul>{items}</ul>' + (f'<p>{e(note)}</p>' if note else '') + '</section>\n')
+
+    correction = f.get("correction")
+    correction_html = ""
+    if isinstance(correction, dict) and correction.get("text"):
+        correction_html = (f'<section class="correction"><h2>Correction — '
+                           f'{e(nice_date(correction.get("date", f["date"])))}</h2>'
+                           f'<p>{e(correction["text"])}</p></section>\n')
+    recheck = f.get("recheck_note")
+    recheck_html = ""
+    if isinstance(recheck, dict) and recheck.get("text"):
+        recheck_html = (f'<section class="correction"><h2>Recheck — '
+                        f'{e(nice_date(recheck.get("date", f["checked"])))}</h2>'
+                        f'<p>{e(recheck["text"])}</p></section>\n')
+    elif isinstance(recheck, str) and recheck.strip():
+        recheck_html = f'<section class="correction"><h2>Recheck note</h2><p>{e(recheck)}</p></section>\n'
+
+    related = []
+    ev = events_by_slug.get(f.get("related_event_slug") or "")
+    tr = tracks_by_slug.get(f.get("related_track_slug") or "")
+    if ev:
+        related.append(f'<a class="event-card" href="/events/{e(ev["slug"])}/">'
+                       f'<span class="event-when">{e(ev["dates"])}</span>'
+                       f'<span class="event-name">{e(ev["name"])}</span></a>')
+    if tr:
+        related.append(f'<a class="event-card" href="/tracks/{e(tr["slug"])}/">'
+                       f'<span class="event-when">Track guide</span>'
+                       f'<span class="event-name">{e(tr["name"])} — {e(tr["city"])}, {e(tr["state"])}</span></a>')
+    related.append('<a class="event-card" href="/winners-circle/">'
+                   '<span class="event-when">Results</span>'
+                   '<span class="event-name">Winner&rsquo;s Circle</span></a>')
+    related.append('<a class="event-card" href="/tow-report/">'
+                   '<span class="event-when">Briefing</span>'
+                   '<span class="event-name">Weekend Tow Report archive</span></a>')
+    related_html = ('<section class="section feature-related"><h2>Keep digging</h2>'
+                    + "".join(related) + "</section>\n")
+
+    author_name = (f.get("author") or "").strip()
+    author = ({"@type": "Person", "name": author_name} if author_name
+              else {"@type": "Organization", "name": SITE["name"]})
+    about = []
+    if ev:
+        about.append({"@type": "SportsEvent", "name": ev["name"],
+                      "url": f'{base}/events/{ev["slug"]}/'})
+    if tr:
+        about.append({"@type": "SportsActivityLocation", "name": tr["name"],
+                      "url": f'{base}/tracks/{tr["slug"]}/'})
+    article = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": f["title"],
+        "description": f.get("meta_description") or f["dek"],
+        "datePublished": f["date"],
+        "dateModified": f["checked"],
+        "author": author,
+        "publisher": {"@type": "Organization", "name": SITE["name"]},
+        "image": og_image,
+        "mainEntityOfPage": base + article_url(f),
+        "articleSection": f.get("category") or "Race Spotlight",
+        **({"about": about} if about else {}),
+    }
+    crumbs_items = [("Gulf South Drags", "/")]
+    if has_archive:
+        crumbs_items.append(("News", "/news/"))
+    crumbs_items.append((f["title"], article_url(f)))
+    bc = crumbs(crumbs_items)
+    back_href = "/news/" if has_archive else "/"
+    back_label = "News" if has_archive else "Gulf South Drags"
+    byline = f'By {e(author_name)} &middot; ' if author_name else ""
+
+    return head(
+        f.get("seo_title") or f'{f["title"]} — {SITE["name"]}',
+        f.get("meta_description") or f["dek"], article_url(f), [article, bc], f["checked"],
+        og_type="article", og_title=f.get("seo_title") or f'{f["title"]} — {SITE["name"]}',
+        og_image=og_image, og_image_alt=og_alt,
+        og_image_width=og_w, og_image_height=og_h,
+        published_time=f["date"],
+    ) + f"""
+<main class="wrap tow-report-page feature-page">
+<a class="back" href="{back_href}">&larr; {back_label}</a>
+<section class="tow-web-hero feature-hero-block">
+{hero_html}
+<div class="tow-web-hero-copy">
+<span class="tow-report-kicker">GSD {e(f.get("category") or "Race Spotlight")} | {nice_date(f["date"])}</span>
+<h1>{e(f["title"])}</h1>
+<p>{e(f["dek"])}</p>
+<p class="tow-report-meta">{byline}Published {nice_date(f["date"])} &middot; Checked {nice_date(f["checked"])}</p>
+<p class="tow-web-trust"><strong>Sponsors can buy exposure.</strong> Nobody can buy the truth.</p>
+</div>
+</section>
+{correction_html}{sections_html}{sources_html}{related_html}{article_share_bar(f)}
+{sponsor_placement("revmind", "article-" + f["slug"], "article")}
+{founding_partner_slot()}
+{tow_report_signup("article-" + f["slug"], compact=True)}
+{recheck_html}<section class="correction"><h2>How this story works</h2><p>We publish what we can verify and mark what we cannot. Sponsorship buys clearly labeled exposure only — it does not influence this story. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
+</main>
+""" + FOOT
+
+
+def build_news_index(features):
+    """Racing News index — built once >= NEWS_ARCHIVE_MIN stories."""
+    base = f'https://{SITE["domain"]}'
+    cards = "".join(_article_card(f) for f in features)
+    collection = {
+        "@context": "https://schema.org", "@type": "CollectionPage",
+        "name": "Racing News",
+        "url": f"{base}/news/",
+        "description": "Verified Gulf South drag racing stories: the racers, tracks and weekends behind the results.",
+    }
+    return head(
+        "Racing News — Gulf South Drags",
+        "Verified Gulf South drag racing stories: the racers, tracks and weekends behind the results.",
+        "/news/", [collection], SITE["last_checked"],
+        og_image=f"{base}/assets/gulfsouthdrags-homepage-banner.png",
+        og_image_alt="Gulf South Drags — Racing News",
+        og_image_width=2032, og_image_height=774,
+    ) + f"""
+<main class="wrap tow-archive-page">
+<a class="back" href="/">&larr; Gulf South Drags</a>
+<section class="tow-web-hero tow-web-hero-archive">
+<div class="tow-web-hero-copy">
+<span class="tow-report-kicker">Gulf South Drags</span>
+<h1>Racing News</h1>
+<p>The story behind the results — verified, sourced, and checked before it goes up.</p>
+</div>
+</section>
+<section class="section"><div class="feature-card-list">{cards}</div></section>
+{tow_report_signup("news-archive", compact=True)}
 </main>
 """ + FOOT
 
@@ -2690,6 +3109,25 @@ def build_thanks(data):
   if (!el) return;
   if (p.get('kind') === 'tow-report') el.textContent = 'You are on the Weekend Tow Report list. We will keep it focused on the race-weekend information worth opening.';
   if (p.get('kind') === 'partner') el.textContent = 'Thanks for the interest in a Founding Trackside Partner spot. We got your information and will follow up.';
+  // Consent-gated lead conversion: window.gtag exists only after Funding
+  // Choices reports analytics consent granted (or consent not applicable),
+  // so a denied visitor sends nothing. Keyed by kind only — the signup
+  // source stays in D1/Resend, never in this URL. sessionStorage guard
+  // keeps a refresh from double-counting the same lead.
+  var kind = p.get('kind');
+  if (kind === 'tow-report' || kind === 'partner') {
+    var guardKey = 'gsd:generate-lead:' + kind;
+    var sent = false;
+    try { sent = window.sessionStorage.getItem(guardKey) === '1'; } catch (err) { sent = false; }
+    var fireLead = function(){
+      if (sent || typeof window.gtag !== 'function') return;
+      sent = true;
+      try { window.sessionStorage.setItem(guardKey, '1'); } catch (err) { /* ignore */ }
+      window.gtag('event', 'generate_lead', { lead_kind: kind, method: 'lead_form' });
+    };
+    if (typeof window.gtag === 'function') fireLead();
+    else window.addEventListener('gsd:analytics-ready', fireLead);
+  }
 })();
 </script>
 ''' + FOOT
@@ -2819,7 +3257,7 @@ def build_winners_circle(results):
 
 
 def main():
-    global SITE, SERIES, SPONSORS
+    global SITE, SERIES, SPONSORS, ARTICLES, ARTICLE_HOMEPAGE
     today_iso = sponsor_today()
     SPONSORS = load_sponsors(today_iso)
     data = json.load(open(os.path.join(ROOT, "tracks.json")))
@@ -2827,6 +3265,18 @@ def main():
     SERIES = data.get("series", [])
     tow_path = os.path.join(ROOT, "tow_reports.json")
     TOW_REPORTS = json.load(open(tow_path)).get("reports", []) if os.path.isfile(tow_path) else []
+    ARTICLES, ARTICLE_HOMEPAGE = load_articles()
+    PUBLISHED_ARTICLES = published_articles()
+    # Related event/track refs must resolve — a typo'd slug fails the build
+    # instead of silently dropping the internal links.
+    _event_slugs = {x["slug"] for x in data["events"]}
+    _track_slugs = {t["slug"] for t in data["tracks"]}
+    for _f in ARTICLES:
+        if _f.get("related_event_slug") and _f["related_event_slug"] not in _event_slugs:
+            raise ValueError(f"feature {_f['slug']}: unknown related_event_slug {_f['related_event_slug']!r}")
+        if _f.get("related_track_slug") and _f["related_track_slug"] not in _track_slugs:
+            raise ValueError(f"feature {_f['slug']}: unknown related_track_slug {_f['related_track_slug']!r}")
+    NEWS_ARCHIVE = len(PUBLISHED_ARTICLES) >= NEWS_ARCHIVE_MIN
     base = f'https://{SITE["domain"]}'
     results_path = os.path.join(ROOT, "race_results.json")
     RACE_RESULTS = json.load(open(results_path)) if os.path.isfile(results_path) else {"events": []}
@@ -2861,6 +3311,15 @@ def main():
     write(os.path.join(OUT, "privacy", "index.html"), build_privacy(data))
     write(os.path.join(OUT, "tow-report", "index.html"), build_tow_report_index(TOW_REPORTS))
     events_by_slug = {x["slug"]: x for x in data["events"]}
+    tracks_by_slug = {t["slug"]: t for t in data["tracks"]}
+    # Published Race Spotlight stories only — unpublished placeholders are
+    # excluded from the build entirely (no page, sitemap, or llms entry).
+    if NEWS_ARCHIVE:
+        write(os.path.join(OUT, "news", "index.html"),
+              build_news_index(PUBLISHED_ARTICLES))
+    for f in PUBLISHED_ARTICLES:
+        write(os.path.join(OUT, "news", f["slug"], "index.html"),
+              build_article(f, events_by_slug, tracks_by_slug, NEWS_ARCHIVE))
     for r in TOW_REPORTS:
         write(os.path.join(OUT, "tow-report", r["slug"], "index.html"), build_tow_report(r, events_by_slug))
     for t in data["tracks"]:
@@ -2883,6 +3342,9 @@ def main():
     urls += [("/tow-report/", SITE["last_checked"], "0.8")]
     urls += [("/winners-circle/", SITE["last_checked"], "0.8")]
     urls += [(f'/tow-report/{r["slug"]}/', r.get("checked", r["date"]), "0.7") for r in TOW_REPORTS]
+    if NEWS_ARCHIVE:
+        urls += [("/news/", SITE["last_checked"], "0.7")]
+    urls += [(article_url(f), f["checked"], "0.8") for f in PUBLISHED_ARTICLES]
     urls += [(f'/tracks/{t["slug"]}/', t["verified"], "0.8") for t in data["tracks"]]
     urls += [(f'/events/{x["slug"]}/', x["verified"], "0.7") for x in data["events"]]
     urls += [(f'/series/{x["slug"]}/', x["verified"], "0.7") for x in SERIES]
@@ -2941,6 +3403,10 @@ def main():
     for x in SERIES:
         ll.append(f'- [{x["name"]}]({base}/series/{x["slug"]}/): {x["sanction"]}, '
                   f'{x["region"]}. {x["answer"]}')
+    if PUBLISHED_ARTICLES:
+        ll += ["", "## Race Spotlight", ""]
+        for f in PUBLISHED_ARTICLES:
+            ll.append(f'- [{f["title"]}]({base}{article_url(f)}): {f["date"]}. {f["dek"]}')
     ll += ["", "## Weekend Tow Report", ""]
     for r in TOW_REPORTS:
         ll.append(f'- [{r["title"]}]({base}/tow-report/{r["slug"]}/): {r["date"]}. {r["preview"]}')
@@ -2971,7 +3437,9 @@ def main():
             '<p class="answer">That link is wrong or the page has moved. '
             '<a href="/">Start from the track list</a>.</p></main>' + FOOT)
 
-    n = 9 + len(active_profiles) + len(TOW_REPORTS) + len(data["tracks"]) + len(data["events"]) + len(SERIES)
+    n = (9 + len(active_profiles) + len(TOW_REPORTS) + len(data["tracks"])
+         + len(data["events"]) + len(SERIES) + len(PUBLISHED_ARTICLES)
+         + (1 if NEWS_ARCHIVE else 0))
     print(f"Built {n} pages + sitemap, robots.txt, llms.txt, 404 into site/")
 
 

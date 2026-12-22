@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Gulf South Drags — Race Spotlight">
+  <rect width="1200" height="630" fill="#14181c"/>
+  <rect width="1200" height="14" fill="#f26b1d"/>
+  <rect y="616" width="1200" height="14" fill="#1f6fb2"/>
+  <g>
+    <rect x="86" y="150" width="16" height="330" rx="3" fill="#0d1114"/>
+    <circle cx="78" cy="180" r="17" fill="#ffc94f"/><circle cx="110" cy="180" r="17" fill="#ffc94f"/>
+    <circle cx="78" cy="232" r="17" fill="#ffc94f"/><circle cx="110" cy="232" r="17" fill="#ffc94f"/>
+    <circle cx="94" cy="300" r="24" fill="#ff8b23"/>
+    <circle cx="94" cy="362" r="24" fill="#ff8b23"/>
+    <circle cx="94" cy="424" r="24" fill="#3ceb72"/>
+  </g>
+  <text x="190" y="238" font-family="'Barlow Condensed', Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="8" fill="#ffc94f">RACE SPOTLIGHT</text>
+  <text x="186" y="368" font-family="'Barlow Condensed', Arial, sans-serif" font-size="128" font-weight="800" font-style="italic" fill="#ffffff">Gulf South<tspan fill="#f26b1d">Drags</tspan></text>
+  <rect x="192" y="404" width="640" height="6" fill="#f26b1d"/>
+  <text x="190" y="472" font-family="'Barlow', Arial, sans-serif" font-size="40" font-weight="600" fill="#b9c6d1">Know before you tow</text>
+</svg>
