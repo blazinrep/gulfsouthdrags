@@ -367,30 +367,23 @@ export async function onRequestPost(context) {
   const message = clean(form.get('message'), 1200);
 
   let alreadySubscribed = false;
-
+  let confirmed = false;
   try {
-    if (kind === 'tow_report') {
-      const existing = await context.env.GSD_LEADS_DB.prepare(
-        'SELECT 1 AS found FROM leads WHERE kind = ? AND email = ? LIMIT 1',
-      )
-        .bind(kind, email)
-        .first();
-      alreadySubscribed = Boolean(existing);
-    }
-
-    await context.env.GSD_LEADS_DB.prepare(`
+    // The unique key decides which concurrent request owns the conversion.
+    const db = context.env.GSD_LEADS_DB;
+    const result = await db.prepare(`
       INSERT INTO leads (kind, email, first_name, business_name, website, message, source)
       VALUES (?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(kind, email) DO UPDATE SET
-        first_name = excluded.first_name,
-        business_name = excluded.business_name,
-        website = excluded.website,
-        message = excluded.message,
-        source = excluded.source,
-        updated_at = CURRENT_TIMESTAMP
-    `)
-      .bind(kind, email, firstName, businessName, website, message, source)
-      .run();
+      ON CONFLICT(kind, email) DO NOTHING
+    `).bind(kind, email, firstName, businessName, website, message, source).run();
+    alreadySubscribed = result.meta?.changes !== 1;
+    if (alreadySubscribed) {
+      await db.prepare(`
+        UPDATE leads SET first_name=?, business_name=?, website=?, message=?,
+          source=?, updated_at=CURRENT_TIMESTAMP WHERE kind=? AND email=?
+      `).bind(firstName, businessName, website, message, source, kind, email).run();
+    }
+    confirmed = kind === 'partner' && !alreadySubscribed;
   } catch (err) {
     console.error('lead insert failed', err);
     return new Response('We could not save that right now. Please try again.', {
@@ -422,6 +415,7 @@ export async function onRequestPost(context) {
         !contactSync.conflictFallback;
 
       if (eligibleForWelcomeEvent) {
+        confirmed = true;
         let idempotencyKey = null;
         try {
           idempotencyKey = await welcomeEventIdempotencyKey(email);
@@ -461,10 +455,15 @@ export async function onRequestPost(context) {
     }
   }
 
-  return Response.redirect(
-    new URL(redirectFor(kind), context.request.url).toString(),
-    303,
-  );
+  const headers = new Headers({
+    Location: new URL(redirectFor(kind), context.request.url).toString(),
+    'Cache-Control': 'no-store',
+  });
+  if (confirmed) {
+    const label = kind === 'partner' ? 'partner' : 'tow-report';
+    headers.set('Set-Cookie', 'gsd_new=' + label + '; Max-Age=30; Path=/thanks/; Secure; SameSite=Lax');
+  }
+  return new Response(null, { status: 303, headers });
 }
 
 export function onRequestGet() {

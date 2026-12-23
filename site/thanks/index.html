@@ -168,7 +168,7 @@ window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Thanks — Gulf South Drags">
 <meta name="twitter:description" content="Thanks for connecting with Gulf South Drags.">
-<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="robots" content="noindex,follow">
 <meta name="author" content="Gulf South Drags">
 <meta property="article:modified_time" content="2026-12-12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -222,6 +222,9 @@ window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
   // keeps a refresh from double-counting the same lead.
   var kind = p.get('kind');
   if (kind === 'tow-report' || kind === 'partner') {
+    // Consume the short-lived confirmation before waiting for consent.
+    if (!document.cookie.split('; ').includes('gsd_new=' + kind)) return;
+    document.cookie = 'gsd_new=; Max-Age=0; Path=/thanks/; Secure; SameSite=Lax';
     var guardKey = 'gsd:generate-lead:' + kind;
     var sent = false;
     try { sent = window.sessionStorage.getItem(guardKey) === '1'; } catch (err) { sent = false; }
