@@ -665,7 +665,7 @@ test('9. Approved Jarvis desktop 650px banner cap and mobile recruitment CTA CSS
   assert.match(css, /\.sponsor-placement \.sponsor-banner-link\s*\{\s*max-width:\s*650px;/);
   assert.match(css, /\.partner-btn\s*\{\s*white-space:\s*normal;\s*overflow-wrap:\s*break-word;/);
   const home = fs.readFileSync(path.join(REPO_ROOT, 'site', 'index.html'), 'utf8');
-  assert.match(home, /style\.css\?v=20261222-race-spotlight-v1/);
+  assert.match(home, /style\.css\?v=20261224-race-start-banner-v1/);
 });
 
 test('10. Committed RevMind JPEGs exist in assets/revmind/, are valid JPEGs, and pass active build without stubs', () => {
