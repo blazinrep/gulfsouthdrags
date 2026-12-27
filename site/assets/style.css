@@ -1419,6 +1419,15 @@ a.tow-race-row:hover { background: var(--paper-2); }
   margin: 0.35rem 0 0;
   color: #8ea0ae;
 }
+.hero-branded .first-visit {
+  display: inline-block;
+  padding: 0.7rem 0;
+  color: var(--gold);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.hero-branded .first-visit:hover,
+.hero-branded .first-visit:focus-visible { color: #fff; }
 .hero-branded .hero-actions {
   flex: none;
   margin-top: 0;
