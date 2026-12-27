@@ -251,6 +251,8 @@ test('8. First Time at the Drag Strip (Racing 101): SEO, FAQPage AEO schema, OG 
   assert.match(html, /"@type":"Article"/);
   assert.match(html, /"articleSection":"Racing 101"/);
   assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /Pit access varies by track and event/);
+  assert.doesNotMatch(html, /open[- ]pit access|covers grandstand seating and pit access|almost always gives you open access/i);
   assert.match(html, /How does the drag racing Christmas tree work\?/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /racing-101-first-time-drag-strip-og\.jpg/);
