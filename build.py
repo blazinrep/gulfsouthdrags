@@ -1385,6 +1385,14 @@ def build_index(data):
         f'{" &middot; formerly " + e(t["former_names"][0]) if t.get("former_names") else ""}</span></a>'
         for t in archive_tracks)
 
+    guide = next((a for a in published_articles()
+                  if a["slug"] == "first-time-at-the-drag-strip"), None)
+    guide_link = (
+        f'<a class="first-visit" href="{article_url(guide)}">'
+        'First time at the drag strip? What to bring and what to expect &rarr;</a>'
+        if guide else ""
+    )
+
     return head(
         f'Drag races near me in Mississippi, Louisiana & Alabama — {s["name"]}',
         s["description"], "/", [website, itemlist, faq_schema], s["last_checked"],
@@ -1406,6 +1414,7 @@ def build_index(data):
 <div>
 <p class="lede">Verified drag-racing schedules, track status and race-day information across the Gulf South.</p>
 <p class="lede-sub">Built for the racer deciding whether to hook up the trailer.</p>
+{guide_link}
 </div>
 <div class="hero-actions">
 <a class="btn" href="#race-next">What&rsquo;s racing next?</a>
