@@ -243,6 +243,9 @@ test('8. First Time at the Drag Strip (Racing 101): SEO, FAQPage AEO schema, OG 
   assert.equal(r.ok, true, r.stdout + (r.stderr || ''));
   assert.match(r.stdout, /PREFLIGHT: PASS/);
   const slug = 'first-time-at-the-drag-strip';
+  const hero = read(dir, 'index.html').split('<main>')[1].split('</section>')[0];
+  assert.ok(hero.includes(`href="/news/${slug}/"`));
+  assert.match(hero, /First time at the drag strip\?/);
   const html = read(dir, `news/${slug}/index.html`);
   assert.match(html, /<title>First Time at the Drag Strip: What to Bring, Expect &amp; Know \| Gulf South Drags<\/title>/);
   assert.match(html, /"@type":"Article"/);
