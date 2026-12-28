@@ -183,6 +183,8 @@ test('5. Upgraded broadcast bracket simulator renders SVG race cars, working Chr
   assert.match(html, /data-sim-audio/);
   assert.match(html, /Sound: On/);
   assert.match(html, /Stage &amp; Run/);
+  assert.match(html, /Red Light vs\. Breakout &mdash; Who Loses\?/);
+  assert.doesNotMatch(html, /Red Light Beats Everything/i);
 
   const css = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'style.css'), 'utf8');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.sim-launch-smoke/);

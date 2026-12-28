@@ -418,7 +418,7 @@ def build_bracket_racing_guide(ctx):
         ),
         (
             "What happens if one driver red-lights and the other driver breaks out?",
-            "The red light always takes precedence. A red light happens first chronologically at the starting line and immediately disqualifies that driver, so the opponent wins even if they later run quicker than their dial-in down-track.",
+            "The driver who red-lights loses. Leaving the starting line before the green bulb lights up is a foul start that happens first, so the red-lighting driver loses the round even if their opponent later runs quicker than their dial-in (breaks out) down-track, as long as the opponent makes a legal pass without a safety violation such as crossing the centerline.",
         ),
         (
             "What happens when both drivers red-light in a bracket race?",
@@ -718,11 +718,11 @@ def build_bracket_racing_guide(ctx):
 <h3>3. The Breakout Rule (and Double Breakouts)</h3>
 <p>Without a breakout rule, every driver could simply write a slow dial-in on the window to grab an unfair head start. Running quicker than your own dial-in is called <strong>breaking out</strong> and costs you the round when your opponent stays above their dial-in. If <em>both</em> drivers break out in the same round (a <strong>double breakout</strong>), the driver who stayed closer to their dial-in &mdash; breaking out by the smaller amount &mdash; wins.</p>
 
-<h3>4. Hierarchy of Infractions (Red Light Beats Everything)</h3>
-<p>When both a red light and a breakout happen in the same pair, <strong>the red light always loses</strong>. Because a starting-line foul occurs before the run even begins, a red-lighting driver is disqualified immediately even if the other car runs under its dial-in down-track.</p>
+<h3>4. Red Light vs. Breakout &mdash; Who Loses?</h3>
+<p>Leaving the starting line before your green bulb turns on triggers a <strong>red light</strong> (a foul start). If one driver red-lights and the other driver breaks out in the same race, <strong>the driver who red-lights loses</strong>. Because a red light happens first at the starting line, the race is already decided before the finish-line clocks are reached &mdash; so the other driver still advances even if they run quicker than their dial-in down-track (as long as they make a legal pass without a safety violation like crossing the centerline).</p>
 
 <div class="r101-callout">
-<strong>Track-Specific Rule Watch-Out:</strong> If <em>both</em> drivers red-light in a handicapped pair, tracks differ on who wins. Traditional bracket rules award the loss to the <strong>first car to foul chronologically</strong> (the slower car, whose tree dropped first). Many major bracket series and modern timing facilities use Compulink&rsquo;s <strong>TruSTART</strong> system, which awards the loss to the <strong>worst red light</strong> (largest negative reaction time) regardless of who left first. Try the <em>Double Red Light</em> preset above and toggle between <em>First Red</em> and <em>Worst Red</em> to see the winner flip. Track rules also vary on electronics (Box / Super Pro delay boxes vs. No-Box / Footbrake) and buybacks.
+<strong>Track-Specific Rule Watch-Out:</strong> If <em>both</em> drivers red-light in a handicapped pair, tracks differ on who wins. Traditional bracket rules give the loss to the <strong>first car to leave early</strong> (typically the slower car, whose countdown finishes first). Many major bracket series and modern timing facilities instead use Compulink&rsquo;s <strong>TruSTART</strong> system, which gives the loss to the <strong>worst red light</strong> (the driver who jumped earliest before their own green light) regardless of who launched first. Try the <em>Double Red Light</em> preset above and toggle between <em>First Red</em> and <em>Worst Red</em> to see the winner flip. Track rules also vary on electronics (Box / Super Pro delay boxes vs. No-Box / Footbrake) and buybacks.
 </div>
 
 <h2>Connecting the Simulator to Your Time Slip</h2>
