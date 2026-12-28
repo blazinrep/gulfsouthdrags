@@ -19,6 +19,8 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
+import racing101
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "site")
 
@@ -571,6 +573,7 @@ def head(
     og_image_width=None,
     og_image_height=None,
     published_time=None,
+    extra_head="",
 ):
     base = f'https://{SITE["domain"]}'
     url = base + path
@@ -620,9 +623,9 @@ def head(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261222-race-spotlight-v1">
+<link rel="stylesheet" href="/assets/style.css?v=20261227-racing-101-v1">
 <link rel="icon" href="{FAVICON}">
-<meta name="theme-color" content="#14181c">
+<meta name="theme-color" content="#14181c">{f"{chr(10)}{extra_head}" if extra_head else ""}
 {blocks}
 </head>
 <body>
@@ -630,6 +633,7 @@ def head(
 <a class="wordmark" href="/">{TREE_SVG}<span class="wm-text">Gulf South<em>Drags</em></span></a>
 <nav class="topnav">
 <a href="/#race-next">Race next</a>
+<a href="/racing-101/">Racing 101</a>
 {news_link}<a href="/tow-report/">Tow report</a>
 <a href="/winners-circle/">Winners</a>
 <a href="/#tracks">Tracks</a>
@@ -644,7 +648,7 @@ def head(
 FOOT = """
 <footer class="wrap">
 <p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
-<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p class="footer-links"><a href="/racing-101/">Racing 101</a> &middot; <a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
 <p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
 <p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
 <p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
@@ -1406,9 +1410,11 @@ def build_index(data):
 <div>
 <p class="lede">Verified drag-racing schedules, track status and race-day information across the Gulf South.</p>
 <p class="lede-sub">Built for the racer deciding whether to hook up the trailer.</p>
+<a class="r101-hero-link" href="/racing-101/">New to the strip? Explore Racing 101: guides, time slip reader &amp; bracket simulator &rarr;</a>
 </div>
 <div class="hero-actions">
 <a class="btn" href="#race-next">What&rsquo;s racing next?</a>
+<a class="btn btn-ghost" href="/racing-101/">Racing 101</a>
 <a class="btn btn-ghost" href="#tracks">Find a track</a>
 </div>
 </div>
@@ -1436,6 +1442,7 @@ def build_index(data):
 <div class="race-grid panel-all">{all_cards}</div>
 </div>
 </section>
+{racing101.racing_101_homepage_section(e, {a["slug"] for a in published_articles()})}
 {tow_report_signup("homepage")}
 {sponsor_placement("revmind", "homepage", "website")}
 {founding_partner_slot()}
@@ -2948,6 +2955,10 @@ def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
     related.append('<a class="event-card" href="/tow-report/">'
                    '<span class="event-when">Briefing</span>'
                    '<span class="event-name">Weekend Tow Report archive</span></a>')
+    if (f.get("category") or "") == "Racing 101":
+        related.insert(0, '<a class="event-card" href="/racing-101/">'
+                          '<span class="event-dates">Racing 101 Resource Hub</span>'
+                          '<span class="event-name">Interactive Time Slip Reader, Bracket Simulator &amp; Junior Dragster Guide</span></a>')
     related_html = ('<section class="section feature-related"><h2>Keep digging</h2>'
                     + "".join(related) + "</section>\n")
 
@@ -3320,6 +3331,28 @@ def main():
 
     write(os.path.join(OUT, "index.html"), build_index(data))
     write(os.path.join(OUT, "winners-circle", "index.html"), build_winners_circle(RACE_RESULTS))
+    published_slugs = {f["slug"] for f in PUBLISHED_ARTICLES}
+    r101_ctx = {
+        "e": e,
+        "base": base,
+        "site": SITE,
+        "head": head,
+        "crumbs": crumbs,
+        "nice_date": nice_date,
+        "faq_block": faq_block,
+        "sponsor_placement": sponsor_placement,
+        "founding_partner_slot": founding_partner_slot,
+        "tow_report_signup": tow_report_signup,
+        "foot": FOOT,
+        "published_slugs": published_slugs,
+    }
+    write(os.path.join(OUT, "racing-101", "index.html"), racing101.build_racing_101_hub(r101_ctx))
+    write(os.path.join(OUT, "racing-101", "how-to-read-a-time-slip", "index.html"),
+          racing101.build_time_slip_guide(r101_ctx))
+    write(os.path.join(OUT, "racing-101", "how-bracket-racing-works", "index.html"),
+          racing101.build_bracket_racing_guide(r101_ctx))
+    write(os.path.join(OUT, "racing-101", "parents-guide-junior-drag-racing", "index.html"),
+          racing101.build_junior_drag_racing_guide(r101_ctx))
     for st in ("MS", "AL", "LA"):
         write(os.path.join(OUT, "drag-strips", STATE_NAME[st].lower(), "index.html"),
               build_state_hub(data, st))
@@ -3362,6 +3395,7 @@ def main():
     urls += [("/privacy/", SITE["last_checked"], "0.5")]
     urls += [("/tow-report/", SITE["last_checked"], "0.8")]
     urls += [("/winners-circle/", SITE["last_checked"], "0.8")]
+    urls += list(racing101.RACING_101_PAGE_URLS)
     urls += [(f'/tow-report/{r["slug"]}/', r.get("checked", r["date"]), "0.7") for r in TOW_REPORTS]
     if NEWS_ARCHIVE:
         urls += [("/news/", SITE["last_checked"], "0.7")]
@@ -3428,6 +3462,9 @@ def main():
         ll += ["", "## Race Spotlight", ""]
         for f in PUBLISHED_ARTICLES:
             ll.append(f'- [{f["title"]}]({base}{article_url(f)}): {f["date"]}. {f["dek"]}')
+    ll += ["", "## Racing 101", ""]
+    for item in racing101.active_resources(published_slugs):
+        ll.append(f'- [{item["title"]}]({base}{item["url"]}): {item["summary"]}')
     ll += ["", "## Weekend Tow Report", ""]
     for r in TOW_REPORTS:
         ll.append(f'- [{r["title"]}]({base}/tow-report/{r["slug"]}/): {r["date"]}. {r["preview"]}')
@@ -3458,8 +3495,8 @@ def main():
             '<p class="answer">That link is wrong or the page has moved. '
             '<a href="/">Start from the track list</a>.</p></main>' + FOOT)
 
-    n = (9 + len(active_profiles) + len(TOW_REPORTS) + len(data["tracks"])
-         + len(data["events"]) + len(SERIES) + len(PUBLISHED_ARTICLES)
+    n = (9 + len(racing101.RACING_101_PAGE_URLS) + len(active_profiles) + len(TOW_REPORTS)
+         + len(data["tracks"]) + len(data["events"]) + len(SERIES) + len(PUBLISHED_ARTICLES)
          + (1 if NEWS_ARCHIVE else 0))
     print(f"Built {n} pages + sitemap, robots.txt, llms.txt, 404 into site/")
 

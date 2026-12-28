@@ -95,6 +95,13 @@ Last checked: 2026-12-12. Every listing on this site carries the date it was las
 - [The Next Generation of Drag Racing Shines on the Mississippi Gulf Coast](https://gulfsouthdrags.com/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/): 2026-12-22. Two young competitors capture $47,000 in reported victories during Junior Dragster Christmas on the Coast at Gulfport Dragway.
 - [First Time at the Drag Strip: What to Expect, What to Bring, and How to Enjoy Race Night](https://gulfsouthdrags.com/news/first-time-at-the-drag-strip/): 2026-12-22. A practical beginner's guide to attending a grassroots drag race in Mississippi, Louisiana, and Alabama — from hearing protection and open-pit access to reading the Christmas tree and understanding bracket racing.
 
+## Racing 101
+
+- [First Time at the Drag Strip](https://gulfsouthdrags.com/news/first-time-at-the-drag-strip/): What to bring, how the Christmas tree works, pit etiquette, and how to confirm track schedules before driving out.
+- [How to Read a Drag Racing Time Slip](https://gulfsouthdrags.com/racing-101/how-to-read-a-time-slip/): Explore an interactive 1/4-mile and 1/8-mile thermal time slip line by line — reaction time, 60-foot, 330-foot, ET, MPH, and why the faster car sometimes loses.
+- [How Bracket Racing Works](https://gulfsouthdrags.com/racing-101/how-bracket-racing-works/): Adjust dial-ins, reaction times, and run times in a live two-car simulator to see handicaps, holeshots, breakouts, red lights, and winning margins in plain English.
+- [A Parent's Guide to Junior Drag Racing](https://gulfsouthdrags.com/racing-101/parents-guide-junior-drag-racing/): NHRA and IHRA age classes, ET limits, safety gear, realistic cost categories, questions to ask before buying, and where juniors race across the Gulf South.
+
 ## Weekend Tow Report
 
 - [Weekend Tow Report #1](https://gulfsouthdrags.com/tow-report/edition-1/): 2026-09-18. Venue change confirmed: Great American 50Ks moves to Gulfport, plus Sept. 19-26 race intel.

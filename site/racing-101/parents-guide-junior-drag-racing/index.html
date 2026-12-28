@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script>
+/* Consent-gated Google tags — Basic Consent Mode.
+   Analytics and advertising consent are respected SEPARATELY:
+   - Google Analytics (gtag.js + GA config) loads when the analytics
+     purpose (analyticsStorage) is allowed, even if advertising is denied.
+   - The AdSense tag loads when the advertising purposes (adStorage,
+     adUserData, adPersonalization) are all allowed, even if analytics
+     is denied.
+   A purpose is allowed when its consent-mode value is GRANTED,
+   NOT_APPLICABLE (EU regulations do not apply to this visitor, e.g. a
+   US visitor — no consent message is shown and the tags load without
+   waiting for a decision), or NOT_CONFIGURED. DENIED or UNKNOWN blocks
+   that purpose's tags. No Google tag loads before Funding Choices
+   reports consent-mode data. Do NOT rely on gtag consent defaults set
+   to 'denied' — the tags are not loaded at all until consent is
+   confirmed for that purpose. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var analyticsLoaded = false;
+  var adsLoaded = false;
+  function purposeAllowed(v) {
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    return v === E.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED;
+  }
+  function consentValues() {
+    try { return window.googlefc.getGoogleConsentModeValues(); } catch (e) { return null; }
+  }
+  function adsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.adStoragePurposeConsentStatus) &&
+           purposeAllowed(s.adUserDataPurposeConsentStatus) &&
+           purposeAllowed(s.adPersonalizationPurposeConsentStatus);
+  }
+  function analyticsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.analyticsStoragePurposeConsentStatus);
+  }
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    var s = consentValues();
+    var adsOk = adsAllowed(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': adsOk ? 'granted' : 'denied',
+      'ad_user_data': adsOk ? 'granted' : 'denied',
+      'ad_personalization': adsOk ? 'granted' : 'denied',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+    try { window.dispatchEvent(new Event('gsd:analytics-ready')); } catch (e) { /* ignore */ }
+  }
+  function loadAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function evaluateAndLoad() {
+    var s = consentValues();
+    if (!s) return;
+    if (analyticsAllowed(s)) loadAnalytics();
+    if (adsAllowed(s)) loadAds();
+  }
+  function deleteCookiesMatching(re) {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (re.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  /* Analytics cookies: _ga, _ga_<container>, _gid, _gat. The pattern
+     deliberately excludes _gac* / _gcl* (advertising click cookies). */
+  var ANALYTICS_COOKIE_RE = /^(_ga$|_ga_|_gid|_gat)/;
+  /* Advertising cookies: _gac*, _gcl*, __gads, __gpi, __eoi. */
+  var AD_COOKIE_RE = /^(_gac|_gcl|__gads|__gpi|__eoi)/;
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try { evaluateAndLoad(); } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        var s = consentValues();
+        if (!s) return;
+        var needReload = false;
+        if (analyticsLoaded && !analyticsAllowed(s)) {
+          deleteCookiesMatching(ANALYTICS_COOKIE_RE);
+          needReload = true;
+        }
+        if (adsLoaded && !adsAllowed(s)) {
+          deleteCookiesMatching(AD_COOKIE_RE);
+          needReload = true;
+        }
+        if (needReload) {
+          /* Reload so the page runs with only the still-allowed tags. */
+          window.location.reload();
+        } else {
+          /* No withdrawal — a purpose may have been newly granted. */
+          try { evaluateAndLoad(); } catch (e) { /* ignore */ }
+        }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Parent&#x27;s Guide to Junior Drag Racing — Gulf South Drags</title>
+<meta name="description" content="Everything parents need to research before starting Junior Drag Racing: NHRA vs. IHRA age groups and ET limits, SFI safety gear, cost categories, buyer questions, and verified Gulf South tracks.">
+<link rel="canonical" href="https://gulfsouthdrags.com/racing-101/parents-guide-junior-drag-racing/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Gulf South Drags">
+<meta property="og:title" content="A Parent&#x27;s Guide to Junior Drag Racing — Gulf South Drags">
+<meta property="og:description" content="Everything parents need to research before starting Junior Drag Racing: NHRA vs. IHRA age groups and ET limits, SFI safety gear, cost categories, buyer questions, and verified Gulf South tracks.">
+<meta property="og:url" content="https://gulfsouthdrags.com/racing-101/parents-guide-junior-drag-racing/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://gulfsouthdrags.com/assets/race-spotlight-jr-dragster-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Parent&#x27;s Guide to Junior Drag Racing — Gulf South Drags">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A Parent&#x27;s Guide to Junior Drag Racing — Gulf South Drags">
+<meta name="twitter:description" content="Everything parents need to research before starting Junior Drag Racing: NHRA vs. IHRA age groups and ET limits, SFI safety gear, cost categories, buyer questions, and verified Gulf South tracks.">
+<meta name="twitter:image" content="https://gulfsouthdrags.com/assets/race-spotlight-jr-dragster-og.jpg">
+<meta name="twitter:image:alt" content="Parent&#x27;s Guide to Junior Drag Racing — Gulf South Drags">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Gulf South Drags">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:modified_time" content="2026-12-27">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261227-racing-101-v1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Crect width='26' height='64' fill='%2314181c'/%3E%3Ccircle cx='6' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='13' cy='26' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='40' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14181c">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"A Parent's Guide to Junior Drag Racing in the Gulf South","description":"What parents need to know before getting into Junior Dragster racing: NHRA and IHRA age classes, ET limits, mandatory safety gear, cost categories, questions to ask, and Gulf South tracks.","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Organization","name":"Gulf South Drags"},"publisher":{"@type":"Organization","name":"Gulf South Drags"},"image":"https://gulfsouthdrags.com/assets/race-spotlight-jr-dragster-og.jpg","mainEntityOfPage":"https://gulfsouthdrags.com/racing-101/parents-guide-junior-drag-racing/","articleSection":"Racing 101"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gulf South Drags","item":"https://gulfsouthdrags.com/"},{"@type":"ListItem","position":2,"name":"Racing 101","item":"https://gulfsouthdrags.com/racing-101/"},{"@type":"ListItem","position":3,"name":"A Parent's Guide to Junior Drag Racing","item":"https://gulfsouthdrags.com/racing-101/parents-guide-junior-drag-racing/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How old does a child have to be to start Junior Drag Racing?","acceptedAnswer":{"@type":"Answer","text":"Under the NHRA Summit Racing Jr. Drag Racing League, children can begin non-competitive single passes at age 5 (Trainee, 20.00 seconds or slower) and begin side-by-side competition at ages 6–7 (13.90 seconds or slower). IHRA's core license structure typically starts Beginner competition around ages 7–9 (with some local tracks offering age 5–6 beginner options). Always confirm the host track's sanctioning body and local age classes."}},{"@type":"Question","name":"How fast do Junior Dragsters go?","acceptedAnswer":{"@type":"Answer","text":"Junior Dragsters race over an 1/8-mile (660-foot) distance with strict age-based elapsed time limits. Entry-level 6–7 year olds in NHRA are capped at 13.90 seconds or slower, 8–9 at 11.90, 10–12 at 8.90, and 13–17 at 7.90 seconds (up to roughly 85 mph). IHRA also offers an Elite license for ages 16–17 running 7.50–7.90 seconds (up to 90 mph) with additional chassis, safety, and state driver's license requirements."}},{"@type":"Question","name":"What safety gear is mandatory for a Junior Dragster driver?","acceptedAnswer":{"@type":"Answer","text":"Both NHRA and IHRA require properly fitted SFI/Snell-rated safety equipment, including an approved full-face helmet with shield, SFI 38.1 head-and-neck restraint (or sanction-approved neck collar where permitted), SFI 16.1/16.2 5-point driver harness, SFI 3.2A/1 driving jacket, full-length non-nylon pants, non-nylon gloves, closed-toe shoes, and mandatory arm restraints."}},{"@type":"Question","name":"How much does an NHRA Junior Drag Racing League license cost?","acceptedAnswer":{"@type":"Answer","text":"Published NHRA Jr. Drag Racing League participant membership and license fees have been listed at roughly $34–$39 per year (or $19/year for non-driving members), though families should verify current annual dues directly on NHRA.com or IHRA.com before applying. Vehicle, safety gear, maintenance, and weekend travel are separate major budget items."}},{"@type":"Question","name":"Where can kids race Junior Dragsters in Mississippi, Louisiana, and Alabama?","acceptedAnswer":{"@type":"Answer","text":"Verified Gulf South tracks with Junior Dragster programs or events include Gulfport Dragway (MS), Swamp Bottom Dragstrip (MS, NHRA Member Track eligible for Summit Jr. Drag Racing League), Twin City Raceway (LA), No Problem Raceway Park (LA), Holiday Raceway (AL), Montgomery International Dragway (AL), and I-22 Motorsports Park (AL). Always verify each track's current season Jr. schedule directly before traveling."}}]}</script>
+</head>
+<body>
+<header class="masthead wrap">
+<a class="wordmark" href="/"><svg class="tree" viewBox="0 0 26 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect x="10" y="0" width="6" height="64" rx="1" fill="#0d1114"/>
+<circle cx="6" cy="6" r="3.4" fill="#ffc94f"/><circle cx="20" cy="6" r="3.4" fill="#ffc94f"/>
+<circle cx="6" cy="15" r="3.4" fill="#ffc94f"/><circle cx="20" cy="15" r="3.4" fill="#ffc94f"/>
+<circle cx="13" cy="26" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="37" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="48" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="59" r="4.9" fill="#3ceb72"/>
+</svg><span class="wm-text">Gulf South<em>Drags</em></span></a>
+<nav class="topnav">
+<a href="/#race-next">Race next</a>
+<a href="/racing-101/">Racing 101</a>
+<a href="/news/">News</a>
+<a href="/tow-report/">Tow report</a>
+<a href="/winners-circle/">Winners</a>
+<a href="/#tracks">Tracks</a>
+<a href="/#intel">Racer intel</a>
+<a href="/#series-list">Series</a>
+</nav>
+<span class="stamp">Checked <time datetime="2026-12-12">12 December 2026</time></span>
+</header>
+
+<main class="wrap tow-report-page r101-page">
+<a class="back" href="/racing-101/">&larr; Racing 101 Hub</a>
+<section class="tow-web-hero r101-hero">
+<div class="tow-web-hero-copy">
+<span class="tow-report-kicker">GSD Racing 101 &middot; Family &amp; Youth Guide</span>
+<h1>A Parent&rsquo;s Guide to Junior Drag Racing</h1>
+<p>Junior Dragsters give kids ages 5 to 17 a structured, bracket-racing entry into motorsports over an 1/8-mile drag strip. This researched reference walks parents through official NHRA and IHRA age classes, safety gear, real ownership cost categories, smart questions to ask before buying, and where juniors compete across the Gulf South.</p>
+<p class="tow-report-meta">Published 27 December 2026 &middot; Rules verified against NHRA &amp; IHRA guidelines</p>
+</div>
+</section>
+
+<section class="section prose r101-prose">
+<h2>1. Getting Started: Visit Before You Buy</h2>
+<p>Junior Dragsters are half-scale dragsters powered by single-cylinder racing engines (commonly Briggs &amp; Stratton or aftermarket billet-block clones) running strictly over an <strong>1/8-mile (660-foot)</strong> course under handicap bracket rules. Because bracket racing rewards starting-line reaction time and repeatable driving rather than buying the fastest engine, younger and newer racers can compete meaningfully right away &mdash; as seen in our coverage of <a href="/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/">Gulfport Dragway&rsquo;s Junior Dragster Christmas on the Coast</a>.</p>
+<p>The smartest first step for any family is <strong>not</strong> shopping online for a race car. Instead:</p>
+<ol>
+<li><strong>Attend two or three local Junior Dragster race days as spectators</strong> (see our <a href="/news/first-time-at-the-drag-strip/">First Time at the Drag Strip</a> checklist). Watch how staging, towing back through the pits, and bracket rounds work in person.</li>
+<li><strong>Confirm which sanctioning body your nearest track uses (NHRA, IHRA, or independent)</strong> before buying chassis components, safety gear, or licenses.</li>
+<li><strong>Complete official licensing paperwork early.</strong> Under the NHRA Summit Racing Jr. Drag Racing League, new drivers require an annual participant membership/license application, a certified copy of their birth certificate on file, a physician-completed medical/physical form, a notarized original Minor Release and Waiver of Liability signed by parents/legal guardians, and supervised license runs at a member track (physical license cards typically take several weeks to process). IHRA tracks maintain parallel sanctioning license requirements.</li>
+</ol>
+
+<h2>2. Age Requirements &amp; Racing Classes (NHRA vs. IHRA)</h2>
+<p>Both NHRA and IHRA strictly govern how quick a Junior Dragster may run based on the driver&rsquo;s age. Exceeding an age group&rsquo;s elapsed time (ET) limit triggers warnings or immediate disqualification under sanctioning rules.</p>
+
+<div class="r101-table-wrap">
+<table class="r101-table">
+<thead>
+<tr>
+<th>Sanction</th>
+<th>Class / License Level</th>
+<th>Age Range</th>
+<th>1/8-Mile ET Limit</th>
+<th>Key Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NHRA</strong></td>
+<td>Trainee</td>
+<td>Age 5</td>
+<td>20.00s or slower</td>
+<td>Non-competitive solo passes only; no side-by-side competition until age 6.</td>
+</tr>
+<tr>
+<td><strong>NHRA</strong></td>
+<td>Youth / Novice</td>
+<td>Ages 6&ndash;7</td>
+<td>13.90s or slower</td>
+<td>Warning quicker than 13.70s; disqualification quicker than 13.50s.</td>
+</tr>
+<tr>
+<td><strong>NHRA</strong></td>
+<td>Novice / Intermediate</td>
+<td>Ages 8&ndash;9</td>
+<td>11.90s or slower</td>
+<td>Warning quicker than 11.70s; disqualification quicker than 11.50s.</td>
+</tr>
+<tr>
+<td><strong>NHRA</strong></td>
+<td>Intermediate / Sportsman</td>
+<td>Ages 10&ndash;12</td>
+<td>8.90s or slower</td>
+<td>Warning quicker than 8.70s; disqualification quicker than 8.50s.</td>
+</tr>
+<tr>
+<td><strong>NHRA</strong></td>
+<td>Advanced</td>
+<td>Ages 13&ndash;17</td>
+<td>7.90s or slower</td>
+<td>Approx. 85 mph cap; eligible through Dec 31 of the year turning 18 under NHRA minor terms.</td>
+</tr>
+<tr>
+<td><strong>IHRA</strong></td>
+<td>Beginner</td>
+<td>Ages 7&ndash;9*</td>
+<td>11.90s or slower</td>
+<td>*Some IHRA member tracks offer age 5&ndash;6 beginner or 12.90/13.90 local brackets.</td>
+</tr>
+<tr>
+<td><strong>IHRA</strong></td>
+<td>Advanced</td>
+<td>Ages 10&ndash;17</td>
+<td>8.90s or slower</td>
+<td>Often sub-bracketed locally (e.g., 10&ndash;12) for weekly track points.</td>
+</tr>
+<tr>
+<td><strong>IHRA</strong></td>
+<td>Masters</td>
+<td>Ages 12&ndash;17</td>
+<td>7.90s or slower</td>
+<td>Standard top weekly Junior bracket speed tier.</td>
+</tr>
+<tr>
+<td><strong>IHRA</strong></td>
+<td>Elite</td>
+<td>Ages 16&ndash;17</td>
+<td>7.50s&ndash;7.90s (90 mph max)</td>
+<td>Requires chromoly chassis, SFI 45.1/45.2 cage padding, SFI 38.1 restraint, rear wing, and valid state driver&rsquo;s license.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="r101-callout">
+<strong>Track-Specific Rules Matter:</strong> Local tracks and regional touring series frequently group weekly trophy or points classes differently (for example, combining 6&ndash;9 and 10&ndash;17 brackets) while still enforcing the host sanctioning body&rsquo;s core age-based ET limits and safety specs. Always read the current year&rsquo;s official NHRA/IHRA rulebook and the host track&rsquo;s supplemental rules before tech inspection.
+</div>
+
+<h2>3. Equipment &amp; Ownership Cost Categories</h2>
+<p>Used Junior Dragster markets, chassis builders, engine combinations, and regional entry fees shift constantly, so we do not guess or invent blanket price estimates. Instead, here are the actual cost categories families should price out locally before committing:</p>
+<ul>
+<li><strong>Sanctioning Membership &amp; License Fees:</strong> Published NHRA Jr. Drag Racing League annual participant dues have been listed in the $34&ndash;$39/year range (and $19/year for non-driving members; multi-year options also exist). Check current NHRA or IHRA fee schedules directly before applying.</li>
+<li><strong>The Race Car (Used Turnkey vs. New Build):</strong> Entry-level used cars configured for slower beginner brackets cost dramatically less than late-model, adjustable-pedal, 7.90-capable cars with billet engines and high-end clutches. Ask local families whether a proven used car with spare parts is coming up for sale as a taller teen ages out.</li>
+<li><strong>Engine, Clutch &amp; Consumables:</strong> Budget for race fuel or methanol (depending on engine build), engine oil, spark plugs, drive belts or chains, clutch weights/springs, and periodic engine refreshes &mdash; plus basic spares so a broken belt does not end a weekend early.</li>
+<li><strong>Mandatory Personal Safety Gear (Factor in Growth):</strong> Kids outgrow helmets, SFI fire jackets, pants, gloves, and shoes. Never buy oversized safety gear hoping a child will &ldquo;grow into it&rdquo; &mdash; ill-fitting helmets and harnesses fail tech inspection and compromise protection.</li>
+<li><strong>Transport &amp; Pit Support:</strong> Depending on what you already own, factor in a pickup bed ramp or enclosed trailer, ratchet tie-downs, a small pit tow vehicle or push handle, basic hand tools, tire pressure gauge, portable air tank, shade canopy, and chairs.</li>
+<li><strong>Race-Weekend Operating Costs:</strong> Track gate admission, Junior class entry fees (which vary widely between local weekly points nights and big-money regional events), fuel, and any overnight lodging or RV hookups.</li>
+</ul>
+
+<h2>4. Safety Considerations &amp; Tech Inspection Essentials</h2>
+<p>Junior Dragsters look playful in the pits, but 7.90-second cars exceed 80 mph in 660 feet. Both NHRA and IHRA enforce strict personal and vehicle safety standards:</p>
+<ul>
+<li><strong>Helmet:</strong> Full-face helmet carrying a current approved Snell or SFI specification with a functioning shield.</li>
+<li><strong>Head &amp; Neck Protection:</strong> SFI 38.1 certified head-and-neck restraint system (mandatory under NHRA JDRL and IHRA Elite; check current IHRA rulebook specs for lower classes).</li>
+<li><strong>5-Point Driver Harness:</strong> SFI 16.1 or 16.2 multi-point restraint system properly adjusted to the driver&rsquo;s frame &mdash; check the SFI certification expiration tag on any used car before buying.</li>
+<li><strong>Fire-Resistant Apparel &amp; Arm Restraints:</strong> SFI 3.2A/1 driving jacket, full-length non-nylon pants (socks tucked in), non-nylon driving gloves, closed-toe/closed-heel shoes, and mandatory arm restraints to keep arms inside the cockpit.</li>
+<li><strong>Chassis &amp; Cockpit Fit:</strong> The driver&rsquo;s helmeted head must remain completely inside the protective roll-cage containment area while seated, with working pedal reach, kill switch, and a functional rear tail light.</li>
+<li><strong>Pit Road Safety:</strong> Junior Dragsters are generally not permitted to drive dynamically through pit areas &mdash; plan to shut the car down on the return road and tow or push it safely back to your pit stall.</li>
+</ul>
+
+<h2>5. Ten Questions Parents Should Ask Before Investing</h2>
+<ol>
+<li>Which nearby tracks actually run a regular Junior Dragster schedule we can attend without burning out on travel?</li>
+<li>Are those tracks NHRA-sanctioned, IHRA-sanctioned, or independent &mdash; and do their age/ET rules align with the car we are looking at?</li>
+<li>Has our child spent a full day in the stands and pits watching Junior Dragsters &mdash; and do <em>they</em> genuinely want to drive?</li>
+<li>Can the chassis we are considering be adjusted (seat/pedal kit) as our child grows, or will they outgrow it in one season?</li>
+<li>When do the SFI seatbelts, helmet rating, and chassis tags expire on a used car?</li>
+<li>Who locally can help tune or rebuild the specific engine and clutch combination installed in this car?</li>
+<li>What spare parts (belts, plugs, jets, clutch hardware, starter battery) come with the car or are easy to source locally?</li>
+<li>How will we load, haul, and store the dragster and pit gear safely at home?</li>
+<li>Can our family realistically support both the weekend schedule and routine between-race maintenance?</li>
+<li>Are there experienced Junior Dragster families at our local track willing to walk us through our first test-and-tune night?</li>
+</ol>
+
+<h2>6. Junior Dragster Opportunities Across the Gulf South</h2>
+<p>Verified open facilities across Mississippi, Louisiana, and Alabama host weekly Junior Dragster bracket classes and major regional youth events. Always confirm current season class dates directly with each track before towing:</p>
+<ul>
+<li><strong>Mississippi &mdash; <a href="/tracks/gulfport-dragway/">Gulfport Dragway</a> (Gulfport, MS · IHRA):</strong> Hosts active weekend Junior Dragster competition alongside marquee regional youth events including the <a href="/events/jr-dragster-5ft-trophy-nationals-2026/">Jr. Dragster 5ft Trophy Nationals</a> and the annual <a href="/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/">BTE King of the Coast Jr. Dragster Christmas on the Coast</a>.</li>
+<li><strong>Mississippi &mdash; <a href="/tracks/swamp-bottom-dragstrip/">Swamp Bottom Dragstrip</a> (Columbia, MS · NHRA Member Track):</strong> Joined the NHRA Member Track Network (Division 4) in July 2026, making the concrete quarter-mile facility eligible to run the NHRA Summit Jr. Drag Racing League and Jr. Street. Confirm upcoming Junior dates directly with the track as its schedule develops.</li>
+<li><strong>Louisiana &mdash; <a href="/tracks/twin-city-raceway/">Twin City Raceway</a> (Monroe, LA · IHRA):</strong> 1/8-mile facility whose four-class bracket program includes a dedicated Jr. Dragster class.</li>
+<li><strong>Louisiana &mdash; <a href="/tracks/no-problem-raceway/">No Problem Raceway Park</a> (Belle Rose, LA · NHRA):</strong> NHRA facility hosting regional bracket weekends that feature Junior classes on select events &mdash; check the track&rsquo;s current schedule before traveling.</li>
+<li><strong>Alabama &mdash; <a href="/tracks/holiday-raceway/">Holiday Raceway</a> (Woodstock, AL · IHRA):</strong> 1/8-mile strip running Saturday bracket racing with Junior Dragster alongside Pro and Footbrake.</li>
+<li><strong>Alabama &mdash; <a href="/tracks/montgomery-international-dragway/">Montgomery International Dragway</a> (Montgomery, AL · IHRA):</strong> Hosts regional bracket weekends and Junior Dragster events throughout the season.</li>
+<li><strong>Alabama &mdash; <a href="/tracks/i-22-motorsports-park/">I-22 Motorsports Park</a> (Eldridge, AL · Independent):</strong> 1/8-mile facility running Super Pro, Footbrake, and Jr. Dragster.</li>
+</ul>
+<p>Browse full verified track lists and last-checked operating statuses in our <a href="/drag-strips/mississippi/">Mississippi</a>, <a href="/drag-strips/louisiana/">Louisiana</a>, and <a href="/drag-strips/alabama/">Alabama</a> drag strip guides, and learn the handicap math every Junior driver uses in our <a href="/racing-101/how-bracket-racing-works/">Bracket Racing Simulator</a>.</p>
+</section>
+
+<section class="section faq prose"><h2>Common questions</h2><h3>How old does a child have to be to start Junior Drag Racing?</h3><p>Under the NHRA Summit Racing Jr. Drag Racing League, children can begin non-competitive single passes at age 5 (Trainee, 20.00 seconds or slower) and begin side-by-side competition at ages 6–7 (13.90 seconds or slower). IHRA&#x27;s core license structure typically starts Beginner competition around ages 7–9 (with some local tracks offering age 5–6 beginner options). Always confirm the host track&#x27;s sanctioning body and local age classes.</p><h3>How fast do Junior Dragsters go?</h3><p>Junior Dragsters race over an 1/8-mile (660-foot) distance with strict age-based elapsed time limits. Entry-level 6–7 year olds in NHRA are capped at 13.90 seconds or slower, 8–9 at 11.90, 10–12 at 8.90, and 13–17 at 7.90 seconds (up to roughly 85 mph). IHRA also offers an Elite license for ages 16–17 running 7.50–7.90 seconds (up to 90 mph) with additional chassis, safety, and state driver&#x27;s license requirements.</p><h3>What safety gear is mandatory for a Junior Dragster driver?</h3><p>Both NHRA and IHRA require properly fitted SFI/Snell-rated safety equipment, including an approved full-face helmet with shield, SFI 38.1 head-and-neck restraint (or sanction-approved neck collar where permitted), SFI 16.1/16.2 5-point driver harness, SFI 3.2A/1 driving jacket, full-length non-nylon pants, non-nylon gloves, closed-toe shoes, and mandatory arm restraints.</p><h3>How much does an NHRA Junior Drag Racing League license cost?</h3><p>Published NHRA Jr. Drag Racing League participant membership and license fees have been listed at roughly $34–$39 per year (or $19/year for non-driving members), though families should verify current annual dues directly on NHRA.com or IHRA.com before applying. Vehicle, safety gear, maintenance, and weekend travel are separate major budget items.</p><h3>Where can kids race Junior Dragsters in Mississippi, Louisiana, and Alabama?</h3><p>Verified Gulf South tracks with Junior Dragster programs or events include Gulfport Dragway (MS), Swamp Bottom Dragstrip (MS, NHRA Member Track eligible for Summit Jr. Drag Racing League), Twin City Raceway (LA), No Problem Raceway Park (LA), Holiday Raceway (AL), Montgomery International Dragway (AL), and I-22 Motorsports Park (AL). Always verify each track&#x27;s current season Jr. schedule directly before traveling.</p></section>
+<section class="section feature-sources"><h2>Authoritative Sources &amp; Rule References</h2><ul><li><a href="https://www.nhra.com/jr-drag-racing-league" rel="noopener">NHRA — Summit Racing Jr. Drag Racing League Official Portal</a></li><li><a href="https://www.nhraracer.com/" rel="noopener">NHRA Racer — Minor License, Medical &amp; Waiver Forms</a></li><li><a href="https://www.ihra.com/" rel="noopener">IHRA — Official Rules &amp; Junior Dragster Licensing</a></li><li><a href="/news/gulfport-junior-dragster-christmas-on-the-coast-2026-results/" rel="noopener">Gulf South Drags — 2026 Gulfport Jr. Dragster Christmas on the Coast Coverage</a></li></ul><p class="feature-sources-note">Age classes, ET limits, safety specifications, and licensing documentation are cross-checked against published NHRA Summit Racing Jr. Drag Racing League and IHRA Junior Dragster resources. Track programs are drawn from the verified Gulf South Drags track database. Always verify current rulebooks, fees, and schedules directly with the sanctioning body and host track before purchasing equipment or traveling.</p></section>
+<section class="section r101-related"><h2>More in Racing 101</h2><div class="r101-grid r101-grid-3"><a class="r101-card" href="/news/first-time-at-the-drag-strip/"><span class="r101-badge">Spectator &amp; First Visit</span><h3 class="r101-card-title">First Time at the Drag Strip</h3><p class="r101-card-summary">What to bring, how the Christmas tree works, pit etiquette, and how to confirm track schedules before driving out.</p><span class="r101-card-cta">Read first-visit guide &rarr;</span></a><a class="r101-card" href="/racing-101/how-to-read-a-time-slip/"><span class="r101-badge">Interactive Tool</span><h3 class="r101-card-title">How to Read a Drag Racing Time Slip</h3><p class="r101-card-summary">Explore an interactive 1/4-mile and 1/8-mile thermal time slip line by line — reaction time, 60-foot, 330-foot, ET, MPH, and why the faster car sometimes loses.</p><span class="r101-card-cta">Explore the time slip &rarr;</span></a><a class="r101-card" href="/racing-101/how-bracket-racing-works/"><span class="r101-badge">Interactive Simulator</span><h3 class="r101-card-title">How Bracket Racing Works</h3><p class="r101-card-summary">Adjust dial-ins, reaction times, and run times in a live two-car simulator to see handicaps, holeshots, breakouts, red lights, and winning margins in plain English.</p><span class="r101-card-cta">Launch bracket simulator &rarr;</span></a></div></section>
+<aside class="sponsor-placement wrap" aria-label="Sponsored placement">
+<p class="sponsor-label">Sponsored &middot; Founding Trackside Partner</p>
+<a class="sponsor-banner-link" data-sponsor-click data-sponsor-impression data-sponsor="revmind" data-placement="racing-101-junior-drag-racing" href="https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&amp;utm_medium=sponsorship&amp;utm_campaign=revmind_founding_partner&amp;utm_content=partner_link&amp;selling_plan=1245478961&amp;variant=40914412044337" rel="sponsored noopener" target="_blank">
+<img class="sponsor-banner" src="/assets/revmind/revmind-banner.jpg" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="lazy" decoding="async">
+</a>
+<p class="sponsor-note">RevMind describes its focus supplement as &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Product claims are RevMind&rsquo;s, not independently verified by Gulf South Drags. <a href="/partners/revmind/">Partner profile</a></p>
+</aside>
+<script>
+(function(){
+  var state = window.__gsdSponsorState = window.__gsdSponsorState || {
+    pending: [],
+    sent: {},
+    listenerBound: false
+  };
+  function impressionKey(el){
+    return (el.getAttribute('data-sponsor') || '') + '|' + (el.getAttribute('data-placement') || '');
+  }
+  function send(name, el){
+    // gtag exists only after analytics consent (or consent not applicable).
+    if (typeof window.gtag !== 'function') return false;
+    window.gtag('event', name, {
+      sponsor: el.getAttribute('data-sponsor') || '',
+      placement: el.getAttribute('data-placement') || '',
+      link_url: el.href || ''
+    });
+    return true;
+  }
+  function emitImpression(el){
+    var key = impressionKey(el);
+    if (state.sent[key]) return;
+    if (send('sponsor_impression', el)) {
+      state.sent[key] = true;
+    } else if (state.pending.indexOf(el) === -1) {
+      state.pending.push(el);
+    }
+  }
+  function flushPending(){
+    if (typeof window.gtag !== 'function' || !state.pending.length) return;
+    var queue = state.pending.slice();
+    state.pending.length = 0;
+    queue.forEach(function(el){ emitImpression(el); });
+  }
+  if (!state.listenerBound) {
+    state.listenerBound = true;
+    window.addEventListener('gsd:analytics-ready', flushPending);
+  }
+  document.querySelectorAll('[data-sponsor-click]').forEach(function(el){
+    if (el.__gsdSponsorClickBound) return;
+    el.__gsdSponsorClickBound = true;
+    el.addEventListener('click', function(){ send('sponsor_click', el); });
+  });
+  if ('IntersectionObserver' in window) {
+    document.querySelectorAll('[data-sponsor-impression]').forEach(function(el){
+      if (el.__gsdSponsorImpressionBound) return;
+      el.__gsdSponsorImpressionBound = true;
+      var seen = false;
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting && !seen) {
+            seen = true;
+            emitImpression(el);
+            io.disconnect();
+          }
+        });
+      }, {threshold: 0.5});
+      io.observe(el);
+    });
+  }
+})();
+</script>
+<aside class="founding-partner wrap" aria-label="Founding Trackside Partner opportunity">
+<div>
+<span class="partner-kicker">Founding Trackside Partner</span>
+<strong>Reach racers while they are deciding where to tow.</strong>
+<p>One of three founding partner positions is sold &mdash; two remain at $350 upfront for 12 months.</p>
+</div>
+<a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
+</aside>
+<section class="tow-report tow-report-compact" id="tow-report">
+<div class="tow-report-inner">
+<div class="tow-report-copy">
+<span class="tow-report-kicker">Know before you tow</span>
+<h2>Get the Weekend Tow Report</h2>
+<p>Confirmed races, schedule changes and the things worth checking before you hook up the trailer.</p>
+</div>
+<div class="tow-report-form-wrap">
+<form class="lead-form" method="post" action="/api/lead">
+<input type="hidden" name="kind" value="tow_report">
+<input type="hidden" name="source" value="racing-101-junior-drag-racing">
+<input class="hp-field" type="text" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<label class="sr-only" for="lead-email-racing-101-junior-drag-racing">Email address</label>
+<input id="lead-email-racing-101-junior-drag-racing" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+<button class="btn" type="submit">Send me the Tow Report</button>
+</form>
+<p class="lead-note">Free. No generic racing-news blast — just useful Gulf South tow intel. Your email is not sold.</p>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="wrap">
+<p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
+<p class="footer-links"><a href="/racing-101/">Racing 101</a> &middot; <a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
+<p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
+<p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
+</footer>
+</body>
+</html>

@@ -446,12 +446,16 @@ def check_output(root, data, rep):
     published_articles = data.get("articles", {}).get("published", [])
     unpublished_articles = data.get("articles", {}).get("unpublished", [])
     news_archive = len(published_articles) >= 1
-    n_expected = (9 + len(active_sponsors) + len(data["reports"]) + len(data["tracks"])
+    n_expected = (9 + 4 + len(active_sponsors) + len(data["reports"]) + len(data["tracks"])
                   + len(data["events"]) + len(data["series"])
-                  + len(published_articles) + (1 if news_archive else 0))  # 9 base + sponsor profiles + reports + tracks + events + series + published articles (+ /news/ index at >=1)
+                  + len(published_articles) + (1 if news_archive else 0))  # 9 base + 4 racing-101 + sponsor profiles + reports + tracks + events + series + published articles (+ /news/ index at >=1)
     expected_urls = {"/", "/drag-strips/mississippi/", "/drag-strips/alabama/",
                      "/drag-strips/louisiana/", "/partners/", "/privacy/",
-                     "/tow-report/", "/winners-circle/"}
+                     "/tow-report/", "/winners-circle/",
+                     "/racing-101/",
+                     "/racing-101/how-to-read-a-time-slip/",
+                     "/racing-101/how-bracket-racing-works/",
+                     "/racing-101/parents-guide-junior-drag-racing/"}
     expected_urls |= {f"/partners/{slug}/" for slug in active_sponsors}
     expected_urls |= {f"/tow-report/{r['slug']}/" for r in data["reports"]}
     expected_urls |= {f"/news/{slug}/" for slug in published_articles}
@@ -625,6 +629,16 @@ def main():
                         capture_output=True, text=True)
     if rc.returncode != 0:
         rep.err(f"build.py does not compile:\n{rc.stderr.strip()}")
+    r101_py = os.path.join(root, "racing101.py")
+    if not os.path.isfile(r101_py):
+        rep.err("missing racing101.py")
+    else:
+        rc_r101 = subprocess.run([sys.executable, "-m", "py_compile", r101_py],
+                                 capture_output=True, text=True)
+        if rc_r101.returncode != 0:
+            rep.err(f"racing101.py does not compile:\n{rc_r101.stderr.strip()}")
+    if not os.path.isfile(os.path.join(root, "assets", "racing-101-tools.js")):
+        rep.err("missing assets/racing-101-tools.js")
 
     lead_js = os.path.join(root, "functions", "api", "lead.js")
     if not os.path.isfile(lead_js):
