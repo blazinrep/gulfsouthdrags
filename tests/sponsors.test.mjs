@@ -51,6 +51,16 @@ function makeTempRepo({ sponsorsOverride = null, createDummyRevmindAssets = fals
   return dir;
 }
 
+// Keep sponsor lifecycle checks independent of the weekly event count.
+function assertPageCount(dir, stdout, activeProfiles) {
+  const read = file => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+  const { tracks, events, series } = read('tracks.json');
+  const published = read('articles.json').articles.filter(a => a.published).length;
+  const count = 9 + tracks.length + events.length + series.length
+    + towReportSlugs(dir).length + published + Number(published > 0) + activeProfiles;
+  assert.ok(stdout.includes(`pages: ${count} (expected ${count})`), stdout);
+}
+
 function runPreflight(dir, buildDate = null, buildNow = null) {
   const env = { ...process.env };
   if (buildDate) env.GSD_BUILD_DATE = buildDate;
@@ -303,7 +313,7 @@ test('1. Pending sponsor (pending_final_approval) never appears publicly, even o
     for (const testDate of ['2026-12-14', '2026-12-15']) {
       const res = runPreflight(dir, testDate);
       assert.equal(res.ok, true, `Expected preflight PASS on ${testDate}:\n${res.stdout}\n${res.stderr}`);
-      assert.match(res.stdout, /pages: 87 \(expected 87\)/);
+      assertPageCount(dir, res.stdout, 0);
 
       const home = fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8');
       const partners = fs.readFileSync(path.join(dir, 'site', 'partners', 'index.html'), 'utf8');
@@ -343,7 +353,7 @@ test('2. Confirmed repo schedule (2026-12-15..2027-12-15) respects Central Time 
     // 2026-12-14 23:59:59 CST == 2026-12-15T05:59:59Z (already Dec 15 in UTC, still Dec 14 in Central Time)
     const beforeMidnight = runPreflight(dir, null, '2026-12-15T05:59:59Z');
     assert.equal(beforeMidnight.ok, true, `Expected PASS before Central midnight:\n${beforeMidnight.stdout}\n${beforeMidnight.stderr}`);
-    assert.match(beforeMidnight.stdout, /pages: 87 \(expected 87\)/);
+    assertPageCount(dir, beforeMidnight.stdout, 0);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), false);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind')), false);
     assert.doesNotMatch(fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8'), /class="sponsor-placement|revmind/i);
@@ -352,19 +362,19 @@ test('2. Confirmed repo schedule (2026-12-15..2027-12-15) respects Central Time 
     // 2026-12-15 00:00:00 CST == 2026-12-15T06:00:00Z -> activates on Central Time start date
     const atMidnight = runPreflight(dir, null, '2026-12-15T06:00:00Z');
     assert.equal(atMidnight.ok, true, `Expected PASS at Central midnight:\n${atMidnight.stdout}\n${atMidnight.stderr}`);
-    assert.match(atMidnight.stdout, /pages: 88 \(expected 88\)/);
+    assertPageCount(dir, atMidnight.stdout, 1);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), true);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'assets', 'revmind', 'revmind-banner.jpg')), true);
 
     // 2027-12-15 23:59:59 CST == 2027-12-16T05:59:59Z -> still active on final day Central Time
     const endOfTerm = runPreflight(dir, null, '2027-12-16T05:59:59Z');
     assert.equal(endOfTerm.ok, true);
-    assert.match(endOfTerm.stdout, /pages: 88 \(expected 88\)/);
+    assertPageCount(dir, endOfTerm.stdout, 1);
 
     // 2027-12-16 00:00:00 CST == 2027-12-16T06:00:00Z -> automatically expired, permanent recognition kept
     const afterExpiry = runPreflight(dir, null, '2027-12-16T06:00:00Z');
     assert.equal(afterExpiry.ok, true);
-    assert.match(afterExpiry.stdout, /pages: 87 \(expected 87\)/);
+    assertPageCount(dir, afterExpiry.stdout, 0);
     assert.equal(fs.existsSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html')), false);
     assert.match(fs.readFileSync(path.join(dir, 'site', 'partners', 'index.html'), 'utf8'), /<strong>RevMind<\/strong>/);
   } finally {
@@ -381,7 +391,7 @@ test('3. Active sponsor renders on start date and expiry date with official spon
     for (const activeDate of ['2026-12-15', '2027-06-01', '2027-12-15']) {
       const res = runPreflight(dir, activeDate);
       assert.equal(res.ok, true, `Expected preflight PASS on ${activeDate}:\n${res.stdout}\n${res.stderr}`);
-      assert.match(res.stdout, /pages: 88 \(expected 88\)/);
+      assertPageCount(dir, res.stdout, 1);
 
       const home = fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8');
       const profile = fs.readFileSync(path.join(dir, 'site', 'partners', 'revmind', 'index.html'), 'utf8');
@@ -451,7 +461,7 @@ test('4. Expired sponsor automatically stops all paid placements on daily rebuil
   try {
     const res = runPreflight(dir, '2027-12-16'); // 1 day after expiry_date 2027-12-15
     assert.equal(res.ok, true, `Expected preflight PASS after expiry:\n${res.stdout}\n${res.stderr}`);
-    assert.match(res.stdout, /pages: 87 \(expected 87\)/);
+    assertPageCount(dir, res.stdout, 0);
     assert.match(res.stdout, /broken internal links: 0/);
 
     const home = fs.readFileSync(path.join(dir, 'site', 'index.html'), 'utf8');

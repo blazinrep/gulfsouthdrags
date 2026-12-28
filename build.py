@@ -1504,7 +1504,7 @@ def build_index(data):
 </div>
 </section>
 
-<section class="section home-section wrap" id="winners-circle"><div class="home-section-head"><h2>🏆 Winner&rsquo;s Circle</h2><p class="home-section-sub">FTD at Gulfport: Bailey Ferraro, Johnson Raynor, Jason Lynch, Talon Farmer and David Hammons are the reported winners of the five $40,000 main events, November 3–7. The Great American USA $50K&rsquo;s at Gulfport, October 13–17, added four more $50,000 winners: Matt Richard, Kyle Rumley, Brad Clarke and Gary Williams. Advertised prizes are not verified as paid.</p></div><p><a class="btn" href="/winners-circle/">See race results &rarr;</a></p></section>
+<section class="section home-section wrap" id="winners-circle"><div class="home-section-head"><h2>🏆 Winner&rsquo;s Circle</h2><p class="home-section-sub">December at Gulfport: Julianna Gersten&rsquo;s reported $37,000 Caheely Performance Jr. Dragster win and Alexa Berlett&rsquo;s $10,000 Right Trailers Invitational victory headline Christmas on the Coast, and Jay Farlow took the King of the Mountain Track Champions Race on December 2. Advertised prizes are not verified as paid.</p></div><p><a class="btn" href="/winners-circle/">See race results &rarr;</a></p></section>
 
 <section class="section home-section alt wrap" id="worth-the-tow">
 <div class="home-section-head">

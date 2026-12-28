@@ -1689,6 +1689,72 @@ main.winners-circle table tbody tr:nth-child(even) {
   }
 }
 
+/* Stack results inside each event on narrow screens. Keep column headers
+   available to assistive technology, including when a runner-up is unknown. */
+@media (max-width: 680px) {
+  main.winners-circle table {
+    display: block;
+    min-width: 0;
+    margin: 1rem 0;
+  }
+  main.winners-circle table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  main.winners-circle table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .85rem;
+  }
+  main.winners-circle table tbody tr,
+  main.winners-circle table tbody tr:nth-child(even) {
+    display: flex;
+    flex-direction: column;
+    padding: .9rem;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--orange);
+    overflow-wrap: anywhere;
+  }
+  main.winners-circle table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    line-height: 1.45;
+  }
+  main.winners-circle table td:first-child {
+    font-size: .85rem;
+    color: var(--ink-soft);
+    margin-bottom: .65rem;
+  }
+  main.winners-circle table td:nth-child(2)::before,
+  main.winners-circle table td:last-child::before {
+    display: block;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--blue-deep);
+  }
+  main.winners-circle table td:nth-child(2)::before { content: "Reported winner"; }
+  main.winners-circle table td:nth-child(2) strong {
+    display: block;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    margin: .15rem 0 .3rem;
+  }
+  main.winners-circle table td:last-child {
+    margin-top: .7rem;
+    padding-top: .65rem;
+    border-top: 1px solid var(--rule);
+  }
+  main.winners-circle table td:last-child::before { content: "Runner-up"; }
+  main.winners-circle table td:last-child:empty::after { content: "Not reported"; }
+}
+
 /* --- sponsor placements (Founding Trackside Partner) --- */
 .sponsor-placement { margin-top: 1rem; margin-bottom: 1rem; }
 .sponsor-label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 0.4rem; }

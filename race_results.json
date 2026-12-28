@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28",
+ "updated": "2026-12-22",
  "events": [
   {
    "slug": "ftd-gulfport-2026",
@@ -187,6 +187,90 @@
     "sixteenth_finalist": null
    },
    "source_label": "Gulfport Dragway official results"
+  },
+  {
+   "slug": "gulfport-christmas-on-the-coast-jr-dragster-2026",
+   "name": "BTE King of the Coast Jr. Dragster Christmas on the Coast",
+   "track": "Gulfport Dragway",
+   "advertised_winner_prize": 20000,
+   "results": [
+    {
+     "date": "2026-12-20",
+     "winner": "Julianna Gersten",
+     "runner_up": "Calvin Weaver",
+     "class": "Caheely Performance main event \u2014 reported $37,000 payout (advertised $20,000, raised on car count)"
+    },
+    {
+     "date": "2026-12-20",
+     "winner": "Alexa Berlett",
+     "runner_up": "Jace Renoll",
+     "class": "Right Trailers $10,000 Invitational"
+    },
+    {
+     "date": "2026-12-19",
+     "winner": "Team Benchwarmers",
+     "runner_up": null,
+     "class": "SDPC Dream Team Challenge 6-17, reported by team captain"
+    }
+   ],
+   "pending": [
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21"
+   ],
+   "source_note": "Caheely main event and Invitational reported by DragCoverage Dec 21, 2026; Gersten follows DragCoverage. Other reports use Gerston. Direct confirmation outstanding. Berlett also won the Race Your Way In qualifier, 13 consecutive round wins. Dream Team 6-17 attributed to the team captain in the December 22 winners ledger. Primary link unavailable. Thursday shootout, Friday and Monday $5K winners pending. Advertised purses from event flyers; actual payments not independently verified.",
+   "source_url": "https://dragcoverage.com/the-girls-keep-dominating-alexa-berlett-wins-10000-jr-dragster-invitational/",
+   "class": "Junior Dragster",
+   "source_label": "DragCoverage (Caheely and Invitational results)"
+  },
+  {
+   "slug": "gulfport-king-of-the-mountain-finale-2026",
+   "name": "Busch Light King of the Mountain Finale",
+   "track": "Gulfport Dragway",
+   "advertised_winner_prize": 1000,
+   "results": [
+    {
+     "date": "2026-12-02",
+     "winner": "Jay Farlow",
+     "runner_up": "Andy Turner",
+     "class": "Track Champions Race \u2014 2026 Track Champion"
+    },
+    {
+     "date": "2026-12-02",
+     "winner": "Layne Lewis",
+     "runner_up": "Zack Pearce",
+     "class": "King of the Mountain"
+    },
+    {
+     "date": "2026-12-02",
+     "winner": "David Garland",
+     "runner_up": "Terry Parker",
+     "class": "1/4 Street"
+    }
+   ],
+   "pending": [],
+   "source_note": "Official results published by Gulfport Dragway Dec 3, 2026. Series paid $25,600 total in 2026 per track. Champion prize advertised $1,000 plus BTE transmission case and 2027 Gold Card; actual payments not independently verified.",
+   "source_url": "https://gulfportdragway.com/dec-2-wednesday-night-busch-light-king-of-the-mountain-race-results/",
+   "class": "Bracket",
+   "source_label": "Gulfport Dragway official results"
+  },
+  {
+   "slug": "holiday-wreck-the-halls-2026",
+   "name": "Wreck the Halls Demolition Drag",
+   "track": "Holiday Raceway",
+   "advertised_winner_prize": 500,
+   "results": [
+    {
+     "date": "2026-12-05",
+     "winner": "Kori Kimbrell",
+     "runner_up": "Lee Staggs"
+    }
+   ],
+   "pending": [],
+   "source_note": "Winner and runner-up announced by Holiday Raceway Dec 5, 2026. $500 winner-takes-all advertised; actual payment not independently verified.",
+   "source_url": "https://www.facebook.com/HOLIDAYRACEWAY/posts/pfbid0377ioH5cR4axaVwF4LAF2gLKYj3H7MfAyUJTFDKSRqmWwLQyUuJ3JWYCkfN8czYbsl",
+   "class": "Demolition Drag",
+   "source_label": "Holiday Raceway official results"
   }
  ]
 }

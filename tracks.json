@@ -3,7 +3,7 @@
   "anchor": "Hattiesburg, MS",
   "description": "Drag races near you in Mississippi, Louisiana and Alabama — this weekend's races, drag strips, schedules and the date each listing was last checked.",
   "domain": "gulfsouthdrags.com",
-  "last_checked": "2026-12-12",
+  "last_checked": "2026-12-22",
   "name": "Gulf South Drags",
   "tagline": "Every drag strip in Mississippi, Louisiana and Alabama. Checked every week."
  },
@@ -85,13 +85,13 @@
    "name": "Swamp Bottom Dragstrip",
    "notes": "Opened September 5–6, 2026. Built on more than 300 acres of former timber land by owners Bradley and Tawan Reid, after about two years of work. Facility includes a quarter-mile concrete surface, viewing tower, grandstands, restrooms and parking. Joined the NHRA Member Track Network in July 2026, which makes it eligible to run the NHRA Summit Racing E.T. Series presented by Hoosier, the Summit Jr. Drag Racing League, NHRA Street Legal and Jr. Street. Opening weekend was deliberately test and tune plus grudge racing, to lay rubber on fresh concrete before points racing begins.",
    "phone": "601-810-6655 / 601-248-3143",
-   "race_days": "Most recent race: TNT/Grudge Racing, Saturday 21 November 2026 — gates open 11 AM, track hot 12 PM, staging lanes close 7 PM. The Saturday 12 December 2026 Christmas Bike Race and Christmas Race were cancelled on the morning of 12 December because of rain forecast for after lunch; no reschedule date was announced in the track's post.",
+   "race_days": "Next race: New Year's Heads Up Bash, Saturday 2 January 2027 — gates open 10 AM, kids bike race 11 AM, track hot 1 PM. The Saturday 12 December 2026 Christmas Bike Race and Christmas Race were cancelled on the morning of 12 December because of rain forecast for after lunch; no reschedule date was announced in the track's post.",
    "sanction": "NHRA Member Track — South Central (Division 4)",
    "slug": "swamp-bottom-dragstrip",
    "state": "MS",
    "status": "open",
    "surface": "Concrete",
-   "verified": "2026-12-12",
+   "verified": "2026-12-22",
    "website": "https://swampbottomdragstrip.com/",
    "meta_title": "Swamp Bottom Dragstrip — Schedule & Results | Columbia, MS",
    "meta_description": "Swamp Bottom Dragstrip in Columbia, MS — NHRA quarter-mile concrete track. Schedule, race days and results; most recent race Nov 7, 2026."
@@ -2610,6 +2610,63 @@
    "detail": "The 2027 Wednesday Night Busch Light King of the Mountain Series kicks off January 27, 2027 at Gulfport Dragway. The 2026 Wednesday Night season concluded December 2, 2026, with no racing Wednesday December 9. Start times, classes, and other details for January 27 have not been announced.",
    "source": "Gulfport Dragway official Facebook post, 9 December 2026 (screenshot by owner the same day): 'The 2027 Wednesday Night Busch Light King of the Mountain Series kicks off January 27!!!!!'; 2026 Wednesday Night season concluded December 2, 2026, no racing Wednesday December 9.",
    "verified": "2026-12-09"
+  },
+  {
+   "city": "Columbia",
+   "dates": "Saturday 2 January 2027",
+   "detail": "Swamp Bottom opens 2027 with its New Year's Heads Up Bash — slick-prepped heads-up racing. Gates open 10 AM, kids bike race (ages 3–12) 11 AM, track hot 1 PM. Spectators $20, kids 10 and under free. Test and Tune tech card entry available; tech card price was not shown on the flyer — confirm with the track.\n\n28X (door cars only; 28x10.5 Non-W or 275 radial; no wheelie bars; .400 pro tree): $100 car/driver, $2,500 to win guaranteed, $500 runner-up.\n\nDaily Driver (sponsored by J-Bros Diesel LLC; OEM-bodied cars/trucks, full factory interior, factory/OEM transmission with no aftermarket transbrake, exhaust exiting at or near the axle or factory exit, AWD on hard tires, DOT-approved radial or hard tire, tagged and insured; Spirit of the Class Rule in effect): $40 car/driver, $400 to win, $100 runner-up.\n\nFull Size Street Truck Shootout (Marceaux Racing; licensed and insured, all factory body panels with fiberglass hood/bumper allowed, AWD welcome, any tire, stock-style suspension): $500 to win, $100 for second, $40 first-round buyback with 100% payback to the purse. Street Truck entry fee was not clearly shown on the flyer — confirm with the track before you tow.",
+   "event_type": "drag",
+   "major_event": false,
+   "name": "New Year's Heads Up Bash — Swamp Bottom Dragstrip",
+   "prices": [
+    [
+     "Spectators",
+     "$20"
+    ],
+    [
+     "Kids 10 and under",
+     "Free"
+    ],
+    [
+     "28X",
+     "$100 car/driver — $2,500 to win guaranteed, $500 runner-up"
+    ],
+    [
+     "Daily Driver",
+     "$40 car/driver — $400 to win, $100 runner-up"
+    ],
+    [
+     "Full Size Street Truck Shootout",
+     "$500 to win, $100 second; entry fee not shown on flyer — confirm with track"
+    ],
+    [
+     "Test & Tune tech card",
+     "Available; price not shown on flyer — confirm with track"
+    ]
+   ],
+   "schedule": [
+    [
+     "Saturday 2 January",
+     "Gates open 10:00 AM."
+    ],
+    [
+     "Saturday 2 January — 11:00 AM",
+     "Kids bike race, ages 3–12."
+    ],
+    [
+     "Saturday 2 January — 1:00 PM",
+     "Track hot. 28X, Daily Driver and Full Size Street Truck Shootout."
+    ]
+   ],
+   "series_slugs": [],
+   "slug": "swamp-bottom-new-years-heads-up-bash-2027",
+   "source": "Swamp Bottom Dragstrip Facebook flyer posted 21 December 2026, reviewed 22 December 2026. Tech card price and Street Truck entry fee not shown on flyer and left unconfirmed.",
+   "start_iso": "2027-01-02",
+   "state": "MS",
+   "summary": "Swamp Bottom opens 2027 with its New Year's Heads Up Bash on Jan 2 — gates 10 AM, kids bike race 11 AM, track hot 1 PM, $20 spectators, kids 10 & under free. 28X pays $2,500 guaranteed.",
+   "track_name": "Swamp Bottom Dragstrip",
+   "track_slug": "swamp-bottom-dragstrip",
+   "verified": "2026-12-22"
   }
  ],
  "faq": [
