@@ -885,9 +885,9 @@
         ln.voice.sub.frequency.setTargetAtTime(f * 0.5, now, 0.025);
         ln.voice.lfoGain.gain.setTargetAtTime(p.lope, now, 0.03);
         ln.voice.filter.frequency.setTargetAtTime(Math.max(180, p.cutoff * s), now, 0.03);
-        ln.voice.gain.setTargetAtTime(Math.max(0.0001, p.gain), now, 0.03);
+        ln.voice.gain.gain.setTargetAtTime(Math.max(0.0001, p.gain), now, 0.03);
         ln.voice.noiseFilter.frequency.setTargetAtTime(Math.max(220, (350 + p.mult * 260) * s), now, 0.03);
-        ln.voice.noiseGain.setTargetAtTime(Math.max(0.0001, p.noise), now, 0.03);
+        ln.voice.noiseGain.gain.setTargetAtTime(Math.max(0.0001, p.noise), now, 0.03);
 
         // One-shot tree cues & launch tire bark
         ['a1', 'a2', 'a3'].forEach(function (bulbKey) {

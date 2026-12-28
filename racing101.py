@@ -12,7 +12,7 @@ Stdlib only — zero external dependencies.
 
 RACING_101_UPDATED = "2026-12-27"
 
-RACING_101_TOOLS_SCRIPT = '<script defer src="/assets/racing-101-tools.js?v=20261227-r101-v3"></script>'
+RACING_101_TOOLS_SCRIPT = '<script defer src="/assets/racing-101-tools.js?v=20261227-r101-v4"></script>'
 
 RACING_101_RESOURCES = [
     {

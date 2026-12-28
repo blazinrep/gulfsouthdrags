@@ -194,8 +194,83 @@ test('5. Upgraded broadcast bracket simulator renders SVG race cars, working Chr
   assert.match(js, /visibilitychange/);
 
   // Audio engine fails gracefully without Web Audio in headless/Node environments
-  const { createDragAudioEngine } = loadToolsVm();
+  const { createDragAudioEngine, evaluateBracketRace } = loadToolsVm();
   const eng = createDragAudioEngine();
   assert.equal(eng.startRun(1), false);
   eng.stop();
+
+  // Strict Web Audio API mock verifying every GainNode vs AudioParam method call across full race lifecycle
+  const makeParam = () => ({
+    value: 0,
+    setValueAtTime() {},
+    setTargetAtTime() {},
+    exponentialRampToValueAtTime() {},
+    cancelScheduledValues() {},
+  });
+  let startedCount = 0;
+  let stoppedCount = 0;
+  class MockAudioContext {
+    constructor() {
+      this.sampleRate = 44100;
+      this.currentTime = 0;
+      this.state = 'running';
+      this.destination = {};
+    }
+    resume() { this.state = 'running'; }
+    createBuffer(ch, len) { return { getChannelData: () => new Float32Array(len) }; }
+    createOscillator() {
+      return {
+        type: 'sine',
+        frequency: makeParam(),
+        connect() {},
+        start() { startedCount += 1; },
+        stop() { stoppedCount += 1; },
+      };
+    }
+    createGain() { return { gain: makeParam(), connect() {} }; }
+    createWaveShaper() { return { curve: null, oversample: 'none', connect() {} }; }
+    createBiquadFilter() { return { type: 'lowpass', frequency: makeParam(), Q: makeParam(), connect() {} }; }
+    createBufferSource() {
+      return {
+        buffer: null,
+        loop: false,
+        connect() {},
+        start() { startedCount += 1; },
+        stop() { stoppedCount += 1; },
+      };
+    }
+    createStereoPanner() { return { pan: makeParam(), connect() {} }; }
+  }
+  const srcWithAudio = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'racing-101-tools.js'), 'utf8');
+  const audioSandbox = {
+    window: { AudioContext: MockAudioContext },
+    document: { querySelector: () => null, addEventListener: () => {} },
+    Float32Array,
+    Math,
+  };
+  vm.createContext(audioSandbox);
+  vm.runInContext(srcWithAudio, audioSandbox);
+  const liveEng = audioSandbox.window.GSD_RACING101.createDragAudioEngine();
+  const cfg = { leftDial: 11.40, leftRT: -0.008, leftET: 11.44, rightDial: 10.20, rightRT: 0.055, rightET: 10.21, redRule: 'first' };
+  const res = evaluateBracketRace(cfg);
+  assert.equal(liveEng.startRun(1), true);
+  const frames = [
+    { t: -1.8, lTree: {}, rTree: {} },
+    { t: -1.4, lTree: { a1: true }, rTree: {} },
+    { t: -0.9, lTree: { a2: true }, rTree: {} },
+    { t: -0.4, lTree: { a3: true }, rTree: { a1: true } },
+    { t: 0.0, lTree: { red: true }, rTree: { a2: true } },
+    { t: 1.25, lTree: { red: true }, rTree: { grn: true } },
+    { t: 4.5, lTree: { red: true }, rTree: { grn: true } },
+    { t: 12.0, lTree: { red: true }, rTree: { grn: true } },
+  ];
+  for (const f of frames) {
+    const lRaw = Math.max(0, Math.min(1, (f.t - (res.leftOffset + cfg.leftRT)) / cfg.leftET));
+    const rRaw = Math.max(0, Math.min(1, (f.t - (res.rightOffset + cfg.rightRT)) / cfg.rightET));
+    liveEng.updateFrame(f.t, cfg, res, lRaw, rRaw, f.lTree, f.rTree);
+  }
+  assert.equal(liveEng.startRun(0.4), true, 'Slow-mo restart stops previous run and starts cleanly');
+  liveEng.stop();
+  assert.ok(startedCount >= 18, `Expected engine voices + tree cues + launch bark to start, got ${startedCount}`);
+  assert.ok(stoppedCount >= 18, `Expected all audio sources to stop cleanly, got ${stoppedCount}`);
 });
