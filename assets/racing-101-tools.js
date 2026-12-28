@@ -632,6 +632,7 @@
     };
     var redRuleBtns = rootEl.querySelectorAll('[data-red-rule]');
     var presetBtns = rootEl.querySelectorAll('[data-bracket-preset]');
+    var speedBtns = rootEl.querySelectorAll('[data-sim-speed]');
     var replayBtn = rootEl.querySelector('[data-bracket-replay]');
 
     var verdictBox = rootEl.querySelector('[data-bs-verdict]');
@@ -642,15 +643,53 @@
     var rightStatEl = rootEl.querySelector('[data-bs-right-stat]');
     var movEl = rootEl.querySelector('[data-bs-mov]');
 
+    var phaseEl = rootEl.querySelector('[data-bs-phase]');
+    var clockEl = rootEl.querySelector('[data-bs-clock]');
+    var hdcpPillEl = rootEl.querySelector('[data-bs-hdcp-pill]');
+
+    var leftLaneEl = rootEl.querySelector('[data-track-lane="left"]');
+    var rightLaneEl = rootEl.querySelector('[data-track-lane="right"]');
     var leftCarEl = rootEl.querySelector('[data-car="left"]');
     var rightCarEl = rootEl.querySelector('[data-car="right"]');
-    var leftLightEl = rootEl.querySelector('[data-light="left"]');
-    var rightLightEl = rootEl.querySelector('[data-light="right"]');
-    var leftLaneTag = rootEl.querySelector('[data-lane-tag="left"]');
-    var rightLaneTag = rootEl.querySelector('[data-lane-tag="right"]');
+    var leftSmokeEl = rootEl.querySelector('[data-smoke="left"]');
+    var rightSmokeEl = rootEl.querySelector('[data-smoke="right"]');
+
+    var boards = {
+      left: {
+        box: rootEl.querySelector('[data-board="left"]'),
+        dial: rootEl.querySelector('[data-sb-dial="left"]'),
+        rt: rootEl.querySelector('[data-sb-rt="left"]'),
+        et: rootEl.querySelector('[data-sb-et="left"]'),
+        win: rootEl.querySelector('[data-win-beacon="left"]'),
+        status: rootEl.querySelector('[data-board-status="left"]'),
+      },
+      right: {
+        box: rootEl.querySelector('[data-board="right"]'),
+        dial: rootEl.querySelector('[data-sb-dial="right"]'),
+        rt: rootEl.querySelector('[data-sb-rt="right"]'),
+        et: rootEl.querySelector('[data-sb-et="right"]'),
+        win: rootEl.querySelector('[data-win-beacon="right"]'),
+        status: rootEl.querySelector('[data-board-status="right"]'),
+      },
+    };
+
+    var bulbs = {};
+    ['left', 'right'].forEach(function (side) {
+      bulbs[side] = {
+        pre: rootEl.querySelector('[data-bulb="' + side + '-pre"]'),
+        stg: rootEl.querySelector('[data-bulb="' + side + '-stg"]'),
+        a1: rootEl.querySelector('[data-bulb="' + side + '-a1"]'),
+        a2: rootEl.querySelector('[data-bulb="' + side + '-a2"]'),
+        a3: rootEl.querySelector('[data-bulb="' + side + '-a3"]'),
+        grn: rootEl.querySelector('[data-bulb="' + side + '-grn"]'),
+        red: rootEl.querySelector('[data-bulb="' + side + '-red"]'),
+      };
+    });
 
     var redRule = 'first';
+    var replaySpeed = 1;
     var animFrame = null;
+    var lastFinalFracs = { left: 1, right: 1 };
 
     function readConfig() {
       return {
@@ -664,57 +703,243 @@
       };
     }
 
-    function setCarPositions(lPct, rPct) {
-      if (leftCarEl) leftCarEl.style.left = Math.max(0, Math.min(88, lPct)) + '%';
-      if (rightCarEl) rightCarEl.style.left = Math.max(0, Math.min(88, rPct)) + '%';
+    function setBulb(el, on) {
+      if (el) el.classList.toggle('is-lit', !!on);
     }
 
-    function showFinalPositions(res) {
+    function setTreeLane(side, opts) {
+      var b = bulbs[side];
+      if (!b) return;
+      setBulb(b.pre, opts.pre);
+      setBulb(b.stg, opts.stg);
+      setBulb(b.a1, opts.a1);
+      setBulb(b.a2, opts.a2);
+      setBulb(b.a3, opts.a3);
+      setBulb(b.grn, opts.grn);
+      setBulb(b.red, opts.red);
+    }
+
+    function laneTravelPx(laneEl, carEl) {
+      if (!laneEl || !carEl) return 220;
+      var laneW = laneEl.clientWidth || 300;
+      var carW = carEl.offsetWidth || 84;
+      // Car starts at left: 10px, finish beam is at right: 6%
+      var startX = 10;
+      var finishX = laneW * 0.94;
+      return Math.max(40, finishX - carW - startX);
+    }
+
+    function setCarFrac(side, frac) {
+      var clamped = Math.max(0, Math.min(1.03, frac));
+      var laneEl = side === 'left' ? leftLaneEl : rightLaneEl;
+      var carEl = side === 'left' ? leftCarEl : rightCarEl;
+      if (!carEl) return;
+      var travel = laneTravelPx(laneEl, carEl);
+      carEl.style.transform = 'translate3d(' + (clamped * travel).toFixed(1) + 'px, -50%, 0)';
+    }
+
+    function setLaunchSmoke(side, active) {
+      var el = side === 'left' ? leftSmokeEl : rightSmokeEl;
+      if (el) el.classList.toggle('is-active', !!active);
+    }
+
+    function fmtBoardRT(rt) {
+      if (rt < -1e-9) return '-' + Math.abs(rt).toFixed(3);
+      return '.' + rt.toFixed(3).split('.')[1];
+    }
+
+    function computeFinalFracs(cfg, res) {
+      // Exact kinematic position when the first car breaks the finish beam
+      var firstFinish = Math.min(res.leftFinishClock, res.rightFinishClock);
+      var lStart = res.leftOffset + cfg.leftRT;
+      var rStart = res.rightOffset + cfg.rightRT;
+      var lRaw = Math.max(0, Math.min(1, (firstFinish - lStart) / Math.max(0.5, cfg.leftET)));
+      var rRaw = Math.max(0, Math.min(1, (firstFinish - rStart) / Math.max(0.5, cfg.rightET)));
+      // Progressive drag acceleration exponent (~1.68 matches 60'/330'/660' real kinematics)
+      var lPos = Math.pow(lRaw, 1.68);
+      var rPos = Math.pow(rRaw, 1.68);
+      if (res.firstToStripe === 'left') lPos = 1;
+      else if (res.firstToStripe === 'right') rPos = 1;
+      return { left: lPos, right: rPos };
+    }
+
+    function updateBoardsFinal(cfg, res) {
+      ['left', 'right'].forEach(function (side) {
+        var b = boards[side];
+        var isWin = res.winner === side;
+        var isRed = side === 'left' ? res.leftRed : res.rightRed;
+        var isBO = side === 'left' ? res.leftBreakout : res.rightBreakout;
+        var dial = side === 'left' ? cfg.leftDial : cfg.rightDial;
+        var rt = side === 'left' ? cfg.leftRT : cfg.rightRT;
+        var et = side === 'left' ? cfg.leftET : cfg.rightET;
+        var boAmt = side === 'left' ? res.leftBreakoutAmt : res.rightBreakoutAmt;
+        var overAmt = side === 'left' ? res.leftOverDial : res.rightOverDial;
+
+        if (b.dial) b.dial.textContent = fmtSec(dial, 2);
+        if (b.rt) {
+          b.rt.textContent = fmtBoardRT(rt);
+          b.rt.classList.toggle('is-foul', isRed);
+          b.rt.classList.toggle('is-sharp', !isRed && rt <= 0.025);
+        }
+        if (b.et) {
+          b.et.textContent = fmtSec(et, 3);
+          b.et.classList.toggle('is-foul', isBO);
+        }
+        if (b.win) b.win.classList.toggle('is-lit', isWin);
+        if (b.box) {
+          b.box.classList.toggle('is-winner', isWin);
+          b.box.classList.toggle('is-foul-lane', !isWin && (isRed || isBO));
+        }
+        if (b.status) {
+          if (isRed) b.status.textContent = 'RED LIGHT (' + fmtSigned(rt) + ')';
+          else if (isBO) b.status.textContent = 'BREAKOUT (-' + fmtSec(boAmt) + ')';
+          else if (isWin && res.holeshot) b.status.textContent = 'HOLESHOT WINNER';
+          else if (isWin) b.status.textContent = 'WINNER (+' + fmtSec(overAmt) + ' OVER)';
+          else b.status.textContent = '+' + fmtSec(overAmt) + ' OVER DIAL';
+        }
+      });
+    }
+
+    function showFinalState(cfg, res) {
       if (animFrame) {
         cancelAnimationFrame(animFrame);
         animFrame = null;
       }
-      var lPos = 86;
-      var rPos = 86;
-      if (res.firstToStripe === 'left') {
-        rPos = Math.max(24, 86 - Math.min(35, res.mov * 28));
-      } else if (res.firstToStripe === 'right') {
-        lPos = Math.max(24, 86 - Math.min(35, res.mov * 28));
+      lastFinalFracs = computeFinalFracs(cfg, res);
+      setCarFrac('left', lastFinalFracs.left);
+      setCarFrac('right', lastFinalFracs.right);
+      setLaunchSmoke('left', false);
+      setLaunchSmoke('right', false);
+
+      setTreeLane('left', { pre: true, stg: true, a1: false, a2: false, a3: false, grn: !res.leftRed, red: res.leftRed });
+      setTreeLane('right', { pre: true, stg: true, a1: false, a2: false, a3: false, grn: !res.rightRed, red: res.rightRed });
+      updateBoardsFinal(cfg, res);
+
+      if (phaseEl) {
+        phaseEl.textContent = 'FINAL';
+        phaseEl.className = 'sim-phase-pill is-final';
       }
-      setCarPositions(lPos, rPos);
+      if (clockEl) {
+        clockEl.textContent = fmtSec(Math.min(res.leftFinishClock, res.rightFinishClock), 3) + 's';
+      }
+    }
+
+    function evaluateTreeAtTime(simTime, greenTime, rt, isRed) {
+      // Sportsman 0.500s sequential countdown: A1 at -1.5s, A2 at -1.0s, A3 at -0.5s, Green at 0.0s
+      var launchTime = greenTime + rt;
+      var rel = simTime - greenTime;
+      var leftBeam = simTime >= launchTime;
+      return {
+        pre: !leftBeam,
+        stg: !leftBeam,
+        a1: rel >= -1.5 && rel < -1.0,
+        a2: rel >= -1.0 && rel < -0.5,
+        a3: rel >= -0.5 && rel < 0.0 && !(isRed && leftBeam),
+        grn: !isRed && rel >= 0.0,
+        red: isRed && leftBeam,
+      };
     }
 
     function runReplay(cfg, res) {
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced || typeof window.requestAnimationFrame !== 'function') {
-        showFinalPositions(res);
+        showFinalState(cfg, res);
         return;
       }
       if (animFrame) cancelAnimationFrame(animFrame);
-      setCarPositions(0, 0);
 
-      var maxClock = Math.max(res.leftFinishClock, res.rightFinishClock, 1);
-      var animDurationMs = 2400; // Compressed visual replay proportional to real race timing
+      // Start clock before slower car's first amber (-1.50s) so staging & full Sportsman tree play smoothly
+      var startSim = -1.95;
+      var endSim = Math.max(res.leftFinishClock, res.rightFinishClock) + 0.12;
+      var simSpan = Math.max(2.5, endSim - startSim);
+
+      // 1x Broadcast compresses full tree + pass into ~3.6s; 0.4x Slow-Mo plays 2.5x slower (~9.0s)
+      var baseDurationMs = 3600;
+      var animDurationMs = Math.round(baseDurationMs / replaySpeed);
       var startTs = null;
+
+      // Reset scoreboards for live broadcast reveal
+      ['left', 'right'].forEach(function (side) {
+        var b = boards[side];
+        var dial = side === 'left' ? cfg.leftDial : cfg.rightDial;
+        if (b.dial) b.dial.textContent = fmtSec(dial, 2);
+        if (b.rt) { b.rt.textContent = '---'; b.rt.classList.remove('is-foul', 'is-sharp'); }
+        if (b.et) { b.et.textContent = '---'; b.et.classList.remove('is-foul'); }
+        if (b.win) b.win.classList.remove('is-lit');
+        if (b.box) b.box.classList.remove('is-winner', 'is-foul-lane');
+        if (b.status) b.status.textContent = 'STAGED';
+      });
+      setCarFrac('left', 0);
+      setCarFrac('right', 0);
 
       function step(ts) {
         if (!startTs) startTs = ts;
         var frac = Math.min(1, (ts - startTs) / animDurationMs);
-        var simTime = frac * maxClock;
+        var simTime = startSim + frac * simSpan;
 
-        var lStart = res.leftOffset + Math.max(0, cfg.leftRT);
-        var rStart = res.rightOffset + Math.max(0, cfg.rightRT);
-        var lProg = simTime <= lStart ? 0 : Math.min(1, (simTime - lStart) / Math.max(0.5, cfg.leftET));
-        var rProg = simTime <= rStart ? 0 : Math.min(1, (simTime - rStart) / Math.max(0.5, cfg.rightET));
+        // Live phase & clock HUD
+        if (phaseEl) {
+          if (simTime < -1.5) {
+            phaseEl.textContent = 'STAGED';
+            phaseEl.className = 'sim-phase-pill is-staged';
+          } else if (simTime < 0) {
+            phaseEl.textContent = 'COUNTDOWN';
+            phaseEl.className = 'sim-phase-pill is-countdown';
+          } else {
+            phaseEl.textContent = replaySpeed < 1 ? 'SLOW-MO' : 'RACING';
+            phaseEl.className = 'sim-phase-pill is-racing';
+          }
+        }
+        if (clockEl) {
+          clockEl.textContent = (simTime < 0 ? '0.000' : fmtSec(simTime, 3)) + 's';
+        }
 
-        // Gentle acceleration curve
-        setCarPositions(Math.pow(lProg, 1.35) * 86, Math.pow(rProg, 1.35) * 86);
+        // Independent synchronized Sportsman trees (real handicap offset!)
+        setTreeLane('left', evaluateTreeAtTime(simTime, res.leftOffset, cfg.leftRT, res.leftRed));
+        setTreeLane('right', evaluateTreeAtTime(simTime, res.rightOffset, cfg.rightRT, res.rightRed));
+
+        // Progressive drag acceleration kinematics (u^1.68)
+        var lLaunch = res.leftOffset + cfg.leftRT;
+        var rLaunch = res.rightOffset + cfg.rightRT;
+        var lRaw = simTime <= lLaunch ? 0 : Math.min(1, (simTime - lLaunch) / Math.max(0.5, cfg.leftET));
+        var rRaw = simTime <= rLaunch ? 0 : Math.min(1, (simTime - rLaunch) / Math.max(0.5, cfg.rightET));
+
+        setCarFrac('left', Math.pow(lRaw, 1.68));
+        setCarFrac('right', Math.pow(rRaw, 1.68));
+        setLaunchSmoke('left', lRaw > 0 && lRaw < 0.14);
+        setLaunchSmoke('right', rRaw > 0 && rRaw < 0.14);
+
+        // Progressive live scoreboard reveals (R/T on launch, ET at stripe)
+        if (simTime >= lLaunch && boards.left.rt) {
+          boards.left.rt.textContent = fmtBoardRT(cfg.leftRT);
+          boards.left.rt.classList.toggle('is-foul', res.leftRed);
+          boards.left.rt.classList.toggle('is-sharp', !res.leftRed && cfg.leftRT <= 0.025);
+          if (boards.left.status && simTime < res.leftFinishClock) {
+            boards.left.status.textContent = res.leftRed ? 'RED FOUL!' : 'UNDERWAY';
+          }
+        }
+        if (simTime >= rLaunch && boards.right.rt) {
+          boards.right.rt.textContent = fmtBoardRT(cfg.rightRT);
+          boards.right.rt.classList.toggle('is-foul', res.rightRed);
+          boards.right.rt.classList.toggle('is-sharp', !res.rightRed && cfg.rightRT <= 0.025);
+          if (boards.right.status && simTime < res.rightFinishClock) {
+            boards.right.status.textContent = res.rightRed ? 'RED FOUL!' : 'UNDERWAY';
+          }
+        }
+        if (simTime >= res.leftFinishClock && boards.left.et) {
+          boards.left.et.textContent = fmtSec(cfg.leftET, 3);
+          boards.left.et.classList.toggle('is-foul', res.leftBreakout);
+        }
+        if (simTime >= res.rightFinishClock && boards.right.et) {
+          boards.right.et.textContent = fmtSec(cfg.rightET, 3);
+          boards.right.et.classList.toggle('is-foul', res.rightBreakout);
+        }
 
         if (frac < 1) {
           animFrame = requestAnimationFrame(step);
         } else {
           animFrame = null;
-          showFinalPositions(res);
+          showFinalState(cfg, res);
         }
       }
       animFrame = requestAnimationFrame(step);
@@ -734,6 +959,11 @@
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      speedBtns.forEach(function (b) {
+        var on = parseFloat(b.getAttribute('data-sim-speed')) === replaySpeed;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
 
       var res = evaluateBracketRace(cfg);
       verdictBox.setAttribute('data-winner', res.winner);
@@ -742,10 +972,13 @@
 
       if (res.slowerLane === 'left') {
         hdcpEl.textContent = 'Left leaves ' + fmtSec(res.handicap, 2) + 's first';
+        if (hdcpPillEl) hdcpPillEl.textContent = 'LEFT +' + fmtSec(res.handicap, 2) + 's HEAD START';
       } else if (res.slowerLane === 'right') {
         hdcpEl.textContent = 'Right leaves ' + fmtSec(res.handicap, 2) + 's first';
+        if (hdcpPillEl) hdcpPillEl.textContent = 'RIGHT +' + fmtSec(res.handicap, 2) + 's HEAD START';
       } else {
         hdcpEl.textContent = '0.00s (Heads-up start)';
+        if (hdcpPillEl) hdcpPillEl.textContent = 'HEADS-UP START';
       }
 
       var leftFlag = res.leftRed
@@ -766,27 +999,10 @@
           ? fmtSec(res.mov) + 's at stripe'
           : res.outcomeCode.replace(/_/g, ' ');
 
-      if (leftLightEl) {
-        leftLightEl.className = 'sim-tree-light ' + (res.leftRed ? 'is-red' : 'is-green');
-        leftLightEl.textContent = res.leftRed ? 'RED' : 'GRN';
-      }
-      if (rightLightEl) {
-        rightLightEl.className = 'sim-tree-light ' + (res.rightRed ? 'is-red' : 'is-green');
-        rightLightEl.textContent = res.rightRed ? 'RED' : 'GRN';
-      }
-      if (leftLaneTag) {
-        leftLaneTag.textContent = res.winner === 'left' ? 'WIN' : (res.leftRed ? 'FOUL' : (res.leftBreakout ? 'B/O' : ''));
-        leftLaneTag.className = 'sim-lane-tag' + (res.winner === 'left' ? ' is-win' : (res.leftRed || res.leftBreakout ? ' is-foul' : ''));
-      }
-      if (rightLaneTag) {
-        rightLaneTag.textContent = res.winner === 'right' ? 'WIN' : (res.rightRed ? 'FOUL' : (res.rightBreakout ? 'B/O' : ''));
-        rightLaneTag.className = 'sim-lane-tag' + (res.winner === 'right' ? ' is-win' : (res.rightRed || res.rightBreakout ? ' is-foul' : ''));
-      }
-
       if (shouldAnimate) {
         runReplay(cfg, res);
       } else {
-        showFinalPositions(res);
+        showFinalState(cfg, res);
       }
     }
 
@@ -802,6 +1018,13 @@
       b.addEventListener('click', function () {
         redRule = b.getAttribute('data-red-rule');
         render(false);
+      });
+    });
+
+    speedBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        replaySpeed = parseFloat(b.getAttribute('data-sim-speed')) || 1;
+        render(true);
       });
     });
 
@@ -826,6 +1049,13 @@
         render(true);
       });
     }
+
+    window.addEventListener('resize', function () {
+      if (!animFrame) {
+        setCarFrac('left', lastFinalFracs.left);
+        setCarFrac('right', lastFinalFracs.right);
+      }
+    });
 
     render(false);
   }

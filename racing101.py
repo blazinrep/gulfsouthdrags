@@ -12,7 +12,7 @@ Stdlib only — zero external dependencies.
 
 RACING_101_UPDATED = "2026-12-27"
 
-RACING_101_TOOLS_SCRIPT = '<script defer src="/assets/racing-101-tools.js?v=20261227-r101-v1"></script>'
+RACING_101_TOOLS_SCRIPT = '<script defer src="/assets/racing-101-tools.js?v=20261227-r101-v2"></script>'
 
 RACING_101_RESOURCES = [
     {
@@ -496,33 +496,174 @@ def build_bracket_racing_guide(ctx):
 </div>
 </div>
 
-<div class="sim-stage" aria-label="Two-lane drag strip visualization">
-<div class="sim-lane">
-<div class="sim-lane-head">
-<span class="sim-tree-light is-green" data-light="left">GRN</span>
-<strong>Left Lane</strong>
-<span class="sim-lane-tag" data-lane-tag="left"></span>
+<div class="sim-broadcast" aria-label="Broadcast-style two-lane drag strip simulator">
+<div class="sim-hud">
+<div class="sim-hud-left">
+<span class="sim-phase-pill" data-bs-phase>FINAL</span>
+<span class="sim-tree-spec">SPORTSMAN &middot; 0.500s TREE</span>
 </div>
-<div class="sim-track">
-<span class="sim-start-line" aria-hidden="true"></span>
-<span class="sim-finish-line" aria-hidden="true"></span>
-<span class="sim-car sim-car-left" data-car="left" aria-hidden="true">L</span>
+<div class="sim-hud-center">
+<span class="sim-clock-label">CLOCK</span>
+<span class="sim-clock-led" data-bs-clock>0.000s</span>
+<span class="sim-hdcp-pill" data-bs-hdcp-pill>LEFT +1.70s</span>
 </div>
+<div class="sim-hud-right">
+<div class="sim-speed-group" role="group" aria-label="Replay speed">
+<button type="button" class="sim-speed-btn is-active" data-sim-speed="1" aria-pressed="true">1&times; Broadcast</button>
+<button type="button" class="sim-speed-btn" data-sim-speed="0.4" aria-pressed="false">0.4&times; Slow-Mo</button>
 </div>
-<div class="sim-lane">
-<div class="sim-lane-head">
-<span class="sim-tree-light is-green" data-light="right">GRN</span>
-<strong>Right Lane</strong>
-<span class="sim-lane-tag" data-lane-tag="right"></span>
-</div>
-<div class="sim-track">
-<span class="sim-start-line" aria-hidden="true"></span>
-<span class="sim-finish-line" aria-hidden="true"></span>
-<span class="sim-car sim-car-right" data-car="right" aria-hidden="true">R</span>
+<button type="button" class="btn sim-run-btn" data-bracket-replay>Stage &amp; Run</button>
 </div>
 </div>
-<div class="sim-stage-actions">
-<button type="button" class="btn" data-bracket-replay>Replay Handicap Run</button>
+
+<div class="sim-arena">
+<div class="sim-tree-tower" aria-label="Dual-lane starting line Christmas tree">
+<div class="sim-tree-col" data-tree-col="left">
+<span class="sim-tree-col-lbl">L</span>
+<span class="sim-bulb sim-bulb-pre" data-bulb="left-pre" title="Left Pre-Stage"></span>
+<span class="sim-bulb sim-bulb-stg" data-bulb="left-stg" title="Left Stage"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="left-a1" title="Left Amber 1"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="left-a2" title="Left Amber 2"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="left-a3" title="Left Amber 3"></span>
+<span class="sim-bulb sim-bulb-grn" data-bulb="left-grn" title="Left Green"></span>
+<span class="sim-bulb sim-bulb-red" data-bulb="left-red" title="Left Red Foul"></span>
+</div>
+<div class="sim-tree-spine" aria-hidden="true"></div>
+<div class="sim-tree-col" data-tree-col="right">
+<span class="sim-tree-col-lbl">R</span>
+<span class="sim-bulb sim-bulb-pre" data-bulb="right-pre" title="Right Pre-Stage"></span>
+<span class="sim-bulb sim-bulb-stg" data-bulb="right-stg" title="Right Stage"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="right-a1" title="Right Amber 1"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="right-a2" title="Right Amber 2"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="right-a3" title="Right Amber 3"></span>
+<span class="sim-bulb sim-bulb-grn" data-bulb="right-grn" title="Right Green"></span>
+<span class="sim-bulb sim-bulb-red" data-bulb="right-red" title="Right Red Foul"></span>
+</div>
+</div>
+
+<div class="sim-strip">
+<div class="sim-wall sim-wall-top" aria-hidden="true"></div>
+<div class="sim-distance-marks" aria-hidden="true">
+<span class="sim-mark sim-mark-start">START</span>
+<span class="sim-mark sim-mark-60">60&prime;</span>
+<span class="sim-mark sim-mark-330">330&prime;</span>
+<span class="sim-mark sim-mark-eighth">1/8</span>
+<span class="sim-mark sim-mark-finish">FINISH</span>
+</div>
+
+<div class="sim-track-lane sim-track-left" data-track-lane="left">
+<div class="sim-groove" aria-hidden="true"></div>
+<span class="sim-lane-watermark" aria-hidden="true">LEFT LANE &middot; DOOR CAR</span>
+<span class="sim-beam sim-beam-start" aria-hidden="true"></span>
+<span class="sim-beam sim-beam-finish" aria-hidden="true"></span>
+<div class="sim-car-wrap sim-car-wrap-left" data-car="left" aria-hidden="true">
+<span class="sim-launch-smoke" data-smoke="left"></span>
+<svg class="sim-car-svg" viewBox="0 0 116 44" xmlns="http://www.w3.org/2000/svg" focusable="false">
+<defs>
+<linearGradient id="gsdDoorBody" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#c2490c"/>
+<stop offset="52%" stop-color="#f26b1d"/>
+<stop offset="100%" stop-color="#ff8c42"/>
+</linearGradient>
+<linearGradient id="gsdGlass" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#111921"/>
+<stop offset="50%" stop-color="#2c3e4f"/>
+<stop offset="100%" stop-color="#141e27"/>
+</linearGradient>
+</defs>
+<ellipse cx="111" cy="11" rx="7" ry="3.5" fill="#fff3c4" opacity="0.28"/>
+<ellipse cx="111" cy="33" rx="7" ry="3.5" fill="#fff3c4" opacity="0.28"/>
+<rect x="19" y="2" width="22" height="7" rx="3" fill="#0c0f12" stroke="#2c333a" stroke-width="0.8"/>
+<rect x="19" y="35" width="22" height="7" rx="3" fill="#0c0f12" stroke="#2c333a" stroke-width="0.8"/>
+<rect x="78" y="4" width="16" height="5" rx="2.2" fill="#0c0f12" stroke="#2c333a" stroke-width="0.8"/>
+<rect x="78" y="35" width="16" height="5" rx="2.2" fill="#0c0f12" stroke="#2c333a" stroke-width="0.8"/>
+<path d="M9,9 C14,6 24,5 36,6 L82,6 C98,6 108,9 112,15 L112,29 C108,35 98,38 82,38 L36,38 C24,39 14,38 9,35 Z" fill="url(#gsdDoorBody)" stroke="#1a1f24" stroke-width="1"/>
+<rect x="4" y="8" width="6" height="28" rx="1.5" fill="#1b2229" stroke="#3b4652" stroke-width="0.8"/>
+<rect x="12" y="17.5" width="96" height="3" fill="#181e24" opacity="0.55"/>
+<rect x="12" y="23.5" width="96" height="3" fill="#181e24" opacity="0.55"/>
+<path d="M68,14 L99,15.5 L99,28.5 L68,30 Z" fill="#d45612" stroke="#7d2c05" stroke-width="0.7"/>
+<path d="M66,18 L73,18.5 L73,25.5 L66,26 Z" fill="#14181c"/>
+<path d="M31,11 L57,10.5 L66,14 L66,30 L57,33.5 L31,33 Z" fill="url(#gsdGlass)" stroke="#0d1217" stroke-width="0.9"/>
+<path d="M35,13.5 L53,13.5 L53,30.5 L35,30.5 Z" fill="#212932" opacity="0.82"/>
+<line x1="11" y1="11" x2="11" y2="17" stroke="#ef4444" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="11" y1="27" x2="11" y2="33" stroke="#ef4444" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="110" y1="12" x2="110" y2="17" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="110" y1="27" x2="110" y2="32" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
+</div>
+</div>
+
+<div class="sim-center-line" aria-hidden="true"></div>
+
+<div class="sim-track-lane sim-track-right" data-track-lane="right">
+<div class="sim-groove" aria-hidden="true"></div>
+<span class="sim-lane-watermark" aria-hidden="true">RIGHT LANE &middot; DRAGSTER</span>
+<span class="sim-beam sim-beam-start" aria-hidden="true"></span>
+<span class="sim-beam sim-beam-finish" aria-hidden="true"></span>
+<div class="sim-car-wrap sim-car-wrap-right" data-car="right" aria-hidden="true">
+<span class="sim-launch-smoke" data-smoke="right"></span>
+<svg class="sim-car-svg sim-car-svg-dragster" viewBox="0 0 132 44" xmlns="http://www.w3.org/2000/svg" focusable="false">
+<defs>
+<linearGradient id="gsdDragBody" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#0b4a91"/>
+<stop offset="55%" stop-color="#2c82dc"/>
+<stop offset="100%" stop-color="#76b8f5"/>
+</linearGradient>
+</defs>
+<rect x="13" y="1.5" width="23" height="9.5" rx="3.5" fill="#0b0e11" stroke="#313942" stroke-width="0.9"/>
+<rect x="13" y="33" width="23" height="9.5" rx="3.5" fill="#0b0e11" stroke="#313942" stroke-width="0.9"/>
+<line x1="108" y1="8" x2="108" y2="36" stroke="#8ea0ae" stroke-width="1.6"/>
+<rect x="100" y="5.5" width="14" height="3.2" rx="1.4" fill="#0c0f12" stroke="#475569" stroke-width="0.7"/>
+<rect x="100" y="35.3" width="14" height="3.2" rx="1.4" fill="#0c0f12" stroke="#475569" stroke-width="0.7"/>
+<rect x="3" y="6" width="8.5" height="32" rx="1.5" fill="#182028" stroke="#60a5fa" stroke-width="0.9"/>
+<line x1="11.5" y1="15" x2="21" y2="17" stroke="#64748b" stroke-width="1.4"/>
+<line x1="11.5" y1="29" x2="21" y2="27" stroke="#64748b" stroke-width="1.4"/>
+<path d="M18,12 L42,12 L74,15.5 L128,20.2 C130.5,20.8 130.5,23.2 128,23.8 L74,28.5 L42,32 L18,32 Z" fill="url(#gsdDragBody)" stroke="#0d1926" stroke-width="0.9"/>
+<rect x="22" y="16" width="17" height="12" rx="2" fill="#202933" stroke="#94a3b8" stroke-width="0.7"/>
+<line x1="25" y1="14" x2="36" y2="14" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2"/>
+<line x1="25" y1="30" x2="36" y2="30" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="44" y="16.2" width="22" height="11.6" rx="5.5" fill="#10161d" stroke="#93c5fd" stroke-width="0.9"/>
+<circle cx="52" cy="22" r="4.2" fill="#f8fafc" stroke="#1e293b" stroke-width="0.8"/>
+<rect x="54.2" y="20" width="2.4" height="4" rx="1" fill="#0f172a"/>
+<line x1="72" y1="22" x2="122" y2="22" stroke="#e0f2fe" stroke-width="1.2" opacity="0.65"/>
+</svg>
+</div>
+</div>
+
+<div class="sim-wall sim-wall-bottom" aria-hidden="true"></div>
+</div>
+</div>
+
+<div class="sim-scoreboards" aria-label="Illuminated finish-line scoreboards">
+<div class="sim-board" data-board="left">
+<div class="sim-board-top">
+<span class="sim-board-lane sim-board-lane-left">LEFT LANE</span>
+<span class="sim-win-beacon" data-win-beacon="left" aria-label="Left lane win light">WIN</span>
+</div>
+<div class="sim-board-digits">
+<div class="sim-led-cell"><span>DIAL</span><b class="sim-led" data-sb-dial="left">12.50</b></div>
+<div class="sim-led-cell"><span>R/T</span><b class="sim-led" data-sb-rt="left">.022</b></div>
+<div class="sim-led-cell"><span>ET</span><b class="sim-led sim-led-et" data-sb-et="left">12.520</b></div>
+</div>
+<div class="sim-board-foot">
+<span class="sim-board-status" data-board-status="left">CLEAN RUN</span>
+</div>
+</div>
+
+<div class="sim-board" data-board="right">
+<div class="sim-board-top">
+<span class="sim-board-lane sim-board-lane-right">RIGHT LANE</span>
+<span class="sim-win-beacon" data-win-beacon="right" aria-label="Right lane win light">WIN</span>
+</div>
+<div class="sim-board-digits">
+<div class="sim-led-cell"><span>DIAL</span><b class="sim-led" data-sb-dial="right">10.80</b></div>
+<div class="sim-led-cell"><span>R/T</span><b class="sim-led" data-sb-rt="right">.031</b></div>
+<div class="sim-led-cell"><span>ET</span><b class="sim-led sim-led-et" data-sb-et="right">10.830</b></div>
+</div>
+<div class="sim-board-foot">
+<span class="sim-board-status" data-board-status="right">CLEAN RUN</span>
+</div>
+</div>
 </div>
 </div>
 

@@ -163,3 +163,29 @@ test('4. Bracket simulator math accurately evaluates handicaps, holeshots, break
   assert.ok(Number(qHoleshot.left.quarterMph) < Number(qHoleshot.right.quarterMph));
   assert.ok(Number(qHoleshot.left.rt) + Number(qHoleshot.left.quarterEt) < Number(qHoleshot.right.rt) + Number(qHoleshot.right.quarterEt));
 });
+
+test('5. Upgraded broadcast bracket simulator renders SVG race cars, working Christmas tree, scoreboards, win beacons, slow-mo toggle, and reduced-motion support', () => {
+  const html = readSite('racing-101/how-bracket-racing-works/index.html');
+  assert.match(html, /class="sim-broadcast"/);
+  assert.match(html, /id="gsdDoorBody"/, 'Left lane original SVG door-car silhouette');
+  assert.match(html, /id="gsdDragBody"/, 'Right lane original SVG dragster silhouette');
+  for (const side of ['left', 'right']) {
+    for (const bulb of ['pre', 'stg', 'a1', 'a2', 'a3', 'grn', 'red']) {
+      assert.ok(html.includes(`data-bulb="${side}-${bulb}"`), `Missing tree bulb ${side}-${bulb}`);
+    }
+    assert.ok(html.includes(`data-win-beacon="${side}"`), `Missing win beacon ${side}`);
+    assert.ok(html.includes(`data-sb-dial="${side}"`), `Missing scoreboard dial ${side}`);
+    assert.ok(html.includes(`data-sb-rt="${side}"`), `Missing scoreboard RT ${side}`);
+    assert.ok(html.includes(`data-sb-et="${side}"`), `Missing scoreboard ET ${side}`);
+  }
+  assert.match(html, /data-sim-speed="1"/);
+  assert.match(html, /data-sim-speed="0\.4"/);
+  assert.match(html, /Stage &amp; Run/);
+
+  const css = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'style.css'), 'utf8');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.sim-launch-smoke/);
+  const js = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'racing-101-tools.js'), 'utf8');
+  assert.match(js, /prefers-reduced-motion: reduce/);
+  assert.match(js, /evaluateTreeAtTime/);
+  assert.match(js, /Math\.pow\(lRaw, 1\.68\)/);
+});

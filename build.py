@@ -623,7 +623,7 @@ def head(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261227-racing-101-v1">
+<link rel="stylesheet" href="/assets/style.css?v=20261227-racing-101-v2">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#14181c">{f"{chr(10)}{extra_head}" if extra_head else ""}
 {blocks}
