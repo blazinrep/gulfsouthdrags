@@ -12,7 +12,7 @@ Stdlib only — zero external dependencies.
 
 RACING_101_UPDATED = "2026-12-27"
 
-RACING_101_TOOLS_SCRIPT = '<script defer src="/assets/racing-101-tools.js?v=20261227-r101-v2"></script>'
+RACING_101_TOOLS_SCRIPT = '<script defer src="/assets/racing-101-tools.js?v=20261227-r101-v3"></script>'
 
 RACING_101_RESOURCES = [
     {
@@ -508,6 +508,7 @@ def build_bracket_racing_guide(ctx):
 <span class="sim-hdcp-pill" data-bs-hdcp-pill>LEFT +1.70s</span>
 </div>
 <div class="sim-hud-right">
+<button type="button" class="sim-audio-btn is-active" data-sim-audio aria-pressed="true" aria-label="Toggle realistic track sound"><span class="sim-audio-dot" aria-hidden="true"></span><span data-sim-audio-label>Sound: On</span></button>
 <div class="sim-speed-group" role="group" aria-label="Replay speed">
 <button type="button" class="sim-speed-btn is-active" data-sim-speed="1" aria-pressed="true">1&times; Broadcast</button>
 <button type="button" class="sim-speed-btn" data-sim-speed="0.4" aria-pressed="false">0.4&times; Slow-Mo</button>

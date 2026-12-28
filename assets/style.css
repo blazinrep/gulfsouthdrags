@@ -2401,6 +2401,38 @@ main.winners-circle table tbody tr:nth-child(even) {
 }
 .sim-speed-btn + .sim-speed-btn { border-left: 1px solid #3a4654; }
 .sim-speed-btn.is-active { background: var(--blue); color: #fff; font-weight: 700; }
+.sim-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  appearance: none;
+  border: 1px solid #3a4654;
+  border-radius: 4px;
+  background: #171e25;
+  color: #9fb0be;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.4rem 0.7rem;
+  min-height: 36px;
+  cursor: pointer;
+}
+.sim-audio-btn:hover { border-color: var(--gold); color: #fff; }
+.sim-audio-btn.is-active {
+  border-color: #2f7a4a;
+  background: #13291d;
+  color: #bbf7d0;
+}
+.sim-audio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5c6b78;
+}
+.sim-audio-btn.is-active .sim-audio-dot {
+  background: #22e565;
+  box-shadow: 0 0 8px rgba(34, 229, 101, 0.85);
+}
 .sim-run-btn {
   padding: 0.45rem 0.95rem !important;
   font-size: 0.9rem !important;

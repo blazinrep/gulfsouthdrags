@@ -599,6 +599,328 @@
   }
 
   /* =========================================================================
+     REALISTIC WEB AUDIO API DRAG RACING SOUND SYNTHESIZER
+     - Zero external audio files, zero dependencies, unlocks only on user click
+     - Dual-lane stereo-panned engines (cammed V8 door car + rear-engine dragster)
+     - Synchronized Sportsman tree tones, transbrake rev-up, launch tire bark,
+       gear-shift RPM drops, red-light foul buzzer, and slow-motion pitch scaling
+     ========================================================================= */
+  function createDragAudioEngine() {
+    var ctx = null;
+    var noiseBuffer = null;
+    var distCurve = null;
+    var activeRun = null;
+
+    function getAudioCtor() {
+      if (typeof window === 'undefined') return null;
+      return window.AudioContext || window.webkitAudioContext || null;
+    }
+
+    function ensureContext() {
+      if (ctx) {
+        if (ctx.state === 'suspended') {
+          try { ctx.resume(); } catch (e) { /* ignore */ }
+        }
+        return ctx;
+      }
+      var Ctor = getAudioCtor();
+      if (!Ctor) return null;
+      try {
+        ctx = new Ctor();
+        if (ctx.state === 'suspended') ctx.resume();
+      } catch (e) {
+        return null;
+      }
+      // Create reusable 2s white-noise buffer for exhaust air & tire bite
+      var len = Math.floor(ctx.sampleRate * 2);
+      noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = noiseBuffer.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      // Soft-clipping wave shaper for warm mechanical exhaust bark
+      var samples = 512;
+      distCurve = new Float32Array(samples);
+      for (var j = 0; j < samples; j++) {
+        var x = (j * 2) / samples - 1;
+        distCurve[j] = ((3 + 14) * x * 20 * (Math.PI / 180)) / (Math.PI + 14 * Math.abs(x));
+      }
+      return ctx;
+    }
+
+    function makeLaneVoice(c, master, panVal, baseFreq, lopeRate) {
+      var osc1 = c.createOscillator();
+      var osc2 = c.createOscillator();
+      var sub = c.createOscillator();
+      var lfo = c.createOscillator();
+      var lfoGain = c.createGain();
+      var shaper = c.createWaveShaper();
+      var filter = c.createBiquadFilter();
+      var gain = c.createGain();
+      var noise = c.createBufferSource();
+      var noiseFilter = c.createBiquadFilter();
+      var noiseGain = c.createGain();
+
+      osc1.type = 'sawtooth';
+      osc2.type = 'triangle';
+      sub.type = 'sine';
+      osc1.frequency.value = baseFreq;
+      osc2.frequency.value = baseFreq * 1.505;
+      sub.frequency.value = baseFreq * 0.5;
+
+      // Cam lope modulation at idle
+      lfo.type = 'sine';
+      lfo.frequency.value = lopeRate;
+      lfoGain.gain.value = 3.2;
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc1.frequency);
+
+      shaper.curve = distCurve;
+      shaper.oversample = '2x';
+
+      filter.type = 'lowpass';
+      filter.frequency.value = 280;
+      filter.Q.value = 2.6;
+
+      gain.gain.value = 0.0001;
+
+      noise.buffer = noiseBuffer;
+      noise.loop = true;
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.value = 320;
+      noiseFilter.Q.value = 1.2;
+      noiseGain.gain.value = 0.0001;
+
+      var dest = master;
+      if (typeof c.createStereoPanner === 'function') {
+        var panner = c.createStereoPanner();
+        panner.pan.value = panVal;
+        panner.connect(master);
+        dest = panner;
+      }
+
+      osc1.connect(shaper);
+      osc2.connect(shaper);
+      sub.connect(filter);
+      shaper.connect(filter);
+      filter.connect(gain);
+      gain.connect(dest);
+
+      noise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(dest);
+
+      var now = c.currentTime;
+      osc1.start(now);
+      osc2.start(now);
+      sub.start(now);
+      lfo.start(now);
+      noise.start(now);
+
+      return {
+        baseFreq: baseFreq,
+        osc1: osc1,
+        osc2: osc2,
+        sub: sub,
+        lfo: lfo,
+        lfoGain: lfoGain,
+        filter: filter,
+        gain: gain,
+        noise: noise,
+        noiseFilter: noiseFilter,
+        noiseGain: noiseGain,
+        stop: function (at) {
+          [osc1, osc2, sub, lfo, noise].forEach(function (node) {
+            try { node.stop(at); } catch (e) { /* ignore */ }
+          });
+        },
+      };
+    }
+
+    function playTreePulse(freq, durSec, vol, type) {
+      if (!ctx || !activeRun) return;
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(vol, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      osc.connect(g);
+      g.connect(activeRun.master);
+      osc.start(now);
+      osc.stop(now + durSec + 0.02);
+    }
+
+    function playLaunchBark(panVal, slowScale) {
+      if (!ctx || !activeRun || !noiseBuffer) return;
+      var now = ctx.currentTime;
+      var src = ctx.createBufferSource();
+      var bp = ctx.createBiquadFilter();
+      var g = ctx.createGain();
+      src.buffer = noiseBuffer;
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1150 * slowScale, now);
+      bp.frequency.exponentialRampToValueAtTime(420 * slowScale, now + 0.16);
+      bp.Q.value = 1.8;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.24, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+      var dest = activeRun.master;
+      if (typeof ctx.createStereoPanner === 'function') {
+        var p = ctx.createStereoPanner();
+        p.pan.value = panVal;
+        p.connect(activeRun.master);
+        dest = p;
+      }
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(dest);
+      src.start(now);
+      src.stop(now + 0.2);
+    }
+
+    function stop() {
+      if (!activeRun || !ctx) {
+        activeRun = null;
+        return;
+      }
+      var run = activeRun;
+      activeRun = null;
+      var now = ctx.currentTime;
+      try {
+        run.master.gain.cancelScheduledValues(now);
+        run.master.gain.setValueAtTime(Math.max(0.0001, run.master.gain.value), now);
+        run.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+      } catch (e) { /* ignore */ }
+      run.left.stop(now + 0.09);
+      run.right.stop(now + 0.09);
+    }
+
+    function startRun(replaySpeed) {
+      stop();
+      var c = ensureContext();
+      if (!c) return false;
+      var master = c.createGain();
+      var now = c.currentTime;
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(0.22, now + 0.08);
+      master.connect(c.destination);
+
+      var slowScale = replaySpeed < 1 ? 0.78 : 1.0;
+      activeRun = {
+        master: master,
+        slowScale: slowScale,
+        left: makeLaneVoice(c, master, -0.38, 46 * slowScale, 6.4 * slowScale),
+        right: makeLaneVoice(c, master, 0.38, 58 * slowScale, 7.8 * slowScale),
+        fired: {},
+      };
+      return true;
+    }
+
+    function rpmProfile(side, raw, relToGreen, isRed, launched) {
+      // Staged idle -> transbrake load on A1 -> WOT acceleration with crisp gear shifts -> top-end lift
+      if (!launched) {
+        if (relToGreen >= -1.5) {
+          var loadFrac = Math.max(0, Math.min(1, (relToGreen + 1.5) / 1.1));
+          return {
+            mult: 1.0 + loadFrac * (side === 'left' ? 1.15 : 1.35),
+            cutoff: 270 + loadFrac * 560,
+            gain: 0.22 + loadFrac * 0.24,
+            noise: 0.03 + loadFrac * 0.08,
+            lope: 3.2 * (1 - loadFrac * 0.85),
+          };
+        }
+        return { mult: 1.0, cutoff: 260, gain: 0.18, noise: 0.025, lope: 3.2 };
+      }
+
+      if (raw >= 1.0) {
+        return { mult: 1.45, cutoff: 340, gain: 0.14, noise: 0.04, lope: 0.8 };
+      }
+
+      // Authentic gear-shift sawtooth RPM curve
+      var gearMult;
+      if (side === 'left') {
+        // 3-speed bracket door car (shifts at 0.24 and 0.58)
+        if (raw < 0.24) gearMult = 2.3 + (raw / 0.24) * 1.55;
+        else if (raw < 0.58) gearMult = 2.75 + ((raw - 0.24) / 0.34) * 1.45;
+        else gearMult = 3.05 + ((raw - 0.58) / 0.42) * 1.35;
+      } else {
+        // 2-speed Powerglide bracket dragster (shifts at 0.40)
+        if (raw < 0.40) gearMult = 2.55 + (raw / 0.40) * 1.95;
+        else gearMult = 3.2 + ((raw - 0.40) / 0.60) * 1.65;
+      }
+
+      // Slight red-light lift-off feel? Keep full pull so user hears real pass, slight taper near finish
+      var distanceTaper = 1.0 - raw * 0.28;
+      return {
+        mult: gearMult,
+        cutoff: (1350 + raw * 900) * distanceTaper,
+        gain: (0.48 + (isRed ? -0.06 : 0)) * distanceTaper,
+        noise: (0.16 + raw * 0.06) * distanceTaper,
+        lope: 0.2,
+      };
+    }
+
+    function updateFrame(simTime, cfg, res, lRaw, rRaw, lTree, rTree) {
+      if (!activeRun || !ctx) return;
+      var now = ctx.currentTime;
+      var s = activeRun.slowScale;
+
+      var lanes = [
+        { side: 'left', voice: activeRun.left, raw: lRaw, offset: res.leftOffset, rt: cfg.leftRT, red: res.leftRed, tree: lTree, pan: -0.38 },
+        { side: 'right', voice: activeRun.right, raw: rRaw, offset: res.rightOffset, rt: cfg.rightRT, red: res.rightRed, tree: rTree, pan: 0.38 },
+      ];
+
+      lanes.forEach(function (ln) {
+        var rel = simTime - ln.offset;
+        var launched = simTime >= (ln.offset + ln.rt);
+        var p = rpmProfile(ln.side, ln.raw, rel, ln.red, launched);
+        var f = ln.voice.baseFreq * p.mult;
+
+        ln.voice.osc1.frequency.setTargetAtTime(f, now, 0.025);
+        ln.voice.osc2.frequency.setTargetAtTime(f * 1.505, now, 0.025);
+        ln.voice.sub.frequency.setTargetAtTime(f * 0.5, now, 0.025);
+        ln.voice.lfoGain.gain.setTargetAtTime(p.lope, now, 0.03);
+        ln.voice.filter.frequency.setTargetAtTime(Math.max(180, p.cutoff * s), now, 0.03);
+        ln.voice.gain.setTargetAtTime(Math.max(0.0001, p.gain), now, 0.03);
+        ln.voice.noiseFilter.frequency.setTargetAtTime(Math.max(220, (350 + p.mult * 260) * s), now, 0.03);
+        ln.voice.noiseGain.setTargetAtTime(Math.max(0.0001, p.noise), now, 0.03);
+
+        // One-shot tree cues & launch tire bark
+        ['a1', 'a2', 'a3'].forEach(function (bulbKey) {
+          var id = ln.side + '-' + bulbKey;
+          if (ln.tree[bulbKey] && !activeRun.fired[id]) {
+            activeRun.fired[id] = true;
+            playTreePulse(560 * s, 0.045, 0.14, 'triangle');
+          }
+        });
+        if (ln.tree.grn && !activeRun.fired[ln.side + '-grn']) {
+          activeRun.fired[ln.side + '-grn'] = true;
+          playTreePulse(860 * s, 0.075, 0.16, 'triangle');
+        }
+        if (ln.tree.red && !activeRun.fired[ln.side + '-red']) {
+          activeRun.fired[ln.side + '-red'] = true;
+          playTreePulse(155 * s, 0.24, 0.26, 'sawtooth');
+        }
+        if (launched && !activeRun.fired[ln.side + '-launch']) {
+          activeRun.fired[ln.side + '-launch'] = true;
+          playLaunchBark(ln.pan, s);
+        }
+      });
+    }
+
+    return {
+      unlock: ensureContext,
+      startRun: startRun,
+      updateFrame: updateFrame,
+      stop: stop,
+    };
+  }
+
+  /* =========================================================================
      DOM WIRING — TWO-CAR BRACKET RACE SIMULATOR
      ========================================================================= */
   var BRACKET_PRESETS = {
@@ -633,6 +955,8 @@
     var redRuleBtns = rootEl.querySelectorAll('[data-red-rule]');
     var presetBtns = rootEl.querySelectorAll('[data-bracket-preset]');
     var speedBtns = rootEl.querySelectorAll('[data-sim-speed]');
+    var audioBtn = rootEl.querySelector('[data-sim-audio]');
+    var audioLabelEl = rootEl.querySelector('[data-sim-audio-label]');
     var replayBtn = rootEl.querySelector('[data-bracket-replay]');
 
     var verdictBox = rootEl.querySelector('[data-bs-verdict]');
@@ -688,6 +1012,8 @@
 
     var redRule = 'first';
     var replaySpeed = 1;
+    var soundEnabled = true;
+    var audioEngine = createDragAudioEngine();
     var animFrame = null;
     var lastFinalFracs = { left: 1, right: 1 };
 
@@ -805,6 +1131,7 @@
         cancelAnimationFrame(animFrame);
         animFrame = null;
       }
+      audioEngine.stop();
       lastFinalFracs = computeFinalFracs(cfg, res);
       setCarFrac('left', lastFinalFracs.left);
       setCarFrac('right', lastFinalFracs.right);
@@ -847,6 +1174,11 @@
         return;
       }
       if (animFrame) cancelAnimationFrame(animFrame);
+      if (soundEnabled) {
+        audioEngine.startRun(replaySpeed);
+      } else {
+        audioEngine.stop();
+      }
 
       // Start clock before slower car's first amber (-1.50s) so staging & full Sportsman tree play smoothly
       var startSim = -1.95;
@@ -895,8 +1227,10 @@
         }
 
         // Independent synchronized Sportsman trees (real handicap offset!)
-        setTreeLane('left', evaluateTreeAtTime(simTime, res.leftOffset, cfg.leftRT, res.leftRed));
-        setTreeLane('right', evaluateTreeAtTime(simTime, res.rightOffset, cfg.rightRT, res.rightRed));
+        var lTree = evaluateTreeAtTime(simTime, res.leftOffset, cfg.leftRT, res.leftRed);
+        var rTree = evaluateTreeAtTime(simTime, res.rightOffset, cfg.rightRT, res.rightRed);
+        setTreeLane('left', lTree);
+        setTreeLane('right', rTree);
 
         // Progressive drag acceleration kinematics (u^1.68)
         var lLaunch = res.leftOffset + cfg.leftRT;
@@ -908,6 +1242,10 @@
         setCarFrac('right', Math.pow(rRaw, 1.68));
         setLaunchSmoke('left', lRaw > 0 && lRaw < 0.14);
         setLaunchSmoke('right', rRaw > 0 && rRaw < 0.14);
+
+        if (soundEnabled) {
+          audioEngine.updateFrame(simTime, cfg, res, lRaw, rRaw, lTree, rTree);
+        }
 
         // Progressive live scoreboard reveals (R/T on launch, ET at stripe)
         if (simTime >= lLaunch && boards.left.rt) {
@@ -1024,9 +1362,24 @@
     speedBtns.forEach(function (b) {
       b.addEventListener('click', function () {
         replaySpeed = parseFloat(b.getAttribute('data-sim-speed')) || 1;
+        if (soundEnabled) audioEngine.unlock();
         render(true);
       });
     });
+
+    if (audioBtn) {
+      audioBtn.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        audioBtn.classList.toggle('is-active', soundEnabled);
+        audioBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+        if (audioLabelEl) audioLabelEl.textContent = soundEnabled ? 'Sound: On' : 'Muted';
+        if (soundEnabled) {
+          audioEngine.unlock();
+        } else {
+          audioEngine.stop();
+        }
+      });
+    }
 
     presetBtns.forEach(function (b) {
       b.addEventListener('click', function () {
@@ -1040,15 +1393,21 @@
         inputs.rightRT.value = p.rightRT;
         inputs.rightET.value = p.rightET;
         presetBtns.forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        if (soundEnabled) audioEngine.unlock();
         render(true);
       });
     });
 
     if (replayBtn) {
       replayBtn.addEventListener('click', function () {
+        if (soundEnabled) audioEngine.unlock();
         render(true);
       });
     }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) audioEngine.stop();
+    });
 
     window.addEventListener('resize', function () {
       if (!animFrame) {
@@ -1062,6 +1421,7 @@
 
   root.GSD_RACING101 = {
     evaluateBracketRace: evaluateBracketRace,
+    createDragAudioEngine: createDragAudioEngine,
     SLIP_SCENARIOS: SLIP_SCENARIOS,
     SLIP_FIELDS: SLIP_FIELDS,
     BRACKET_PRESETS: BRACKET_PRESETS,

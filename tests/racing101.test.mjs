@@ -180,6 +180,8 @@ test('5. Upgraded broadcast bracket simulator renders SVG race cars, working Chr
   }
   assert.match(html, /data-sim-speed="1"/);
   assert.match(html, /data-sim-speed="0\.4"/);
+  assert.match(html, /data-sim-audio/);
+  assert.match(html, /Sound: On/);
   assert.match(html, /Stage &amp; Run/);
 
   const css = fs.readFileSync(path.join(REPO_ROOT, 'assets', 'style.css'), 'utf8');
@@ -188,4 +190,12 @@ test('5. Upgraded broadcast bracket simulator renders SVG race cars, working Chr
   assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /evaluateTreeAtTime/);
   assert.match(js, /Math\.pow\(lRaw, 1\.68\)/);
+  assert.match(js, /createDragAudioEngine/);
+  assert.match(js, /visibilitychange/);
+
+  // Audio engine fails gracefully without Web Audio in headless/Node environments
+  const { createDragAudioEngine } = loadToolsVm();
+  const eng = createDragAudioEngine();
+  assert.equal(eng.startRun(1), false);
+  eng.stop();
 });
