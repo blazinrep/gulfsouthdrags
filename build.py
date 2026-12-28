@@ -557,6 +557,31 @@ def build_map(tracks):
     return "\n".join(parts)
 
 
+RACE_START_BANNER_VERSION = "20261224-race-start-v1"
+RACE_START_BANNER_HEAD = (
+    '<link rel="preload" as="image" type="image/webp" '
+    'href="/assets/gulfsouthdrags-homepage-banner.webp" fetchpriority="high">\n'
+    f'<script defer src="/assets/gsd-race-start-banner.js?v={RACE_START_BANNER_VERSION}"></script>'
+)
+
+
+def race_start_banner_html(img_class, alt):
+    """Approved GSD Race Start main banner: WebP poster + PNG fallback + canvas animation + Pause control."""
+    return (
+        '<picture class="gsd-banner-poster">\n'
+        '<source srcset="/assets/gulfsouthdrags-homepage-banner.webp" type="image/webp">\n'
+        f'<img class="{e(img_class)} gsd-banner-img"\n'
+        '     src="/assets/gulfsouthdrags-homepage-banner.png"\n'
+        '     width="2032" height="774"\n'
+        f'     alt="{e(alt)}"\n'
+        '     loading="eager" fetchpriority="high" decoding="async">\n'
+        '</picture>\n'
+        '<canvas class="gsd-banner-canvas" width="2032" height="774" aria-hidden="true"></canvas>\n'
+        '<button type="button" class="gsd-banner-pause" data-gsd-banner-pause '
+        'aria-label="Pause banner animation" aria-pressed="false" hidden>&#8545; Pause</button>'
+    )
+
+
 def head(
     title,
     desc,
@@ -571,6 +596,7 @@ def head(
     og_image_width=None,
     og_image_height=None,
     published_time=None,
+    extra_head="",
 ):
     base = f'https://{SITE["domain"]}'
     url = base + path
@@ -620,9 +646,9 @@ def head(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261222-race-spotlight-v1">
+<link rel="stylesheet" href="/assets/style.css?v=20261224-race-start-banner-v1">
 <link rel="icon" href="{FAVICON}">
-<meta name="theme-color" content="#14181c">
+<meta name="theme-color" content="#14181c">{f"{chr(10)}{extra_head}" if extra_head else ""}
 {blocks}
 </head>
 <body>
@@ -1391,15 +1417,12 @@ def build_index(data):
         og_image=f'{base}/assets/gulfsouthdrags-homepage-banner.png',
         og_image_alt="Gulf South Drags — Know Before You Tow.",
         og_image_width=2032, og_image_height=774,
+        extra_head=RACE_START_BANNER_HEAD,
     ) + f"""
 <main>
 <section class="hero hero-branded wrap bleed">
-<div class="hero-banner-frame">
-<img class="hero-brand-banner"
-     src="/assets/gulfsouthdrags-homepage-banner.png"
-     width="2032" height="774"
-     alt="Gulf South Drags — Know Before You Tow. Drag racing schedules, track updates, race intel and weekend reports across Mississippi, Louisiana and Alabama."
-     loading="eager" fetchpriority="high" decoding="async">
+<div class="hero-banner-frame gsd-race-banner" data-gsd-banner>
+{race_start_banner_html("hero-brand-banner", "Gulf South Drags — Know Before You Tow. Drag racing schedules, track updates, race intel and weekend reports across Mississippi, Louisiana and Alabama.")}
 </div>
 <h1 class="sr-only">Drag races near you in Mississippi, Louisiana and Alabama — know before you tow.</h1>
 <div class="hero-brand-support">
@@ -2314,13 +2337,13 @@ def build_tow_report_index(reports):
         og_image=archive_og_image,
         og_image_alt="Gulf South Drags — Weekend Tow Report Archive",
         og_image_width=2032, og_image_height=774,
+        extra_head=RACE_START_BANNER_HEAD,
     ) + f"""
 <main class="wrap tow-archive-page">
 <a class="back" href="/">&larr; Gulf South Drags</a>
 <section class="tow-web-hero tow-web-hero-archive">
-<div class="tow-web-banner-frame">
-<img class="tow-web-banner" src="/assets/gulfsouthdrags-homepage-banner.png" width="2032" height="774"
-     alt="Gulf South Drags — Know Before You Tow." loading="eager" fetchpriority="high" decoding="async">
+<div class="tow-web-banner-frame gsd-race-banner" data-gsd-banner>
+{race_start_banner_html("tow-web-banner", "Gulf South Drags — Know Before You Tow.")}
 </div>
 <div class="tow-web-hero-copy">
 <span class="tow-report-kicker">Gulf South racer intelligence</span>
@@ -2592,13 +2615,13 @@ def build_tow_report(r, events_by_slug):
         og_image_width=2032 if not raw_og_image else r.get("og_image_width"),
         og_image_height=774 if not raw_og_image else r.get("og_image_height"),
         published_time=r["date"] if published else None,
+        extra_head=RACE_START_BANNER_HEAD,
     ) + f"""
 <main class="wrap tow-report-page">
 <a class="back" href="/tow-report/">&larr; Weekend Tow Report archive</a>
 <section class="tow-web-hero tow-web-hero-edition">
-<div class="tow-web-banner-frame">
-<img class="tow-web-banner" src="/assets/gulfsouthdrags-homepage-banner.png" width="2032" height="774"
-     alt="Gulf South Drags — Know Before You Tow." loading="eager" fetchpriority="high" decoding="async">
+<div class="tow-web-banner-frame gsd-race-banner" data-gsd-banner>
+{race_start_banner_html("tow-web-banner", "Gulf South Drags — Know Before You Tow.")}
 </div>
 <div class="tow-web-hero-copy">
 <span class="tow-report-kicker">Weekend Tow Report &middot; Edition #{r["number"]}</span>
