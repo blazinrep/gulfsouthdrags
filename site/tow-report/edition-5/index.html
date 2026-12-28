@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script>
+/* Consent-gated Google tags — Basic Consent Mode.
+   Analytics and advertising consent are respected SEPARATELY:
+   - Google Analytics (gtag.js + GA config) loads when the analytics
+     purpose (analyticsStorage) is allowed, even if advertising is denied.
+   - The AdSense tag loads when the advertising purposes (adStorage,
+     adUserData, adPersonalization) are all allowed, even if analytics
+     is denied.
+   A purpose is allowed when its consent-mode value is GRANTED,
+   NOT_APPLICABLE (EU regulations do not apply to this visitor, e.g. a
+   US visitor — no consent message is shown and the tags load without
+   waiting for a decision), or NOT_CONFIGURED. DENIED or UNKNOWN blocks
+   that purpose's tags. No Google tag loads before Funding Choices
+   reports consent-mode data. Do NOT rely on gtag consent defaults set
+   to 'denied' — the tags are not loaded at all until consent is
+   confirmed for that purpose. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var analyticsLoaded = false;
+  var adsLoaded = false;
+  function purposeAllowed(v) {
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    return v === E.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED;
+  }
+  function consentValues() {
+    try { return window.googlefc.getGoogleConsentModeValues(); } catch (e) { return null; }
+  }
+  function adsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.adStoragePurposeConsentStatus) &&
+           purposeAllowed(s.adUserDataPurposeConsentStatus) &&
+           purposeAllowed(s.adPersonalizationPurposeConsentStatus);
+  }
+  function analyticsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.analyticsStoragePurposeConsentStatus);
+  }
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    var s = consentValues();
+    var adsOk = adsAllowed(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': adsOk ? 'granted' : 'denied',
+      'ad_user_data': adsOk ? 'granted' : 'denied',
+      'ad_personalization': adsOk ? 'granted' : 'denied',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+    try { window.dispatchEvent(new Event('gsd:analytics-ready')); } catch (e) { /* ignore */ }
+  }
+  function loadAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function evaluateAndLoad() {
+    var s = consentValues();
+    if (!s) return;
+    if (analyticsAllowed(s)) loadAnalytics();
+    if (adsAllowed(s)) loadAds();
+  }
+  function deleteCookiesMatching(re) {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (re.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  /* Analytics cookies: _ga, _ga_<container>, _gid, _gat. The pattern
+     deliberately excludes _gac* / _gcl* (advertising click cookies). */
+  var ANALYTICS_COOKIE_RE = /^(_ga$|_ga_|_gid|_gat)/;
+  /* Advertising cookies: _gac*, _gcl*, __gads, __gpi, __eoi. */
+  var AD_COOKIE_RE = /^(_gac|_gcl|__gads|__gpi|__eoi)/;
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try { evaluateAndLoad(); } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        var s = consentValues();
+        if (!s) return;
+        var needReload = false;
+        if (analyticsLoaded && !analyticsAllowed(s)) {
+          deleteCookiesMatching(ANALYTICS_COOKIE_RE);
+          needReload = true;
+        }
+        if (adsLoaded && !adsAllowed(s)) {
+          deleteCookiesMatching(AD_COOKIE_RE);
+          needReload = true;
+        }
+        if (needReload) {
+          /* Reload so the page runs with only the still-allowed tags. */
+          window.location.reload();
+        } else {
+          /* No withdrawal — a purpose may have been newly granted. */
+          try { evaluateAndLoad(); } catch (e) { /* ignore */ }
+        }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekend Tow Report #5 - Gulf South Drags</title>
+<meta name="description" content="On the Coast Jr. Dragster racing Dec 17–21 at Gulfport, $20K Sunday, Monday $5K confirm note, plus Stars &amp; Stripes Jan 1–3 preview and a Baileyton update we are not calling closed.">
+<link rel="canonical" href="https://gulfsouthdrags.com/tow-report/edition-5/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Gulf South Drags">
+<meta property="og:title" content="Weekend Tow Report #5: Jr. Dragster $20K on the Coast starts today — Gulfport Dec 17–21 — Gulf South Drags">
+<meta property="og:description" content="On the Coast Jr. Dragster racing Dec 17–21 at Gulfport, $20K Sunday, Monday $5K confirm note, plus Stars &amp; Stripes Jan 1–3 preview and a Baileyton update we are not calling closed.">
+<meta property="og:url" content="https://gulfsouthdrags.com/tow-report/edition-5/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://gulfsouthdrags.com/assets/gulfsouthdrags-homepage-banner.png">
+<meta property="og:image:width" content="2032">
+<meta property="og:image:height" content="774">
+<meta property="og:image:alt" content="Weekend Tow Report #5 — Gulf South Drags">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Weekend Tow Report #5: Jr. Dragster $20K on the Coast starts today — Gulfport Dec 17–21 — Gulf South Drags">
+<meta name="twitter:description" content="On the Coast Jr. Dragster racing Dec 17–21 at Gulfport, $20K Sunday, Monday $5K confirm note, plus Stars &amp; Stripes Jan 1–3 preview and a Baileyton update we are not calling closed.">
+<meta name="twitter:image" content="https://gulfsouthdrags.com/assets/gulfsouthdrags-homepage-banner.png">
+<meta name="twitter:image:alt" content="Weekend Tow Report #5 — Gulf South Drags">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Gulf South Drags">
+<meta property="article:published_time" content="2026-12-17">
+<meta property="article:modified_time" content="2026-12-17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261224-race-start-banner-v1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Crect width='26' height='64' fill='%2314181c'/%3E%3Ccircle cx='6' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='13' cy='26' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='40' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14181c">
+<link rel="preload" as="image" type="image/webp" href="/assets/gulfsouthdrags-homepage-banner.webp" fetchpriority="high">
+<script defer src="/assets/gsd-race-start-banner.js?v=20261224-race-start-v1"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Weekend Tow Report #5: Jr. Dragster $20K on the Coast starts today — Gulfport Dec 17–21","datePublished":"2026-12-17","dateModified":"2026-12-17","author":{"@type":"Organization","name":"Gulf South Drags"},"publisher":{"@type":"Organization","name":"Gulf South Drags"},"image":"https://gulfsouthdrags.com/assets/gulfsouthdrags-homepage-banner.png","mainEntityOfPage":"https://gulfsouthdrags.com/tow-report/edition-5/","description":"On the Coast Jr. Dragster racing Dec 17–21 at Gulfport, $20K Sunday, Monday $5K confirm note, plus Stars & Stripes Jan 1–3 preview and a Baileyton update we are not calling closed."}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Weekend Tow Report","item":"https://gulfsouthdrags.com/tow-report/"},{"@type":"ListItem","position":2,"name":"Weekend Tow Report #5","item":"https://gulfsouthdrags.com/tow-report/edition-5/"}]}</script>
+</head>
+<body>
+<header class="masthead wrap">
+<a class="wordmark" href="/"><svg class="tree" viewBox="0 0 26 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect x="10" y="0" width="6" height="64" rx="1" fill="#0d1114"/>
+<circle cx="6" cy="6" r="3.4" fill="#ffc94f"/><circle cx="20" cy="6" r="3.4" fill="#ffc94f"/>
+<circle cx="6" cy="15" r="3.4" fill="#ffc94f"/><circle cx="20" cy="15" r="3.4" fill="#ffc94f"/>
+<circle cx="13" cy="26" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="37" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="48" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="59" r="4.9" fill="#3ceb72"/>
+</svg><span class="wm-text">Gulf South<em>Drags</em></span></a>
+<nav class="topnav">
+<a href="/#race-next">Race next</a>
+<a href="/news/">News</a>
+<a href="/tow-report/">Tow report</a>
+<a href="/winners-circle/">Winners</a>
+<a href="/#tracks">Tracks</a>
+<a href="/#intel">Racer intel</a>
+<a href="/#series-list">Series</a>
+</nav>
+<span class="stamp">Checked <time datetime="2026-12-12">12 December 2026</time></span>
+</header>
+
+<main class="wrap tow-report-page">
+<a class="back" href="/tow-report/">&larr; Weekend Tow Report archive</a>
+<section class="tow-web-hero tow-web-hero-edition">
+<div class="tow-web-banner-frame gsd-race-banner" data-gsd-banner>
+<picture class="gsd-banner-poster">
+<source srcset="/assets/gulfsouthdrags-homepage-banner.webp" type="image/webp">
+<img class="tow-web-banner gsd-banner-img"
+     src="/assets/gulfsouthdrags-homepage-banner.png"
+     width="2032" height="774"
+     alt="Gulf South Drags — Know Before You Tow."
+     loading="eager" fetchpriority="high" decoding="async">
+</picture>
+<canvas class="gsd-banner-canvas" width="2032" height="774" aria-hidden="true"></canvas>
+<button type="button" class="gsd-banner-pause" data-gsd-banner-pause aria-label="Pause banner animation" aria-pressed="false" hidden>&#8545; Pause</button>
+</div>
+<div class="tow-web-hero-copy">
+<span class="tow-report-kicker">Weekend Tow Report &middot; Edition #5</span>
+<h1>Weekend Tow Report #5</h1>
+<p class="tow-web-subject">Jr. Dragster $20K on the Coast starts today — Gulfport Dec 17–21</p>
+<p>On the Coast Jr. Dragster racing Dec 17–21 at Gulfport, $20K Sunday, Monday $5K confirm note, plus Stars &amp; Stripes Jan 1–3 preview and a Baileyton update we are not calling closed.</p>
+<p class="tow-report-meta">Published 17 December 2026 &middot; Checked 17 December 2026</p>
+<p class="tow-web-trust"><strong>Sponsors can buy exposure.</strong> Nobody can buy the truth.</p>
+</div>
+</section>
+<section class="event-alert tow-report-alert">
+<div class="event-alert-top"><span class="event-alert-icon" aria-hidden="true">!</span><span class="event-alert-label">ON THE COAST — GULFPORT</span></div>
+<strong class="event-alert-headline">JR. DRAGSTER $20K ON THE COAST, DEC 17–21 AT GULFPORT</strong>
+<p>The 5th Annual BTE King of the Coast Jr. Dragster Christmas on the Coast is on at Gulfport Dragway, with the Right Trailers $10,000 Jr. Dragster Invitational presented by DragChamp. Five days, closing Monday with a $5K mirroring Friday, per the latest event release. Weekend entry $375; crew/spectators $20/day or $60 event pass. MotorManiaTV live Friday–Sunday from about 11 AM CT. Forecast checked Dec 17: dry Thu–Mon daytime, highs 57–65°, cold Fri/Sat mornings in the mid-30s — pack layers, recheck the track before you tow.</p>
+<ul><li>Thu Dec 17 — Gates 8 AM; Test N&#x27; Tune 10 AM–2 PM; Caheely Performance 32-Car Shootout ~3 PM, winner takes home a new 7.90 motor.</li><li>Fri Dec 18 — Gates 7 AM; $5K to win, time trial 8 AM; Friday night Race Your Way In for the final Right Trailers $10K Invitational spot.</li><li>Sat Dec 19 — SDPC Raceshop Dream Team Challenge; $10K Invitational begins Saturday night.</li><li>Sun Dec 20 — Caheely Performance $20K main event; $10K Invitational finishes.</li><li>Mon Dec 21 — $5K to win, mirroring Friday. Confirm Monday with Gulfport before you plan travel around it — the latest release corroborates the five-day Dec 17–21 schedule, but the track&#x27;s post title still says Dec 17–20.</li></ul>
+<p><a class="btn" href="/events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/">View race intel &rarr;</a></p>
+</section>
+<section class="section"><h2>Race next</h2><div class="tow-race-list"><a class="tow-race-row" href="/events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/"><span class="tow-race-date">DEC 17–21</span><span><strong>5th Annual BTE King of the Coast Jr. Dragster Christmas on the Coast — $20K Sunday</strong><small>Gulfport Dragway - Gulfport, MS</small></span></a><a class="tow-race-row" href="/events/gulfport-great-american-stars-and-stripes-2027/"><span class="tow-race-date">JAN 1–3</span><span><strong>Great American Stars and Stripes New Year&#x27;s Spectacular — Top Bulb $10,000/day, No-Box $4,000/day, Jr Dragster $1,000/day Sat/Sun; Thu Dec 31 test day and Out the Gate Gamblers</strong><small>Gulfport Dragway - Gulfport, MS</small></span></a><a class="tow-race-row" href="/events/gulfport-import-face-off-2027/"><span class="tow-race-date">JAN 10</span><span><strong>Import Face Off — advance registration open; non-competition test-n-tune/grudge</strong><small>Gulfport Dragway - Gulfport, MS</small></span></a><a class="tow-race-row" href="/events/gulfport-swap-meet-2027/"><span class="tow-race-date">FEB 12–13</span><span><strong>1st Annual Swap Meet — free admission, $20 vendor/car corral</strong><small>Gulfport Dragway - Gulfport, MS</small></span></a></div></section>
+<section class="section tow-feature-block">
+<span class="tow-report-kicker">STARS &amp; STRIPES PREVIEW — JAN 1–3</span><h2>New Year&#x27;s at Gulfport: $10K Top Bulb, $4K No-Box, $1K Jr Dragster</h2><p>The 7th Annual Great American Stars and Stripes New Year&#x27;s Spectacular, presented by Moser Engineering, runs Jan 1–3, 2027 at Gulfport Dragway, with a Thu Dec 31 test day. Top Bulb $10,000/day Fri–Sun, $350 weekend BOGO; No-Box $4,000/day, $200 BOGO; Jr Dragster $1,000/day Sat/Sun, $100/race. Thu Dec 31 Test N&#x27; Tune $40, 1:15–5:15 PM, plus the Out the Gate Gamblers — registration open per Great American Bracket Races&#x27; Dec 17 post: only two 16-car fields, $200 entry, $50 to reserve your spot, no buybacks. Winner gets a GABR 5-Day entry; runner-up gets a 3-Day Dream Team entry plus buybacks. Spectators/crew $15/day or $50 four-day, kids 10 &amp; under free. Fine print: Top Bulb win/runner-up based on 100 paid Round 1 entries (200 total), No-Box 75 paid (150 total); other purses guaranteed. Race-week update Dec 28–29 with gate times and weather.</p><ul><li>Top Bulb $10,000/day Fri–Sun, $350 weekend BOGO — six shots at $10K.</li><li>No-Box $4,000/day, $200 BOGO. Jr Dragster $1,000/day Sat/Sun, $100/race.</li><li>Thu Dec 31: Test N&#x27; Tune $40, 1:15–5:15 PM; Out the Gate Gamblers — two 16-car fields, $200 entry, $50 to reserve, no buybacks.</li><li>Spectators/crew $15/day or $50 four-day, kids 10 &amp; under free.</li></ul>
+<p><a class="btn" href="/events/gulfport-great-american-stars-and-stripes-2027/">View Gulfport intel &rarr;</a></p>
+</section>
+<section class="tow-report-intel">
+<span class="tow-report-kicker">Racer intel &middot; clarification pending</span><h2>Questions racers are asking</h2><ul><li>Monday Dec 21 $5K at Gulfport: the latest release corroborates the five-day Dec 17–21 schedule, but the track&#x27;s post title still says Dec 17–20 — confirm Monday with Gulfport before you plan travel around it.</li><li>Baileyton Goodtime Dragstrip: the operator posted Dec 15 that a 10-year lease is ending and they will no longer operate the track. The post we could read was truncated — successor, closure, and final date are unknown, and we are not calling Baileyton closed.</li><li>Out the Gate Gamblers, Dec 31: only two 16-car fields per Great American Bracket Races — reserve early if you want in.</li></ul>
+</section>
+<section class="section">
+<span class="tow-report-kicker tow-blue-kicker">BAILEYTON — WHAT WE KNOW, WHAT WE DON&#x27;T</span><h2>Baileyton lease ending; track for sale, not called closed</h2><p>Baileyton Goodtime Dragstrip&#x27;s operator posted Dec 15 that a 10-year lease is ending and they will no longer operate the track. The post we could read was truncated — successor, closure, and final date are unknown, and we are not calling Baileyton closed. Separately, the track remains for sale by owner (est. 1966, turnkey 1/8-mile on 18 acres, 1582 Summit Rd, Baileyton, AL, asking $1.4 million; owner Russ, 256-338-2914) and was not closing until sold, per the owner. Confirm any 2027 racing plans with the track before you tow. Looking ahead: Import Face Off Sun Jan 10, 2027 at Gulfport (advance registration open; non-competition test-n-tune/grudge), and the 1st Annual Swap Meet Feb 12–13, 2027 (free admission, $20 vendor/car corral).</p>
+<p><a href="/events/gulfport-import-face-off-2027/"><strong>View Gulfport intel &rarr;</strong></a></p>
+</section>
+<section class="section tow-share" id="share-tow-report" data-tow-share aria-label="Share the Tow Report">
+<div class="tow-share-head">
+<span class="tow-report-kicker tow-blue-kicker">Share this edition &middot; Edition #5</span>
+<h2>Share the Tow Report</h2>
+<p>Know a racer towing this weekend? Pass along this issue so they check track updates before hooking up the trailer.</p>
+</div>
+<div class="tow-share-actions">
+<button type="button" class="tow-share-btn tow-share-native" data-share-native data-share-channel="native" data-share-title="Weekend Tow Report #5: Jr. Dragster $20K on the Coast starts today — Gulfport Dec 17–21" data-share-text="Weekend Tow Report #5: Jr. Dragster $20K on the Coast starts today — Gulfport Dec 17–21 — Gulf South Drags" data-issue-slug="edition-5" data-issue-number="5" data-share-url="https://gulfsouthdrags.com/tow-report/edition-5/" hidden><svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>Share</span></button>
+<a class="tow-share-btn tow-share-fb" data-share-link data-share-channel="facebook" data-issue-slug="edition-5" data-issue-number="5" data-share-url="https://gulfsouthdrags.com/tow-report/edition-5/" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fgulfsouthdrags.com%2Ftow-report%2Fedition-5%2F" target="_blank" rel="noopener noreferrer"><svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.4H7.5v3.2h2.7V21h3.3z"/></svg><span>Facebook</span></a>
+<a class="tow-share-btn tow-share-x" data-share-link data-share-channel="x" data-issue-slug="edition-5" data-issue-number="5" data-share-url="https://gulfsouthdrags.com/tow-report/edition-5/" href="https://x.com/intent/tweet?text=Weekend%20Tow%20Report%20%235%3A%20Jr.%20Dragster%20%2420K%20on%20the%20Coast%20starts%20today%20%E2%80%94%20Gulfport%20Dec%2017%E2%80%9321%20%E2%80%94%20Gulf%20South%20Drags&amp;url=https%3A%2F%2Fgulfsouthdrags.com%2Ftow-report%2Fedition-5%2F" target="_blank" rel="noopener noreferrer"><svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>X</span></a>
+<a class="tow-share-btn tow-share-sms" data-share-link data-share-channel="sms" data-issue-slug="edition-5" data-issue-number="5" data-share-url="https://gulfsouthdrags.com/tow-report/edition-5/" href="sms:?&amp;body=Weekend%20Tow%20Report%20%235%3A%20Jr.%20Dragster%20%2420K%20on%20the%20Coast%20starts%20today%20%E2%80%94%20Gulfport%20Dec%2017%E2%80%9321%20https%3A%2F%2Fgulfsouthdrags.com%2Ftow-report%2Fedition-5%2F"><svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Text message</span></a>
+<a class="tow-share-btn tow-share-email" data-share-link data-share-channel="email" data-issue-slug="edition-5" data-issue-number="5" data-share-url="https://gulfsouthdrags.com/tow-report/edition-5/" href="mailto:?subject=Weekend%20Tow%20Report%20%235%20%E2%80%94%20Jr.%20Dragster%20%2420K%20on%20the%20Coast%20starts%20today%20%E2%80%94%20Gulfport%20Dec%2017%E2%80%9321&amp;body=Weekend%20Tow%20Report%20%235%3A%20Jr.%20Dragster%20%2420K%20on%20the%20Coast%20starts%20today%20%E2%80%94%20Gulfport%20Dec%2017%E2%80%9321%0A%0AOn%20the%20Coast%20Jr.%20Dragster%20racing%20Dec%2017%E2%80%9321%20at%20Gulfport%2C%20%2420K%20Sunday%2C%20Monday%20%245K%20confirm%20note%2C%20plus%20Stars%20%26%20Stripes%20Jan%201%E2%80%933%20preview%20and%20a%20Baileyton%20update%20we%20are%20not%20calling%20closed.%0A%0ARead%20the%20full%20report%3A%0Ahttps%3A%2F%2Fgulfsouthdrags.com%2Ftow-report%2Fedition-5%2F"><svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg><span>Email</span></a>
+<button type="button" class="tow-share-btn tow-share-copy" data-share-copy data-share-channel="copy_link" data-issue-slug="edition-5" data-issue-number="5" data-share-url="https://gulfsouthdrags.com/tow-report/edition-5/"><svg class="tow-share-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-share-copy-label>Copy link</span></button>
+</div>
+<p class="tow-share-status" data-share-status role="status" aria-live="polite"></p>
+</section>
+<script>
+(function(){
+  if (window.__gsdTowShareInit) return;
+  window.__gsdTowShareInit = true;
+
+  function sendShare(channel, el){
+    // Strictly consent-gated: window.gtag only exists after Funding Choices
+    // reports analytics consent granted (or consent not applicable).
+    if (typeof window.gtag !== 'function') return false;
+    window.gtag('event', 'share', {
+      method: channel,
+      content_type: 'tow_report',
+      item_id: el.getAttribute('data-issue-slug') || '',
+      issue_number: el.getAttribute('data-issue-number') || '',
+      share_url: el.getAttribute('data-share-url') || ''
+    });
+    return true;
+  }
+
+  function showStatus(bar, msg){
+    var status = bar ? bar.querySelector('[data-share-status]') : null;
+    if (!status) return;
+    status.textContent = msg;
+    if (bar.__gsdShareTimer) clearTimeout(bar.__gsdShareTimer);
+    bar.__gsdShareTimer = setTimeout(function(){
+      status.textContent = '';
+    }, 3000);
+  }
+
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function copyUrl(url){
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(url).then(function(){ return true; }, function(){ return fallbackCopy(url); });
+    }
+    return Promise.resolve(fallbackCopy(url));
+  }
+
+  var canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  document.querySelectorAll('[data-tow-share]').forEach(function(bar){
+    var nativeBtn = bar.querySelector('[data-share-native]');
+    if (nativeBtn && canNativeShare) {
+      nativeBtn.hidden = false;
+      if (!nativeBtn.__gsdShareBound) {
+        nativeBtn.__gsdShareBound = true;
+        nativeBtn.addEventListener('click', function(){
+          var title = nativeBtn.getAttribute('data-share-title') || document.title;
+          var text = nativeBtn.getAttribute('data-share-text') || '';
+          var url = nativeBtn.getAttribute('data-share-url') || window.location.href;
+          navigator.share({ title: title, text: text, url: url }).then(function(){
+            sendShare('native', nativeBtn);
+            showStatus(bar, 'Shared.');
+          }, function(err){
+            if (err && err.name === 'AbortError') return;
+            showStatus(bar, 'Could not open system share sheet. Try Copy link instead.');
+          });
+        });
+      }
+    }
+
+    bar.querySelectorAll('[data-share-link]').forEach(function(link){
+      if (link.__gsdShareBound) return;
+      link.__gsdShareBound = true;
+      link.addEventListener('click', function(){
+        var channel = link.getAttribute('data-share-channel') || 'link';
+        sendShare(channel, link);
+      });
+    });
+
+    var copyBtn = bar.querySelector('[data-share-copy]');
+    if (copyBtn && !copyBtn.__gsdShareBound) {
+      copyBtn.__gsdShareBound = true;
+      var labelEl = copyBtn.querySelector('[data-share-copy-label]');
+      var defaultLabel = labelEl ? labelEl.textContent : 'Copy link';
+      copyBtn.addEventListener('click', function(){
+        var url = copyBtn.getAttribute('data-share-url') || window.location.href;
+        copyUrl(url).then(function(ok){
+          if (!ok) {
+            showStatus(bar, 'Copy failed. Copy the link from your browser address bar.');
+            return;
+          }
+          sendShare('copy_link', copyBtn);
+          if (labelEl) labelEl.textContent = 'Copied!';
+          copyBtn.classList.add('is-copied');
+          showStatus(bar, 'Link copied to clipboard.');
+          if (copyBtn.__gsdCopyTimer) clearTimeout(copyBtn.__gsdCopyTimer);
+          copyBtn.__gsdCopyTimer = setTimeout(function(){
+            if (labelEl) labelEl.textContent = defaultLabel;
+            copyBtn.classList.remove('is-copied');
+          }, 2500);
+        });
+      });
+    }
+  });
+})();
+</script>
+<aside class="sponsor-placement wrap" aria-label="Sponsored placement">
+<p class="sponsor-label">Sponsored &middot; Founding Trackside Partner</p>
+<a class="sponsor-banner-link" data-sponsor-click data-sponsor-impression data-sponsor="revmind" data-placement="tow-report-web" href="https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&amp;utm_medium=sponsorship&amp;utm_campaign=revmind_founding_partner&amp;utm_content=partner_link&amp;selling_plan=1245478961&amp;variant=40914412044337" rel="sponsored noopener" target="_blank">
+<img class="sponsor-banner" src="/assets/revmind/revmind-banner.jpg" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="lazy" decoding="async">
+</a>
+<p class="sponsor-note">RevMind describes its focus supplement as &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Product claims are RevMind&rsquo;s, not independently verified by Gulf South Drags. <a href="/partners/revmind/">Partner profile</a></p>
+</aside>
+<script>
+(function(){
+  var state = window.__gsdSponsorState = window.__gsdSponsorState || {
+    pending: [],
+    sent: {},
+    listenerBound: false
+  };
+  function impressionKey(el){
+    return (el.getAttribute('data-sponsor') || '') + '|' + (el.getAttribute('data-placement') || '');
+  }
+  function send(name, el){
+    // gtag exists only after analytics consent (or consent not applicable).
+    if (typeof window.gtag !== 'function') return false;
+    window.gtag('event', name, {
+      sponsor: el.getAttribute('data-sponsor') || '',
+      placement: el.getAttribute('data-placement') || '',
+      link_url: el.href || ''
+    });
+    return true;
+  }
+  function emitImpression(el){
+    var key = impressionKey(el);
+    if (state.sent[key]) return;
+    if (send('sponsor_impression', el)) {
+      state.sent[key] = true;
+    } else if (state.pending.indexOf(el) === -1) {
+      state.pending.push(el);
+    }
+  }
+  function flushPending(){
+    if (typeof window.gtag !== 'function' || !state.pending.length) return;
+    var queue = state.pending.slice();
+    state.pending.length = 0;
+    queue.forEach(function(el){ emitImpression(el); });
+  }
+  if (!state.listenerBound) {
+    state.listenerBound = true;
+    window.addEventListener('gsd:analytics-ready', flushPending);
+  }
+  document.querySelectorAll('[data-sponsor-click]').forEach(function(el){
+    if (el.__gsdSponsorClickBound) return;
+    el.__gsdSponsorClickBound = true;
+    el.addEventListener('click', function(){ send('sponsor_click', el); });
+  });
+  if ('IntersectionObserver' in window) {
+    document.querySelectorAll('[data-sponsor-impression]').forEach(function(el){
+      if (el.__gsdSponsorImpressionBound) return;
+      el.__gsdSponsorImpressionBound = true;
+      var seen = false;
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting && !seen) {
+            seen = true;
+            emitImpression(el);
+            io.disconnect();
+          }
+        });
+      }, {threshold: 0.5});
+      io.observe(el);
+    });
+  }
+})();
+</script>
+<aside class="founding-partner wrap" aria-label="Founding Trackside Partner opportunity">
+<div>
+<span class="partner-kicker">Founding Trackside Partner</span>
+<strong>Reach racers while they are deciding where to tow.</strong>
+<p>One of three founding partner positions is sold &mdash; two remain at $350 upfront for 12 months.</p>
+</div>
+<a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
+</aside>
+<section class="tow-report tow-report-compact" id="tow-report">
+<div class="tow-report-inner">
+<div class="tow-report-copy">
+<span class="tow-report-kicker">Know before you tow</span>
+<h2>Get the Weekend Tow Report</h2>
+<p>Confirmed races, schedule changes and the things worth checking before you hook up the trailer.</p>
+</div>
+<div class="tow-report-form-wrap">
+<form class="lead-form" method="post" action="/api/lead">
+<input type="hidden" name="kind" value="tow_report">
+<input type="hidden" name="source" value="tow-report-edition-5">
+<input class="hp-field" type="text" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<label class="sr-only" for="lead-email-tow-report-edition-5">Email address</label>
+<input id="lead-email-tow-report-edition-5" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+<button class="btn" type="submit">Send me the Tow Report</button>
+</form>
+<p class="lead-note">Free. No generic racing-news blast — just useful Gulf South tow intel. Your email is not sold.</p>
+</div>
+</div>
+</section>
+<section class="correction"><h2>How this report works</h2><p>We publish what we can verify and mark what we cannot. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
+</main>
+
+<footer class="wrap">
+<p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
+<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
+<p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
+<p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
+</footer>
+</body>
+</html>

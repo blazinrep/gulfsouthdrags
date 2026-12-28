@@ -301,6 +301,78 @@
         "href": "/events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/"
       },
       "published": true
+    },
+    {
+      "number": 5,
+      "slug": "edition-5",
+      "date": "2026-12-17",
+      "checked": "2026-12-17",
+      "title": "Weekend Tow Report #5",
+      "subject": "Jr. Dragster $20K on the Coast starts today — Gulfport Dec 17–21",
+      "preview": "On the Coast Jr. Dragster racing Dec 17–21 at Gulfport, $20K Sunday, Monday $5K confirm note, plus Stars & Stripes Jan 1–3 preview and a Baileyton update we are not calling closed.",
+      "alert": {
+        "label": "ON THE COAST — GULFPORT",
+        "headline": "JR. DRAGSTER $20K ON THE COAST, DEC 17–21 AT GULFPORT",
+        "body": "The 5th Annual BTE King of the Coast Jr. Dragster Christmas on the Coast is on at Gulfport Dragway, with the Right Trailers $10,000 Jr. Dragster Invitational presented by DragChamp. Five days, closing Monday with a $5K mirroring Friday, per the latest event release. Weekend entry $375; crew/spectators $20/day or $60 event pass. MotorManiaTV live Friday–Sunday from about 11 AM CT. Forecast checked Dec 17: dry Thu–Mon daytime, highs 57–65°, cold Fri/Sat mornings in the mid-30s — pack layers, recheck the track before you tow.",
+        "bullets": [
+          "Thu Dec 17 — Gates 8 AM; Test N' Tune 10 AM–2 PM; Caheely Performance 32-Car Shootout ~3 PM, winner takes home a new 7.90 motor.",
+          "Fri Dec 18 — Gates 7 AM; $5K to win, time trial 8 AM; Friday night Race Your Way In for the final Right Trailers $10K Invitational spot.",
+          "Sat Dec 19 — SDPC Raceshop Dream Team Challenge; $10K Invitational begins Saturday night.",
+          "Sun Dec 20 — Caheely Performance $20K main event; $10K Invitational finishes.",
+          "Mon Dec 21 — $5K to win, mirroring Friday. Confirm Monday with Gulfport before you plan travel around it — the latest release corroborates the five-day Dec 17–21 schedule, but the track's post title still says Dec 17–20."
+        ],
+        "href": "/events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/"
+      },
+      "race_next": [
+        {
+          "date": "DEC 17–21",
+          "name": "5th Annual BTE King of the Coast Jr. Dragster Christmas on the Coast — $20K Sunday",
+          "where": "Gulfport Dragway - Gulfport, MS",
+          "href": "/events/gulfport-koc-jr-dragster-christmas-on-the-coast-2026/"
+        },
+        {
+          "date": "JAN 1–3",
+          "name": "Great American Stars and Stripes New Year's Spectacular — Top Bulb $10,000/day, No-Box $4,000/day, Jr Dragster $1,000/day Sat/Sun; Thu Dec 31 test day and Out the Gate Gamblers",
+          "where": "Gulfport Dragway - Gulfport, MS",
+          "href": "/events/gulfport-great-american-stars-and-stripes-2027/"
+        },
+        {
+          "date": "JAN 10",
+          "name": "Import Face Off — advance registration open; non-competition test-n-tune/grudge",
+          "where": "Gulfport Dragway - Gulfport, MS",
+          "href": "/events/gulfport-import-face-off-2027/"
+        },
+        {
+          "date": "FEB 12–13",
+          "name": "1st Annual Swap Meet — free admission, $20 vendor/car corral",
+          "where": "Gulfport Dragway - Gulfport, MS",
+          "href": "/events/gulfport-swap-meet-2027/"
+        }
+      ],
+      "feature": {
+        "eyebrow": "STARS & STRIPES PREVIEW — JAN 1–3",
+        "title": "New Year's at Gulfport: $10K Top Bulb, $4K No-Box, $1K Jr Dragster",
+        "body": "The 7th Annual Great American Stars and Stripes New Year's Spectacular, presented by Moser Engineering, runs Jan 1–3, 2027 at Gulfport Dragway, with a Thu Dec 31 test day. Top Bulb $10,000/day Fri–Sun, $350 weekend BOGO; No-Box $4,000/day, $200 BOGO; Jr Dragster $1,000/day Sat/Sun, $100/race. Thu Dec 31 Test N' Tune $40, 1:15–5:15 PM, plus the Out the Gate Gamblers — registration open per Great American Bracket Races' Dec 17 post: only two 16-car fields, $200 entry, $50 to reserve your spot, no buybacks. Winner gets a GABR 5-Day entry; runner-up gets a 3-Day Dream Team entry plus buybacks. Spectators/crew $15/day or $50 four-day, kids 10 & under free. Fine print: Top Bulb win/runner-up based on 100 paid Round 1 entries (200 total), No-Box 75 paid (150 total); other purses guaranteed. Race-week update Dec 28–29 with gate times and weather.",
+        "bullets": [
+          "Top Bulb $10,000/day Fri–Sun, $350 weekend BOGO — six shots at $10K.",
+          "No-Box $4,000/day, $200 BOGO. Jr Dragster $1,000/day Sat/Sun, $100/race.",
+          "Thu Dec 31: Test N' Tune $40, 1:15–5:15 PM; Out the Gate Gamblers — two 16-car fields, $200 entry, $50 to reserve, no buybacks.",
+          "Spectators/crew $15/day or $50 four-day, kids 10 & under free."
+        ],
+        "href": "/events/gulfport-great-american-stars-and-stripes-2027/"
+      },
+      "questions": [
+        "Monday Dec 21 $5K at Gulfport: the latest release corroborates the five-day Dec 17–21 schedule, but the track's post title still says Dec 17–20 — confirm Monday with Gulfport before you plan travel around it.",
+        "Baileyton Goodtime Dragstrip: the operator posted Dec 15 that a 10-year lease is ending and they will no longer operate the track. The post we could read was truncated — successor, closure, and final date are unknown, and we are not calling Baileyton closed.",
+        "Out the Gate Gamblers, Dec 31: only two 16-car fields per Great American Bracket Races — reserve early if you want in."
+      ],
+      "worth": {
+        "eyebrow": "BAILEYTON — WHAT WE KNOW, WHAT WE DON'T",
+        "title": "Baileyton lease ending; track for sale, not called closed",
+        "body": "Baileyton Goodtime Dragstrip's operator posted Dec 15 that a 10-year lease is ending and they will no longer operate the track. The post we could read was truncated — successor, closure, and final date are unknown, and we are not calling Baileyton closed. Separately, the track remains for sale by owner (est. 1966, turnkey 1/8-mile on 18 acres, 1582 Summit Rd, Baileyton, AL, asking $1.4 million; owner Russ, 256-338-2914) and was not closing until sold, per the owner. Confirm any 2027 racing plans with the track before you tow. Looking ahead: Import Face Off Sun Jan 10, 2027 at Gulfport (advance registration open; non-competition test-n-tune/grudge), and the 1st Annual Swap Meet Feb 12–13, 2027 (free admission, $20 vendor/car corral).",
+        "href": "/events/gulfport-import-face-off-2027/"
+      },
+      "published": true
     }
   ]
 }
