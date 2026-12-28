@@ -243,11 +243,16 @@ test('8. First Time at the Drag Strip (Racing 101): SEO, FAQPage AEO schema, OG 
   assert.equal(r.ok, true, r.stdout + (r.stderr || ''));
   assert.match(r.stdout, /PREFLIGHT: PASS/);
   const slug = 'first-time-at-the-drag-strip';
+  const hero = read(dir, 'index.html').split('<main>')[1].split('</section>')[0];
+  assert.ok(hero.includes(`href="/news/${slug}/"`));
+  assert.match(hero, /First time at the drag strip\?/);
   const html = read(dir, `news/${slug}/index.html`);
   assert.match(html, /<title>First Time at the Drag Strip: What to Bring, Expect &amp; Know \| Gulf South Drags<\/title>/);
   assert.match(html, /"@type":"Article"/);
   assert.match(html, /"articleSection":"Racing 101"/);
   assert.match(html, /"@type":"FAQPage"/);
+  assert.match(html, /Pit access varies by track and event/);
+  assert.doesNotMatch(html, /open[- ]pit access|covers grandstand seating and pit access|almost always gives you open access/i);
   assert.match(html, /How does the drag racing Christmas tree work\?/);
   assert.match(html, /property="og:image:width" content="1200"/);
   assert.match(html, /racing-101-first-time-drag-strip-og\.jpg/);
