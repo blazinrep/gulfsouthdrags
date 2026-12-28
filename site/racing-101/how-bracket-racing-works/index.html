@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script>
+/* Consent-gated Google tags — Basic Consent Mode.
+   Analytics and advertising consent are respected SEPARATELY:
+   - Google Analytics (gtag.js + GA config) loads when the analytics
+     purpose (analyticsStorage) is allowed, even if advertising is denied.
+   - The AdSense tag loads when the advertising purposes (adStorage,
+     adUserData, adPersonalization) are all allowed, even if analytics
+     is denied.
+   A purpose is allowed when its consent-mode value is GRANTED,
+   NOT_APPLICABLE (EU regulations do not apply to this visitor, e.g. a
+   US visitor — no consent message is shown and the tags load without
+   waiting for a decision), or NOT_CONFIGURED. DENIED or UNKNOWN blocks
+   that purpose's tags. No Google tag loads before Funding Choices
+   reports consent-mode data. Do NOT rely on gtag consent defaults set
+   to 'denied' — the tags are not loaded at all until consent is
+   confirmed for that purpose. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var analyticsLoaded = false;
+  var adsLoaded = false;
+  function purposeAllowed(v) {
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    return v === E.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED;
+  }
+  function consentValues() {
+    try { return window.googlefc.getGoogleConsentModeValues(); } catch (e) { return null; }
+  }
+  function adsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.adStoragePurposeConsentStatus) &&
+           purposeAllowed(s.adUserDataPurposeConsentStatus) &&
+           purposeAllowed(s.adPersonalizationPurposeConsentStatus);
+  }
+  function analyticsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.analyticsStoragePurposeConsentStatus);
+  }
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    var s = consentValues();
+    var adsOk = adsAllowed(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': adsOk ? 'granted' : 'denied',
+      'ad_user_data': adsOk ? 'granted' : 'denied',
+      'ad_personalization': adsOk ? 'granted' : 'denied',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+    try { window.dispatchEvent(new Event('gsd:analytics-ready')); } catch (e) { /* ignore */ }
+  }
+  function loadAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function evaluateAndLoad() {
+    var s = consentValues();
+    if (!s) return;
+    if (analyticsAllowed(s)) loadAnalytics();
+    if (adsAllowed(s)) loadAds();
+  }
+  function deleteCookiesMatching(re) {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (re.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  /* Analytics cookies: _ga, _ga_<container>, _gid, _gat. The pattern
+     deliberately excludes _gac* / _gcl* (advertising click cookies). */
+  var ANALYTICS_COOKIE_RE = /^(_ga$|_ga_|_gid|_gat)/;
+  /* Advertising cookies: _gac*, _gcl*, __gads, __gpi, __eoi. */
+  var AD_COOKIE_RE = /^(_gac|_gcl|__gads|__gpi|__eoi)/;
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try { evaluateAndLoad(); } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        var s = consentValues();
+        if (!s) return;
+        var needReload = false;
+        if (analyticsLoaded && !analyticsAllowed(s)) {
+          deleteCookiesMatching(ANALYTICS_COOKIE_RE);
+          needReload = true;
+        }
+        if (adsLoaded && !adsAllowed(s)) {
+          deleteCookiesMatching(AD_COOKIE_RE);
+          needReload = true;
+        }
+        if (needReload) {
+          /* Reload so the page runs with only the still-allowed tags. */
+          window.location.reload();
+        } else {
+          /* No withdrawal — a purpose may have been newly granted. */
+          try { evaluateAndLoad(); } catch (e) { /* ignore */ }
+        }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Bracket Racing Works (Interactive Simulator) — Gulf South Drags</title>
+<meta name="description" content="Test dial-ins, reaction times, handicaps, holeshots, breakouts, and red lights in our interactive two-car bracket racing simulator with plain-English race verdicts.">
+<link rel="canonical" href="https://gulfsouthdrags.com/racing-101/how-bracket-racing-works/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Gulf South Drags">
+<meta property="og:title" content="How Bracket Racing Works (Interactive Simulator) — Gulf South Drags">
+<meta property="og:description" content="Test dial-ins, reaction times, handicaps, holeshots, breakouts, and red lights in our interactive two-car bracket racing simulator with plain-English race verdicts.">
+<meta property="og:url" content="https://gulfsouthdrags.com/racing-101/how-bracket-racing-works/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://gulfsouthdrags.com/assets/racing-101-first-time-drag-strip-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interactive Bracket Racing Simulator — Gulf South Drags">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How Bracket Racing Works (Interactive Simulator) — Gulf South Drags">
+<meta name="twitter:description" content="Test dial-ins, reaction times, handicaps, holeshots, breakouts, and red lights in our interactive two-car bracket racing simulator with plain-English race verdicts.">
+<meta name="twitter:image" content="https://gulfsouthdrags.com/assets/racing-101-first-time-drag-strip-og.jpg">
+<meta name="twitter:image:alt" content="Interactive Bracket Racing Simulator — Gulf South Drags">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Gulf South Drags">
+<meta property="article:published_time" content="2026-12-27">
+<meta property="article:modified_time" content="2026-12-27">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261227-racing-101-v3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Crect width='26' height='64' fill='%2314181c'/%3E%3Ccircle cx='6' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='13' cy='26' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='40' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14181c">
+<script defer src="/assets/racing-101-tools.js?v=20261227-r101-v4"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How Bracket Racing Works: Interactive Two-Car Race Simulator & Rules Guide","description":"Learn bracket racing dial-ins, handicaps, holeshots, breakouts, double breakouts, and red lights with an interactive two-car simulator and plain-English explanations.","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Organization","name":"Gulf South Drags"},"publisher":{"@type":"Organization","name":"Gulf South Drags"},"image":"https://gulfsouthdrags.com/assets/racing-101-first-time-drag-strip-og.jpg","mainEntityOfPage":"https://gulfsouthdrags.com/racing-101/how-bracket-racing-works/","articleSection":"Racing 101"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gulf South Drags","item":"https://gulfsouthdrags.com/"},{"@type":"ListItem","position":2,"name":"Racing 101","item":"https://gulfsouthdrags.com/racing-101/"},{"@type":"ListItem","position":3,"name":"How Bracket Racing Works","item":"https://gulfsouthdrags.com/racing-101/how-bracket-racing-works/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the handicap head start work in bracket racing?","acceptedAnswer":{"@type":"Answer","text":"Before each elimination round, both drivers submit a predicted elapsed time called a dial-in. The timing system subtracts the quicker dial-in from the slower dial-in and turns on the slower car's green light earlier by that exact difference. If both drivers leave with identical reaction times and run their exact dial-ins, they reach the finish line dead even."}},{"@type":"Question","name":"What happens if both cars break out in bracket racing?","acceptedAnswer":{"@type":"Answer","text":"In a double breakout (both cars run quicker than their dial-ins with clean green-light starts), the driver who breaks out by the smaller margin wins. For example, running 0.010 under your dial-in beats an opponent who ran 0.040 under theirs."}},{"@type":"Question","name":"What happens if one driver red-lights and the other driver breaks out?","acceptedAnswer":{"@type":"Answer","text":"The driver who red-lights loses. Leaving the starting line before the green bulb lights up is a foul start that happens first, so the red-lighting driver loses the round even if their opponent later runs quicker than their dial-in (breaks out) down-track, as long as the opponent makes a legal pass without a safety violation such as crossing the centerline."}},{"@type":"Question","name":"What happens when both drivers red-light in a bracket race?","acceptedAnswer":{"@type":"Answer","text":"Rules depend on the host track's timing software. Under traditional 'first red' rules, the slower car's tree drops first so the first driver to foul chronologically loses. Under Compulink's TruSTART ('worst red') system, the driver with the larger negative reaction time loses regardless of who left first. Always confirm which rule your track runs."}},{"@type":"Question","name":"What is the difference between a Sportsman tree and a Pro tree?","acceptedAnswer":{"@type":"Answer","text":"A Sportsman (full) tree — standard in most bracket racing — flashes the three amber bulbs sequentially top-to-bottom at 0.500-second intervals before green. A Pro tree flashes all three amber bulbs simultaneously with a 0.400-second delay to green."}}]}</script>
+</head>
+<body>
+<header class="masthead wrap">
+<a class="wordmark" href="/"><svg class="tree" viewBox="0 0 26 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect x="10" y="0" width="6" height="64" rx="1" fill="#0d1114"/>
+<circle cx="6" cy="6" r="3.4" fill="#ffc94f"/><circle cx="20" cy="6" r="3.4" fill="#ffc94f"/>
+<circle cx="6" cy="15" r="3.4" fill="#ffc94f"/><circle cx="20" cy="15" r="3.4" fill="#ffc94f"/>
+<circle cx="13" cy="26" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="37" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="48" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="59" r="4.9" fill="#3ceb72"/>
+</svg><span class="wm-text">Gulf South<em>Drags</em></span></a>
+<nav class="topnav">
+<a href="/#race-next">Race next</a>
+<a href="/racing-101/">Racing 101</a>
+<a href="/news/">News</a>
+<a href="/tow-report/">Tow report</a>
+<a href="/winners-circle/">Winners</a>
+<a href="/#tracks">Tracks</a>
+<a href="/#intel">Racer intel</a>
+<a href="/#series-list">Series</a>
+</nav>
+<span class="stamp">Checked <time datetime="2026-12-12">12 December 2026</time></span>
+</header>
+
+<main class="wrap tow-report-page r101-page">
+<a class="back" href="/racing-101/">&larr; Racing 101 Hub</a>
+<section class="tow-web-hero r101-hero">
+<div class="tow-web-hero-copy">
+<span class="tow-report-kicker">GSD Racing 101 &middot; Interactive Simulator</span>
+<h1>How Bracket Racing Works</h1>
+<p>Bracket racing lets a 14-second daily driver race a 9-second dragster on equal footing by rewarding precision and consistency over raw horsepower. Adjust dial-ins, reaction times, and elapsed times below to watch how every bracket outcome is decided.</p>
+<p class="tow-report-meta">Published 27 December 2026 &middot; Includes Traditional &amp; TruSTART double-red toggle</p>
+</div>
+</section>
+
+<section class="section r101-tool-shell" data-bracket-sim aria-label="Interactive Two-Car Bracket Race Simulator">
+<div class="r101-tool-bar">
+<div class="r101-scenario-bar" role="group" aria-label="Bracket race presets">
+<button type="button" class="r101-chip is-active" data-bracket-preset="textbook">Textbook Finish</button>
+<button type="button" class="r101-chip" data-bracket-preset="holeshot">Holeshot Win</button>
+<button type="button" class="r101-chip" data-bracket-preset="breakout">Single Breakout</button>
+<button type="button" class="r101-chip" data-bracket-preset="doubleBreakout">Double Breakout</button>
+<button type="button" class="r101-chip" data-bracket-preset="redLight">Red-Light Foul</button>
+<button type="button" class="r101-chip" data-bracket-preset="doubleRed">Double Red Light</button>
+</div>
+<div class="r101-toggle-group" role="group" aria-label="Double red-light track rule">
+<button type="button" class="r101-pill is-active" data-red-rule="first" aria-pressed="true">First Red (Traditional)</button>
+<button type="button" class="r101-pill" data-red-rule="worst" aria-pressed="false">Worst Red (TruSTART)</button>
+</div>
+</div>
+
+<div class="sim-broadcast" aria-label="Broadcast-style two-lane drag strip simulator">
+<div class="sim-hud">
+<div class="sim-hud-left">
+<span class="sim-phase-pill" data-bs-phase>FINAL</span>
+<span class="sim-tree-spec">SPORTSMAN &middot; 0.500s TREE</span>
+</div>
+<div class="sim-hud-center">
+<span class="sim-clock-label">CLOCK</span>
+<span class="sim-clock-led" data-bs-clock>0.000s</span>
+<span class="sim-hdcp-pill" data-bs-hdcp-pill>LEFT +1.70s</span>
+</div>
+<div class="sim-hud-right">
+<button type="button" class="sim-audio-btn is-active" data-sim-audio aria-pressed="true" aria-label="Toggle realistic track sound"><span class="sim-audio-dot" aria-hidden="true"></span><span data-sim-audio-label>Sound: On</span></button>
+<div class="sim-speed-group" role="group" aria-label="Replay speed">
+<button type="button" class="sim-speed-btn is-active" data-sim-speed="1" aria-pressed="true">1&times; Broadcast</button>
+<button type="button" class="sim-speed-btn" data-sim-speed="0.4" aria-pressed="false">0.4&times; Slow-Mo</button>
+</div>
+<button type="button" class="btn sim-run-btn" data-bracket-replay>Stage &amp; Run</button>
+</div>
+</div>
+
+<div class="sim-arena">
+<div class="sim-tree-tower" aria-label="Dual-lane starting line Christmas tree">
+<div class="sim-tree-col" data-tree-col="left">
+<span class="sim-tree-col-lbl">L</span>
+<span class="sim-bulb sim-bulb-pre" data-bulb="left-pre" title="Left Pre-Stage"></span>
+<span class="sim-bulb sim-bulb-stg" data-bulb="left-stg" title="Left Stage"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="left-a1" title="Left Amber 1"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="left-a2" title="Left Amber 2"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="left-a3" title="Left Amber 3"></span>
+<span class="sim-bulb sim-bulb-grn" data-bulb="left-grn" title="Left Green"></span>
+<span class="sim-bulb sim-bulb-red" data-bulb="left-red" title="Left Red Foul"></span>
+</div>
+<div class="sim-tree-spine" aria-hidden="true"></div>
+<div class="sim-tree-col" data-tree-col="right">
+<span class="sim-tree-col-lbl">R</span>
+<span class="sim-bulb sim-bulb-pre" data-bulb="right-pre" title="Right Pre-Stage"></span>
+<span class="sim-bulb sim-bulb-stg" data-bulb="right-stg" title="Right Stage"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="right-a1" title="Right Amber 1"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="right-a2" title="Right Amber 2"></span>
+<span class="sim-bulb sim-bulb-amb" data-bulb="right-a3" title="Right Amber 3"></span>
+<span class="sim-bulb sim-bulb-grn" data-bulb="right-grn" title="Right Green"></span>
+<span class="sim-bulb sim-bulb-red" data-bulb="right-red" title="Right Red Foul"></span>
+</div>
+</div>
+
+<div class="sim-strip">
+<div class="sim-wall sim-wall-top" aria-hidden="true"></div>
+<div class="sim-distance-marks" aria-hidden="true">
+<span class="sim-mark sim-mark-start">START</span>
+<span class="sim-mark sim-mark-60">60&prime;</span>
+<span class="sim-mark sim-mark-330">330&prime;</span>
+<span class="sim-mark sim-mark-eighth">1/8</span>
+<span class="sim-mark sim-mark-finish">FINISH</span>
+</div>
+
+<div class="sim-track-lane sim-track-left" data-track-lane="left">
+<div class="sim-groove" aria-hidden="true"></div>
+<span class="sim-lane-watermark" aria-hidden="true">LEFT LANE &middot; DOOR CAR</span>
+<span class="sim-beam sim-beam-start" aria-hidden="true"></span>
+<span class="sim-beam sim-beam-finish" aria-hidden="true"></span>
+<div class="sim-car-wrap sim-car-wrap-left" data-car="left" aria-hidden="true">
+<span class="sim-launch-smoke" data-smoke="left"></span>
+<svg class="sim-car-svg" viewBox="0 0 116 44" xmlns="http://www.w3.org/2000/svg" focusable="false">
+<defs>
+<linearGradient id="gsdDoorBody" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#c2490c"/>
+<stop offset="52%" stop-color="#f26b1d"/>
+<stop offset="100%" stop-color="#ff8c42"/>
+</linearGradient>
+<linearGradient id="gsdGlass" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#111921"/>
+<stop offset="50%" stop-color="#2c3e4f"/>
+<stop offset="100%" stop-color="#141e27"/>
+</linearGradient>
+</defs>
+<ellipse cx="111" cy="11" rx="7" ry="3.5" fill="#fff3c4" opacity="0.28"/>
+<ellipse cx="111" cy="33" rx="7" ry="3.5" fill="#fff3c4" opacity="0.28"/>
+<rect x="19" y="2" width="22" height="7" rx="3" fill="#0c0f12" stroke="#2c333a" stroke-width="0.8"/>
+<rect x="19" y="35" width="22" height="7" rx="3" fill="#0c0f12" stroke="#2c333a" stroke-width="0.8"/>
+<rect x="78" y="4" width="16" height="5" rx="2.2" fill="#0c0f12" stroke="#2c333a" stroke-width="0.8"/>
+<rect x="78" y="35" width="16" height="5" rx="2.2" fill="#0c0f12" stroke="#2c333a" stroke-width="0.8"/>
+<path d="M9,9 C14,6 24,5 36,6 L82,6 C98,6 108,9 112,15 L112,29 C108,35 98,38 82,38 L36,38 C24,39 14,38 9,35 Z" fill="url(#gsdDoorBody)" stroke="#1a1f24" stroke-width="1"/>
+<rect x="4" y="8" width="6" height="28" rx="1.5" fill="#1b2229" stroke="#3b4652" stroke-width="0.8"/>
+<rect x="12" y="17.5" width="96" height="3" fill="#181e24" opacity="0.55"/>
+<rect x="12" y="23.5" width="96" height="3" fill="#181e24" opacity="0.55"/>
+<path d="M68,14 L99,15.5 L99,28.5 L68,30 Z" fill="#d45612" stroke="#7d2c05" stroke-width="0.7"/>
+<path d="M66,18 L73,18.5 L73,25.5 L66,26 Z" fill="#14181c"/>
+<path d="M31,11 L57,10.5 L66,14 L66,30 L57,33.5 L31,33 Z" fill="url(#gsdGlass)" stroke="#0d1217" stroke-width="0.9"/>
+<path d="M35,13.5 L53,13.5 L53,30.5 L35,30.5 Z" fill="#212932" opacity="0.82"/>
+<line x1="11" y1="11" x2="11" y2="17" stroke="#ef4444" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="11" y1="27" x2="11" y2="33" stroke="#ef4444" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="110" y1="12" x2="110" y2="17" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/>
+<line x1="110" y1="27" x2="110" y2="32" stroke="#fef3c7" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
+</div>
+</div>
+
+<div class="sim-center-line" aria-hidden="true"></div>
+
+<div class="sim-track-lane sim-track-right" data-track-lane="right">
+<div class="sim-groove" aria-hidden="true"></div>
+<span class="sim-lane-watermark" aria-hidden="true">RIGHT LANE &middot; DRAGSTER</span>
+<span class="sim-beam sim-beam-start" aria-hidden="true"></span>
+<span class="sim-beam sim-beam-finish" aria-hidden="true"></span>
+<div class="sim-car-wrap sim-car-wrap-right" data-car="right" aria-hidden="true">
+<span class="sim-launch-smoke" data-smoke="right"></span>
+<svg class="sim-car-svg sim-car-svg-dragster" viewBox="0 0 132 44" xmlns="http://www.w3.org/2000/svg" focusable="false">
+<defs>
+<linearGradient id="gsdDragBody" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#0b4a91"/>
+<stop offset="55%" stop-color="#2c82dc"/>
+<stop offset="100%" stop-color="#76b8f5"/>
+</linearGradient>
+</defs>
+<rect x="13" y="1.5" width="23" height="9.5" rx="3.5" fill="#0b0e11" stroke="#313942" stroke-width="0.9"/>
+<rect x="13" y="33" width="23" height="9.5" rx="3.5" fill="#0b0e11" stroke="#313942" stroke-width="0.9"/>
+<line x1="108" y1="8" x2="108" y2="36" stroke="#8ea0ae" stroke-width="1.6"/>
+<rect x="100" y="5.5" width="14" height="3.2" rx="1.4" fill="#0c0f12" stroke="#475569" stroke-width="0.7"/>
+<rect x="100" y="35.3" width="14" height="3.2" rx="1.4" fill="#0c0f12" stroke="#475569" stroke-width="0.7"/>
+<rect x="3" y="6" width="8.5" height="32" rx="1.5" fill="#182028" stroke="#60a5fa" stroke-width="0.9"/>
+<line x1="11.5" y1="15" x2="21" y2="17" stroke="#64748b" stroke-width="1.4"/>
+<line x1="11.5" y1="29" x2="21" y2="27" stroke="#64748b" stroke-width="1.4"/>
+<path d="M18,12 L42,12 L74,15.5 L128,20.2 C130.5,20.8 130.5,23.2 128,23.8 L74,28.5 L42,32 L18,32 Z" fill="url(#gsdDragBody)" stroke="#0d1926" stroke-width="0.9"/>
+<rect x="22" y="16" width="17" height="12" rx="2" fill="#202933" stroke="#94a3b8" stroke-width="0.7"/>
+<line x1="25" y1="14" x2="36" y2="14" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2"/>
+<line x1="25" y1="30" x2="36" y2="30" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2"/>
+<rect x="44" y="16.2" width="22" height="11.6" rx="5.5" fill="#10161d" stroke="#93c5fd" stroke-width="0.9"/>
+<circle cx="52" cy="22" r="4.2" fill="#f8fafc" stroke="#1e293b" stroke-width="0.8"/>
+<rect x="54.2" y="20" width="2.4" height="4" rx="1" fill="#0f172a"/>
+<line x1="72" y1="22" x2="122" y2="22" stroke="#e0f2fe" stroke-width="1.2" opacity="0.65"/>
+</svg>
+</div>
+</div>
+
+<div class="sim-wall sim-wall-bottom" aria-hidden="true"></div>
+</div>
+</div>
+
+<div class="sim-scoreboards" aria-label="Illuminated finish-line scoreboards">
+<div class="sim-board" data-board="left">
+<div class="sim-board-top">
+<span class="sim-board-lane sim-board-lane-left">LEFT LANE</span>
+<span class="sim-win-beacon" data-win-beacon="left" aria-label="Left lane win light">WIN</span>
+</div>
+<div class="sim-board-digits">
+<div class="sim-led-cell"><span>DIAL</span><b class="sim-led" data-sb-dial="left">12.50</b></div>
+<div class="sim-led-cell"><span>R/T</span><b class="sim-led" data-sb-rt="left">.022</b></div>
+<div class="sim-led-cell"><span>ET</span><b class="sim-led sim-led-et" data-sb-et="left">12.520</b></div>
+</div>
+<div class="sim-board-foot">
+<span class="sim-board-status" data-board-status="left">CLEAN RUN</span>
+</div>
+</div>
+
+<div class="sim-board" data-board="right">
+<div class="sim-board-top">
+<span class="sim-board-lane sim-board-lane-right">RIGHT LANE</span>
+<span class="sim-win-beacon" data-win-beacon="right" aria-label="Right lane win light">WIN</span>
+</div>
+<div class="sim-board-digits">
+<div class="sim-led-cell"><span>DIAL</span><b class="sim-led" data-sb-dial="right">10.80</b></div>
+<div class="sim-led-cell"><span>R/T</span><b class="sim-led" data-sb-rt="right">.031</b></div>
+<div class="sim-led-cell"><span>ET</span><b class="sim-led sim-led-et" data-sb-et="right">10.830</b></div>
+</div>
+<div class="sim-board-foot">
+<span class="sim-board-status" data-board-status="right">CLEAN RUN</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="sim-verdict" data-bs-verdict data-winner="left" aria-live="polite">
+<h3 data-bs-headline>Left Lane Wins Cleanly</h3>
+<p data-bs-explain>Adjust the sliders or choose any preset above to see how handicaps, holeshots, breakouts, and red lights decide the round.</p>
+<div class="sim-metrics">
+<div class="sim-metric"><span>Handicap Head Start</span><b data-bs-handicap>Left leaves 1.70s first</b></div>
+<div class="sim-metric"><span>Left Lane Run</span><b data-bs-left-stat>+0.020 over dial</b></div>
+<div class="sim-metric"><span>Right Lane Run</span><b data-bs-right-stat>+0.030 over dial</b></div>
+<div class="sim-metric"><span>Winning Margin</span><b data-bs-mov>0.019s at stripe</b></div>
+</div>
+</div>
+
+<div class="sim-controls-grid">
+<fieldset class="sim-lane-card">
+<legend>Left Lane Setup</legend>
+<label for="bs-left-dial">Dial-In <output data-out="leftDial">12.50s</output></label>
+<input id="bs-left-dial" type="range" min="6.00" max="16.00" step="0.01" value="12.50">
+
+<label for="bs-left-rt">Reaction Time <small>(negative = red light)</small> <output data-out="leftRT">+0.022s</output></label>
+<input id="bs-left-rt" type="range" min="-0.050" max="0.200" step="0.001" value="0.022">
+
+<label for="bs-left-et">Actual Run ET <output data-out="leftET">12.52s</output></label>
+<input id="bs-left-et" type="range" min="5.90" max="16.30" step="0.01" value="12.52">
+</fieldset>
+
+<fieldset class="sim-lane-card">
+<legend>Right Lane Setup</legend>
+<label for="bs-right-dial">Dial-In <output data-out="rightDial">10.80s</output></label>
+<input id="bs-right-dial" type="range" min="6.00" max="16.00" step="0.01" value="10.80">
+
+<label for="bs-right-rt">Reaction Time <small>(negative = red light)</small> <output data-out="rightRT">+0.031s</output></label>
+<input id="bs-right-rt" type="range" min="-0.050" max="0.200" step="0.001" value="0.031">
+
+<label for="bs-right-et">Actual Run ET <output data-out="rightET">10.83s</output></label>
+<input id="bs-right-et" type="range" min="5.90" max="16.30" step="0.01" value="10.83">
+</fieldset>
+</div>
+</section>
+
+<section class="section prose r101-prose">
+<h2>The Four Pillars of Bracket Racing</h2>
+
+<h3>1. Dial-Ins &amp; the Handicap Tree</h3>
+<p>Every driver makes time-trial passes before eliminations to see what elapsed time their car consistently runs under that day&rsquo;s weather and track prep. Before pulling to the starting line for eliminations, each driver submits a <strong>dial-in</strong> (usually written on the window in shoe polish or entered at the staging lanes). The tower calculates the difference between the two dial-ins and staggers the Christmas tree: the slower car gets its green light first, and the quicker car waits for the exact handicap gap before chasing it down.</p>
+
+<h3>2. The Sportsman Tree vs. Pro Tree</h3>
+<p>Most grassroots bracket classes use a <strong>Sportsman (full) tree</strong>, where the three yellow amber bulbs light sequentially top-to-bottom at <code>0.500-second</code> intervals before green. Heads-up and certain index classes instead use a <strong>Pro tree</strong>, where all three amber bulbs flash simultaneously <code>0.400 seconds</code> before green. Confirm which tree your class runs during time trials.</p>
+
+<h3>3. The Breakout Rule (and Double Breakouts)</h3>
+<p>Without a breakout rule, every driver could simply write a slow dial-in on the window to grab an unfair head start. Running quicker than your own dial-in is called <strong>breaking out</strong> and costs you the round when your opponent stays above their dial-in. If <em>both</em> drivers break out in the same round (a <strong>double breakout</strong>), the driver who stayed closer to their dial-in &mdash; breaking out by the smaller amount &mdash; wins.</p>
+
+<h3>4. Red Light vs. Breakout &mdash; Who Loses?</h3>
+<p>Leaving the starting line before your green bulb turns on triggers a <strong>red light</strong> (a foul start). If one driver red-lights and the other driver breaks out in the same race, <strong>the driver who red-lights loses</strong>. Because a red light happens first at the starting line, the race is already decided before the finish-line clocks are reached &mdash; so the other driver still advances even if they run quicker than their dial-in down-track (as long as they make a legal pass without a safety violation like crossing the centerline).</p>
+
+<div class="r101-callout">
+<strong>Track-Specific Rule Watch-Out:</strong> If <em>both</em> drivers red-light in a handicapped pair, tracks differ on who wins. Traditional bracket rules give the loss to the <strong>first car to leave early</strong> (typically the slower car, whose countdown finishes first). Many major bracket series and modern timing facilities instead use Compulink&rsquo;s <strong>TruSTART</strong> system, which gives the loss to the <strong>worst red light</strong> (the driver who jumped earliest before their own green light) regardless of who launched first. Try the <em>Double Red Light</em> preset above and toggle between <em>First Red</em> and <em>Worst Red</em> to see the winner flip. Track rules also vary on electronics (Box / Super Pro delay boxes vs. No-Box / Footbrake) and buybacks.
+</div>
+
+<h2>Connecting the Simulator to Your Time Slip</h2>
+<p>In real competition, bracket racers evaluate their pass using their <strong>package</strong> &mdash; the sum of reaction time plus how far over their dial-in they ran (<code>R/T + (ET &minus; Dial-In)</code>). A <code>0.015</code> reaction time paired with running <code>0.010</code> over your dial produces a tough-to-beat <code>0.025</code> package. Want to see how all of those numbers appear on paper after a pass? Open our <a href="/racing-101/how-to-read-a-time-slip/">Interactive Time Slip Guide</a>.</p>
+</section>
+
+<section class="section faq prose"><h2>Common questions</h2><h3>How does the handicap head start work in bracket racing?</h3><p>Before each elimination round, both drivers submit a predicted elapsed time called a dial-in. The timing system subtracts the quicker dial-in from the slower dial-in and turns on the slower car&#x27;s green light earlier by that exact difference. If both drivers leave with identical reaction times and run their exact dial-ins, they reach the finish line dead even.</p><h3>What happens if both cars break out in bracket racing?</h3><p>In a double breakout (both cars run quicker than their dial-ins with clean green-light starts), the driver who breaks out by the smaller margin wins. For example, running 0.010 under your dial-in beats an opponent who ran 0.040 under theirs.</p><h3>What happens if one driver red-lights and the other driver breaks out?</h3><p>The driver who red-lights loses. Leaving the starting line before the green bulb lights up is a foul start that happens first, so the red-lighting driver loses the round even if their opponent later runs quicker than their dial-in (breaks out) down-track, as long as the opponent makes a legal pass without a safety violation such as crossing the centerline.</p><h3>What happens when both drivers red-light in a bracket race?</h3><p>Rules depend on the host track&#x27;s timing software. Under traditional &#x27;first red&#x27; rules, the slower car&#x27;s tree drops first so the first driver to foul chronologically loses. Under Compulink&#x27;s TruSTART (&#x27;worst red&#x27;) system, the driver with the larger negative reaction time loses regardless of who left first. Always confirm which rule your track runs.</p><h3>What is the difference between a Sportsman tree and a Pro tree?</h3><p>A Sportsman (full) tree — standard in most bracket racing — flashes the three amber bulbs sequentially top-to-bottom at 0.500-second intervals before green. A Pro tree flashes all three amber bulbs simultaneously with a 0.400-second delay to green.</p></section>
+<section class="section feature-sources"><h2>Authoritative Sources &amp; Rule References</h2><ul><li><a href="https://www.nhra.com/nhra101" rel="noopener">NHRA — Summit Racing E.T. Bracket Racing Overview</a></li><li><a href="https://www.ihra.com/" rel="noopener">IHRA — Sportsman &amp; Bracket Racing Rules</a></li></ul><p class="feature-sources-note">Bracket racing handicap, breakout, Sportsman/Pro tree, and TruSTART double-red rules are verified against published NHRA, IHRA, and standard track timing documentation. Always confirm local class rules (Box vs. No-Box, TruSTART vs. traditional red-light, and 1/8 vs. 1/4 mile) at the host track.</p></section>
+<section class="section r101-related"><h2>More in Racing 101</h2><div class="r101-grid r101-grid-3"><a class="r101-card" href="/news/first-time-at-the-drag-strip/"><span class="r101-badge">Spectator &amp; First Visit</span><h3 class="r101-card-title">First Time at the Drag Strip</h3><p class="r101-card-summary">What to bring, how the Christmas tree works, pit etiquette, and how to confirm track schedules before driving out.</p><span class="r101-card-cta">Read first-visit guide &rarr;</span></a><a class="r101-card" href="/racing-101/how-to-read-a-time-slip/"><span class="r101-badge">Interactive Tool</span><h3 class="r101-card-title">How to Read a Drag Racing Time Slip</h3><p class="r101-card-summary">Explore an interactive 1/4-mile and 1/8-mile thermal time slip line by line — reaction time, 60-foot, 330-foot, ET, MPH, and why the faster car sometimes loses.</p><span class="r101-card-cta">Explore the time slip &rarr;</span></a><a class="r101-card" href="/racing-101/parents-guide-junior-drag-racing/"><span class="r101-badge">Family &amp; Youth Guide</span><h3 class="r101-card-title">A Parent&#x27;s Guide to Junior Drag Racing</h3><p class="r101-card-summary">NHRA and IHRA age classes, ET limits, safety gear, realistic cost categories, questions to ask before buying, and where juniors race across the Gulf South.</p><span class="r101-card-cta">Read parent&#x27;s guide &rarr;</span></a></div></section>
+<aside class="sponsor-placement wrap" aria-label="Sponsored placement">
+<p class="sponsor-label">Sponsored &middot; Founding Trackside Partner</p>
+<a class="sponsor-banner-link" data-sponsor-click data-sponsor-impression data-sponsor="revmind" data-placement="racing-101-bracket-racing" href="https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&amp;utm_medium=sponsorship&amp;utm_campaign=revmind_founding_partner&amp;utm_content=partner_link&amp;selling_plan=1245478961&amp;variant=40914412044337" rel="sponsored noopener" target="_blank">
+<img class="sponsor-banner" src="/assets/revmind/revmind-banner.jpg" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="lazy" decoding="async">
+</a>
+<p class="sponsor-note">RevMind describes its focus supplement as &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Product claims are RevMind&rsquo;s, not independently verified by Gulf South Drags. <a href="/partners/revmind/">Partner profile</a></p>
+</aside>
+<script>
+(function(){
+  var state = window.__gsdSponsorState = window.__gsdSponsorState || {
+    pending: [],
+    sent: {},
+    listenerBound: false
+  };
+  function impressionKey(el){
+    return (el.getAttribute('data-sponsor') || '') + '|' + (el.getAttribute('data-placement') || '');
+  }
+  function send(name, el){
+    // gtag exists only after analytics consent (or consent not applicable).
+    if (typeof window.gtag !== 'function') return false;
+    window.gtag('event', name, {
+      sponsor: el.getAttribute('data-sponsor') || '',
+      placement: el.getAttribute('data-placement') || '',
+      link_url: el.href || ''
+    });
+    return true;
+  }
+  function emitImpression(el){
+    var key = impressionKey(el);
+    if (state.sent[key]) return;
+    if (send('sponsor_impression', el)) {
+      state.sent[key] = true;
+    } else if (state.pending.indexOf(el) === -1) {
+      state.pending.push(el);
+    }
+  }
+  function flushPending(){
+    if (typeof window.gtag !== 'function' || !state.pending.length) return;
+    var queue = state.pending.slice();
+    state.pending.length = 0;
+    queue.forEach(function(el){ emitImpression(el); });
+  }
+  if (!state.listenerBound) {
+    state.listenerBound = true;
+    window.addEventListener('gsd:analytics-ready', flushPending);
+  }
+  document.querySelectorAll('[data-sponsor-click]').forEach(function(el){
+    if (el.__gsdSponsorClickBound) return;
+    el.__gsdSponsorClickBound = true;
+    el.addEventListener('click', function(){ send('sponsor_click', el); });
+  });
+  if ('IntersectionObserver' in window) {
+    document.querySelectorAll('[data-sponsor-impression]').forEach(function(el){
+      if (el.__gsdSponsorImpressionBound) return;
+      el.__gsdSponsorImpressionBound = true;
+      var seen = false;
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting && !seen) {
+            seen = true;
+            emitImpression(el);
+            io.disconnect();
+          }
+        });
+      }, {threshold: 0.5});
+      io.observe(el);
+    });
+  }
+})();
+</script>
+<aside class="founding-partner wrap" aria-label="Founding Trackside Partner opportunity">
+<div>
+<span class="partner-kicker">Founding Trackside Partner</span>
+<strong>Reach racers while they are deciding where to tow.</strong>
+<p>One of three founding partner positions is sold &mdash; two remain at $350 upfront for 12 months.</p>
+</div>
+<a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
+</aside>
+<section class="tow-report tow-report-compact" id="tow-report">
+<div class="tow-report-inner">
+<div class="tow-report-copy">
+<span class="tow-report-kicker">Know before you tow</span>
+<h2>Get the Weekend Tow Report</h2>
+<p>Confirmed races, schedule changes and the things worth checking before you hook up the trailer.</p>
+</div>
+<div class="tow-report-form-wrap">
+<form class="lead-form" method="post" action="/api/lead">
+<input type="hidden" name="kind" value="tow_report">
+<input type="hidden" name="source" value="racing-101-bracket-racing">
+<input class="hp-field" type="text" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<label class="sr-only" for="lead-email-racing-101-bracket-racing">Email address</label>
+<input id="lead-email-racing-101-bracket-racing" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+<button class="btn" type="submit">Send me the Tow Report</button>
+</form>
+<p class="lead-note">Free. No generic racing-news blast — just useful Gulf South tow intel. Your email is not sold.</p>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="wrap">
+<p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
+<p class="footer-links"><a href="/racing-101/">Racing 101</a> &middot; <a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
+<p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
+<p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
+</footer>
+</body>
+</html>

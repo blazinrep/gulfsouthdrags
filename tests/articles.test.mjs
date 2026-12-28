@@ -15,7 +15,7 @@ const PLACEHOLDER_SLUG = 'gulfport-junior-dragster-christmas-on-the-coast-2026-r
 
 function makeTempRepo(articlesOverride = null) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gsd-articles-test-'));
-  for (const entry of ['build.py', 'preflight.py', 'tracks.json', 'tow_reports.json',
+  for (const entry of ['build.py', 'racing101.py', 'preflight.py', 'tracks.json', 'tow_reports.json',
     'articles.json', 'race_results.json', 'sponsors.json', 'ads.txt', 'assets', 'functions']) {
     const src = path.join(REPO_ROOT, entry);
     if (fs.existsSync(src)) fs.cpSync(src, path.join(dir, entry), { recursive: true });

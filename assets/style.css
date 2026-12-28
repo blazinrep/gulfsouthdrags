@@ -1939,3 +1939,918 @@ main.winners-circle table tbody tr:nth-child(even) {
   .feature-text-hero { aspect-ratio: auto; min-height: 190px; }
   .feature-card-body { padding: 0.95rem 1rem 1.1rem; }
 }
+
+/* --- Racing 101 Hub & Interactive Tools (2026-12-27) ------------------- */
+
+.r101-hero-link {
+  display: inline-block;
+  margin-top: 0.7rem;
+  color: var(--gold);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+.r101-hero-link:hover,
+.r101-hero-link:focus-visible { color: #fff; }
+
+.r101-eyebrow {
+  display: inline-block;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 0.35rem;
+}
+
+.r101-home { border-top: 4px solid var(--orange); }
+.r101-home-more { margin: 1.4rem 0 0; }
+
+.r101-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 1rem;
+  margin-top: 1.1rem;
+}
+.r101-grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+.r101-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.15rem 1.2rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: 4px solid var(--asphalt);
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.r101-card:hover,
+.r101-card:focus-visible {
+  border-top-color: var(--orange);
+  box-shadow: 0 8px 22px rgba(18, 23, 27, 0.08);
+  transform: translateY(-2px);
+}
+.r101-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.2rem 0.55rem;
+  border-radius: 3px;
+  background: var(--asphalt);
+  color: var(--gold);
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.r101-card-title {
+  font-size: 1.45rem;
+  line-height: 1.02;
+  color: var(--ink);
+}
+.r101-card-summary {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  flex: 1;
+}
+.r101-card-cta {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--blue-deep);
+}
+.r101-card:hover .r101-card-cta { color: var(--orange); }
+
+.r101-page { padding-bottom: 4rem; }
+.r101-hero { border-top: 5px solid var(--orange); }
+
+.r101-steps {
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.65rem;
+  max-width: var(--measure);
+}
+.r101-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+.r101-link-row .btn-ghost {
+  color: var(--ink);
+  border-color: var(--slate);
+}
+.r101-link-row .btn-ghost:hover { color: #fff; background: var(--asphalt); }
+
+.r101-prose h2 { margin-top: 2rem; font-size: clamp(1.55rem, 3.6vw, 2.05rem); }
+.r101-prose h3 { margin-top: 1.4rem; font-size: 1.25rem; }
+.r101-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: var(--paper-2);
+  padding: 0.08rem 0.32rem;
+  border-radius: 3px;
+}
+
+.r101-callout {
+  margin: 1.4rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--paper-2);
+  border-left: 4px solid var(--orange);
+  border-radius: 4px;
+  font-size: 0.96rem;
+}
+
+.r101-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.1rem 0 1.4rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: #fff;
+}
+.r101-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  min-width: 540px;
+}
+.r101-table th,
+.r101-table td {
+  padding: 0.7rem 0.8rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.r101-table thead th {
+  background: var(--asphalt);
+  color: var(--paper);
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+.r101-table tbody tr:nth-child(even) { background: var(--paper); }
+
+/* --- Shared Interactive Tool Shell ------------------------------------- */
+
+.r101-tool-shell {
+  background: var(--asphalt);
+  color: var(--paper);
+  border-radius: 8px;
+  padding: clamp(1rem, 3vw, 1.65rem);
+  border: 1px solid #2b343e;
+  margin: 1.4rem 0;
+}
+
+.r101-tool-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.2rem;
+}
+
+.r101-toggle-group,
+.r101-scenario-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.r101-pill,
+.r101-chip {
+  appearance: none;
+  border: 1px solid #44515e;
+  background: var(--asphalt-2);
+  color: #dce4eb;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 0.5rem 0.85rem;
+  border-radius: 4px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.r101-pill:hover,
+.r101-chip:hover { border-color: var(--gold); color: #fff; }
+.r101-pill.is-active {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #14181c;
+  font-weight: 700;
+}
+.r101-chip.is-active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #14181c;
+  font-weight: 700;
+}
+
+/* --- Interactive Thermal Time Slip ------------------------------------- */
+
+.timeslip-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.timeslip-paper {
+  background: #f7f4ec;
+  color: #171c20;
+  border-radius: 4px;
+  padding: 1rem 0.9rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  border-top: 6px dashed #14181c;
+  border-bottom: 6px dashed #14181c;
+}
+.slip-header {
+  text-align: center;
+  border-bottom: 1px dashed #9aa3ab;
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.6rem;
+}
+.slip-track {
+  display: block;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+}
+.slip-meta {
+  display: block;
+  font-size: 0.72rem;
+  color: #4f5963;
+  margin-top: 0.2rem;
+}
+.slip-lanes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.82rem;
+}
+.slip-lane-right { text-align: right; }
+.slip-win-stamp {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.4rem;
+  background: #176c34;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 2px;
+}
+
+.slip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.slip-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.48rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #171c20;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  text-align: left;
+}
+.slip-row:hover { background: #ebe5d7; }
+.slip-row.is-selected {
+  background: #fff3cf;
+  border-color: var(--orange);
+  font-weight: 700;
+}
+.slip-val.slip-right { text-align: right; }
+.slip-val.is-foul { color: #b91c1c; font-weight: 800; }
+.slip-lbl {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #4a5560;
+  min-width: 5ch;
+}
+.slip-row-mov {
+  border-top: 1px dashed #9aa3ab;
+  margin-top: 0.25rem;
+  padding-top: 0.55rem;
+}
+.slip-mov-note {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.76rem;
+  color: #434d57;
+  margin-top: 0.1rem;
+}
+.slip-tap-hint {
+  margin: 0.65rem 0 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: #5b656f;
+}
+
+.timeslip-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.r101-outcome-card,
+.r101-inspector-card {
+  background: var(--asphalt-2);
+  border: 1px solid #35414d;
+  border-radius: 6px;
+  padding: 1.05rem 1.15rem;
+}
+.r101-outcome-card h3,
+.r101-inspector-card h3 {
+  color: #fff;
+  font-size: 1.35rem;
+  margin: 0.35rem 0 0.5rem;
+}
+.r101-outcome-card p,
+.r101-inspector-card p {
+  margin: 0.45rem 0 0;
+  color: #d6dfe7;
+  font-size: 0.96rem;
+}
+.r101-insp-vals {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem !important;
+  color: var(--gold) !important;
+  background: rgba(20, 24, 28, 0.65);
+  padding: 0.45rem 0.65rem;
+  border-radius: 4px;
+}
+
+/* --- Broadcast Two-Car Bracket Race Simulator -------------------------- */
+
+.sim-broadcast {
+  background: #0d1116;
+  border: 1px solid #2b3540;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+}
+
+.sim-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.7rem 0.9rem;
+  background: linear-gradient(180deg, #1a2129 0%, #12171d 100%);
+  border-bottom: 1px solid #2a333d;
+}
+.sim-hud-left,
+.sim-hud-center,
+.sim-hud-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sim-phase-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: #28323d;
+  color: #e2e8f0;
+}
+.sim-phase-pill.is-staged { background: #3b4652; color: var(--gold); }
+.sim-phase-pill.is-countdown { background: #78350f; color: #fde68a; }
+.sim-phase-pill.is-racing { background: #14532d; color: #86efac; }
+.sim-phase-pill.is-final { background: var(--gold); color: #14181c; }
+
+.sim-tree-spec {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: #8ea0ae;
+}
+.sim-clock-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #7c8d9b;
+}
+.sim-clock-led {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffca45;
+  background: #080b0e;
+  border: 1px solid #2c3742;
+  padding: 0.16rem 0.5rem;
+  border-radius: 4px;
+  min-width: 7.4ch;
+  text-align: right;
+  text-shadow: 0 0 8px rgba(255, 176, 32, 0.45);
+}
+.sim-hdcp-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: #c9d6e2;
+  background: #1c252e;
+  border: 1px solid #323f4d;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+}
+
+.sim-speed-group {
+  display: inline-flex;
+  border: 1px solid #3a4654;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.sim-speed-btn {
+  appearance: none;
+  border: 0;
+  background: #171e25;
+  color: #c4d0da;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.65rem;
+  cursor: pointer;
+  min-height: 36px;
+}
+.sim-speed-btn + .sim-speed-btn { border-left: 1px solid #3a4654; }
+.sim-speed-btn.is-active { background: var(--blue); color: #fff; font-weight: 700; }
+.sim-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  appearance: none;
+  border: 1px solid #3a4654;
+  border-radius: 4px;
+  background: #171e25;
+  color: #9fb0be;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.4rem 0.7rem;
+  min-height: 36px;
+  cursor: pointer;
+}
+.sim-audio-btn:hover { border-color: var(--gold); color: #fff; }
+.sim-audio-btn.is-active {
+  border-color: #2f7a4a;
+  background: #13291d;
+  color: #bbf7d0;
+}
+.sim-audio-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5c6b78;
+}
+.sim-audio-btn.is-active .sim-audio-dot {
+  background: #22e565;
+  box-shadow: 0 0 8px rgba(34, 229, 101, 0.85);
+}
+.sim-run-btn {
+  padding: 0.45rem 0.95rem !important;
+  font-size: 0.9rem !important;
+  min-height: 36px;
+}
+
+/* Broadcast Arena: Left Christmas Tree + Textured Asphalt Strip */
+.sim-arena {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  background: #0d1115;
+}
+
+.sim-tree-tower {
+  display: grid;
+  grid-template-columns: 1fr 4px 1fr;
+  align-items: center;
+  justify-items: center;
+  padding: 0.6rem 0.35rem;
+  background: linear-gradient(180deg, #161b21 0%, #0c0f13 100%);
+  border-right: 2px solid #2a343f;
+}
+.sim-tree-spine {
+  width: 3px;
+  height: 88%;
+  background: linear-gradient(180deg, #3c4752, #1c232b);
+  border-radius: 2px;
+}
+.sim-tree-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.sim-tree-col-lbl {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #93a4b3;
+  margin-bottom: 2px;
+}
+.sim-bulb {
+  display: block;
+  border-radius: 50%;
+  background: #1b2128;
+  border: 1px solid #303a45;
+  transition: background-color 60ms linear, box-shadow 60ms linear;
+}
+.sim-bulb-pre,
+.sim-bulb-stg { width: 9px; height: 9px; }
+.sim-bulb-amb,
+.sim-bulb-grn,
+.sim-bulb-red { width: 14px; height: 14px; }
+
+.sim-bulb-pre.is-lit,
+.sim-bulb-stg.is-lit {
+  background: #ffe066;
+  border-color: #fff3bf;
+  box-shadow: 0 0 8px rgba(255, 224, 102, 0.85);
+}
+.sim-bulb-amb.is-lit {
+  background: #ff9f1c;
+  border-color: #ffd166;
+  box-shadow: 0 0 12px rgba(255, 159, 28, 0.95), 0 0 22px rgba(242, 107, 29, 0.55);
+}
+.sim-bulb-grn.is-lit {
+  background: #22e565;
+  border-color: #b9fbc0;
+  box-shadow: 0 0 14px rgba(34, 229, 101, 0.95), 0 0 26px rgba(34, 229, 101, 0.55);
+}
+.sim-bulb-red.is-lit {
+  background: #ff2a2a;
+  border-color: #fca5a5;
+  box-shadow: 0 0 14px rgba(255, 42, 42, 0.95), 0 0 26px rgba(220, 38, 38, 0.6);
+}
+
+/* Textured Asphalt Surface, Walls, VHT Groove & Distance Markers */
+.sim-strip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: #161b20;
+  background-image:
+    radial-gradient(ellipse 30% 80% at 14% 50%, rgba(255, 214, 138, 0.08), transparent 72%),
+    radial-gradient(ellipse 26% 85% at 92% 50%, rgba(164, 206, 255, 0.08), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 4px);
+  overflow: hidden;
+}
+.sim-wall {
+  height: 10px;
+  background:
+    repeating-linear-gradient(90deg, #4b5563 0 36px, #374151 36px 38px),
+    linear-gradient(180deg, #64748b, #334155);
+  border-bottom: 1px solid #111519;
+}
+.sim-wall-bottom {
+  border-bottom: 0;
+  border-top: 1px solid #111519;
+}
+
+.sim-distance-marks {
+  position: relative;
+  height: 18px;
+  background: rgba(10, 13, 17, 0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #8b9aa8;
+}
+.sim-mark { position: absolute; top: 2px; transform: translateX(-50%); }
+.sim-mark-start { left: 12%; color: var(--gold); }
+.sim-mark-60 { left: 22%; }
+.sim-mark-330 { left: 40%; }
+.sim-mark-eighth { left: 59%; }
+.sim-mark-finish { left: 94%; transform: translateX(-85%); color: #f8fafc; }
+
+.sim-track-lane {
+  position: relative;
+  height: 70px;
+  overflow: hidden;
+}
+.sim-center-line {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.38) 0 16px, transparent 16px 30px);
+  background-color: #0f1317;
+}
+.sim-groove {
+  position: absolute;
+  inset: 14px 4% 14px 3%;
+  background:
+    linear-gradient(180deg,
+      rgba(5, 7, 9, 0.72) 0%, rgba(5, 7, 9, 0.72) 26%,
+      transparent 30%, transparent 70%,
+      rgba(5, 7, 9, 0.72) 74%, rgba(5, 7, 9, 0.72) 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 45%, rgba(0, 0, 0, 0.35) 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 45%, rgba(0, 0, 0, 0.35) 100%);
+  pointer-events: none;
+}
+.sim-lane-watermark {
+  position: absolute;
+  left: 15%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.sim-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.sim-beam-start {
+  left: 12%;
+  width: 2px;
+  background: rgba(255, 176, 32, 0.55);
+}
+.sim-beam-finish {
+  left: 94%;
+  width: 7px;
+  background: repeating-linear-gradient(180deg, #f8fafc 0 6px, #11161c 6px 12px);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.22);
+}
+
+/* Race Car Silhouettes + Launch Smoke */
+.sim-car-wrap {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  width: 96px;
+  height: 38px;
+  transform: translate3d(0, -50%, 0);
+  will-change: transform;
+  z-index: 2;
+}
+.sim-car-wrap-right { width: 108px; }
+.sim-car-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+}
+.sim-launch-smoke {
+  position: absolute;
+  left: -18px;
+  top: 50%;
+  width: 28px;
+  height: 26px;
+  transform: translateY(-50%) scale(0.5);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 232, 240, 0.55) 0%, rgba(203, 213, 225, 0.18) 55%, transparent 75%);
+  opacity: 0;
+  transition: opacity 120ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+.sim-launch-smoke.is-active {
+  opacity: 1;
+  transform: translateY(-50%) scale(1.25);
+}
+
+/* Illuminated Finish-Line Scoreboards */
+.sim-scoreboards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  padding: 0.8rem 0.9rem;
+  background: #10151b;
+  border-top: 2px solid #28333e;
+}
+.sim-board {
+  background: #070a0d;
+  border: 1px solid #2d3844;
+  border-radius: 6px;
+  padding: 0.65rem 0.75rem;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.sim-board.is-winner {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(255, 176, 32, 0.35), inset 0 0 18px rgba(255, 176, 32, 0.08);
+}
+.sim-board.is-foul-lane { border-color: #7f1d1d; }
+.sim-board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+.sim-board-lane {
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+.sim-board-lane-left { color: var(--orange-hot); }
+.sim-board-lane-right { color: var(--blue-glow); }
+
+.sim-win-beacon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  background: #1a2129;
+  color: #4b5866;
+  border: 1px solid #2b3540;
+}
+.sim-win-beacon.is-lit {
+  background: #ffb020;
+  color: #14181c;
+  border-color: #fde68a;
+  box-shadow: 0 0 14px rgba(255, 176, 32, 0.85), 0 0 26px rgba(242, 107, 29, 0.45);
+}
+
+.sim-board-digits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.sim-led-cell {
+  background: #0d1218;
+  border: 1px solid #1e2730;
+  border-radius: 4px;
+  padding: 0.32rem 0.42rem;
+  text-align: center;
+}
+.sim-led-cell span {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #7c8d9b;
+}
+.sim-led {
+  display: block;
+  margin-top: 0.08rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.96rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ffbf3f;
+  text-shadow: 0 0 8px rgba(255, 176, 32, 0.35);
+}
+.sim-led.is-sharp { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, 0.45); }
+.sim-led.is-foul { color: #f87171; text-shadow: 0 0 8px rgba(248, 113, 113, 0.55); }
+.sim-board-foot {
+  margin-top: 0.45rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: #9cb0c1;
+}
+
+.sim-verdict {
+  margin-top: 1rem;
+  padding: 1.05rem 1.15rem;
+  background: var(--asphalt-2);
+  border-left: 5px solid var(--gold);
+  border-radius: 6px;
+}
+.sim-verdict h3 {
+  color: #fff;
+  font-size: clamp(1.3rem, 3.6vw, 1.7rem);
+  margin: 0 0 0.45rem;
+}
+.sim-verdict p {
+  margin: 0;
+  color: #d6dfe7;
+  font-size: 0.96rem;
+}
+.sim-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+}
+.sim-metric {
+  background: rgba(16, 20, 24, 0.72);
+  border: 1px solid #303b46;
+  border-radius: 4px;
+  padding: 0.55rem 0.7rem;
+}
+.sim-metric span {
+  display: block;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9fb0be;
+}
+.sim-metric b {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  color: var(--gold);
+}
+
+.sim-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.sim-lane-card {
+  margin: 0;
+  padding: 1rem 1.05rem;
+  background: var(--asphalt-2);
+  border: 1px solid #35414d;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.sim-lane-card legend {
+  padding: 0 0.35rem;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: 1.15rem;
+  color: var(--gold);
+}
+.sim-lane-card label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+.sim-lane-card label small { color: #9fb0be; font-weight: 400; font-size: 0.78rem; }
+.sim-lane-card output {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--gold);
+  font-weight: 700;
+}
+.sim-lane-card input[type="range"] {
+  width: 100%;
+  accent-color: var(--orange);
+  min-height: 32px;
+}
+
+@media (max-width: 820px) {
+  .timeslip-layout { grid-template-columns: 1fr; }
+  .sim-controls-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .r101-grid { grid-template-columns: 1fr; }
+  .r101-pill, .r101-chip { font-size: 0.84rem; padding: 0.46rem 0.72rem; }
+  .sim-arena { grid-template-columns: 58px minmax(0, 1fr); }
+  .sim-bulb-amb, .sim-bulb-grn, .sim-bulb-red { width: 11px; height: 11px; }
+  .sim-bulb-pre, .sim-bulb-stg { width: 7px; height: 7px; }
+  .sim-track-lane { height: 58px; }
+  .sim-car-wrap { width: 72px; height: 28px; left: 6px; }
+  .sim-car-wrap-right { width: 80px; }
+  .sim-scoreboards { grid-template-columns: 1fr; }
+  .sim-lane-watermark { display: none; }
+  .sim-mark-60 { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sim-bulb,
+  .sim-board,
+  .sim-launch-smoke { transition: none !important; }
+  .sim-launch-smoke { display: none !important; }
+}
