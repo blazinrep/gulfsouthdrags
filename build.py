@@ -646,7 +646,7 @@ def head(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=20261224-race-start-banner-v1">
+<link rel="stylesheet" href="/assets/style.css?v=20261229-gator-bite-v1">
 <link rel="icon" href="{FAVICON}">
 <meta name="theme-color" content="#14181c">{f"{chr(10)}{extra_head}" if extra_head else ""}
 {blocks}
@@ -1954,6 +1954,63 @@ def build_track(t, events):
 
     notes = "".join(f"<p>{e(p)}</p>" for p in t["notes"].split("\n\n") if p.strip())
 
+    program_html = ""
+    bp = t.get("bracket_program")
+    if isinstance(bp, dict):
+        hl_cards = "".join(
+            f'<div class="gsd-program-stat">'
+            f'<span class="gsd-program-stat-label">{e(h["label"])}</span>'
+            f'<strong>{e(h["value"])}</strong>'
+            f'<small>{e(h["note"])}</small>'
+            f'</div>'
+            for h in bp.get("highlights", [])
+        )
+        cls_rows = "".join(
+            f'<tr>'
+            f'<td><strong>{e(c["name"])}</strong></td>'
+            f'<td>{e(c["payouts"])}</td>'
+            f'<td>{e(c["entry"])}</td>'
+            f'<td>{e(c["buyback"])}</td>'
+            f'<td>{e(c["basis"])}</td>'
+            f'</tr>'
+            for c in bp.get("classes", [])
+        )
+        q16 = bp.get("quick16") or {}
+        q16_html = ""
+        if q16:
+            q16_items = "".join(f"<li>{e(b)}</li>" for b in q16.get("bullets", []))
+            q16_html = (
+                f'<div class="gsd-program-callout">'
+                f'<h3>{e(q16.get("heading", "Quick 16"))}</h3>'
+                f'<ul>{q16_items}</ul>'
+                f'</div>'
+            )
+        pending_html = (
+            f'<div class="gsd-pending-note"><strong>Pending Announcements:</strong> {e(bp["pending_note"])}</div>'
+            if bp.get("pending_note") else ""
+        )
+        feat_href = bp.get("feature_href") or ""
+        if feat_href.startswith("/news/"):
+            feat_slug = feat_href.strip("/").split("/", 1)[-1]
+            if not any(a["slug"] == feat_slug for a in published_articles()):
+                feat_href = ""
+        cta_html = (
+            f'<p class="gsd-program-cta"><a class="btn btn-primary" href="{e(feat_href)}">{e(bp.get("feature_label", "Read full series guide"))}</a></p>'
+            if feat_href else ""
+        )
+        program_html = (
+            f'<section class="section gsd-program" id="bracket-program">'
+            f'<span class="tow-report-kicker">{e(bp.get("kicker", "Points Program"))}</span>'
+            f'<h2>{e(bp["title"])}</h2>'
+            f'<p class="gsd-program-intro">{e(bp.get("intro", ""))}</p>'
+            f'<div class="gsd-program-strip">{hl_cards}</div>'
+            f'<div class="gsd-table-wrap"><table class="gsd-data-table">'
+            f'<caption>{e(bp["title"])} — Class Payouts, Entry Fees, Buybacks and Car Counts</caption>'
+            f'<thead><tr><th>Class</th><th>Payouts</th><th>Entry</th><th>Buyback</th><th>Car Count &amp; Rules</th></tr></thead>'
+            f'<tbody>{cls_rows}</tbody></table></div>'
+            f'{q16_html}{pending_html}{cta_html}</section>'
+        )
+
     c = t.get("camping") or {}
     camping_html = ""
     if c:
@@ -2023,6 +2080,7 @@ def build_track(t, events):
 {alert}
 <dl class="facts">{rows}</dl>
 <section class="section prose"><h2>About this track</h2>{notes}</section>
+{program_html}
 {directions}
 {camping_html}
 {series_html}
@@ -2791,12 +2849,22 @@ def featured_story_html(today=None):
     f = next((x for x in published_articles() if x["slug"] == slug), None)
     if not f:
         return ""
+    cards_list = [f]
+    for sec_slug in (ARTICLE_HOMEPAGE or {}).get("secondary_slugs") or []:
+        if sec_slug and sec_slug != slug:
+            sec_f = next((x for x in published_articles() if x["slug"] == sec_slug), None)
+            if sec_f:
+                cards_list.append(sec_f)
+    cards_html = (
+        '<div class="feature-card-list">' + "".join(_article_card(x) for x in cards_list) + '</div>'
+        if len(cards_list) > 1 else _article_card(cards_list[0])
+    )
     return f'''<section class="section home-section wrap" id="featured-story" aria-label="Featured story">
 <div class="home-section-head">
 <h2>Race Spotlight</h2>
 <p class="home-section-sub">The story behind the results — verified, sourced, and checked before it goes up.</p>
 </div>
-{_article_card(f)}
+{cards_html}
 </section>
 '''
 
@@ -2804,8 +2872,14 @@ def featured_story_html(today=None):
 def article_backlink_html(kind, slug):
     """'Race feature' block on an event/track page. Published features only;
     an unpublished placeholder never leaks a link or title here."""
-    key = "related_event_slug" if kind == "event" else "related_track_slug"
-    mine = [f for f in published_articles() if f.get(key) == slug]
+    if kind == "event":
+        mine = [
+            f for f in published_articles()
+            if f.get("related_event_slug") == slug
+            or slug in (f.get("related_event_slugs") or [])
+        ]
+    else:
+        mine = [f for f in published_articles() if f.get("related_track_slug") == slug]
     if not mine:
         return ""
     cards = "".join(_article_card(f) for f in mine[:2])
@@ -2919,9 +2993,29 @@ def build_article(f, events_by_slug, tracks_by_slug, has_archive=False):
                    if (sec.get("eyebrow") or "").strip() else "")
         heading = f'<h2>{e(sec["heading"])}</h2>' if (sec.get("heading") or "").strip() else ""
         paras = "".join(f"<p>{linkify_bare_urls(p)}</p>" for p in sec.get("paragraphs", []))
+        table_html = ""
+        tbl = sec.get("table")
+        if isinstance(tbl, dict) and tbl.get("headers") and tbl.get("rows"):
+            cap = f'<caption>{e(tbl["caption"])}</caption>' if tbl.get("caption") else ""
+            ths = "".join(f'<th>{e(h)}</th>' for h in tbl["headers"])
+            trs = []
+            for row in tbl["rows"]:
+                tds = []
+                for idx, cell in enumerate(row):
+                    if isinstance(cell, dict) and cell.get("href"):
+                        tds.append(f'<td><a href="{e(cell["href"])}">{e(cell.get("text") or cell["href"])}</a></td>')
+                    elif idx == 0:
+                        tds.append(f'<td><strong>{e(str(cell))}</strong></td>')
+                    else:
+                        tds.append(f'<td>{e(str(cell))}</td>')
+                trs.append("<tr>" + "".join(tds) + "</tr>")
+            table_html = (
+                f'<div class="gsd-table-wrap"><table class="gsd-data-table">{cap}'
+                f'<thead><tr>{ths}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
+            )
         bullets = sec.get("bullets") or []
         bullets_html = ("<ul>" + "".join(f"<li>{linkify_bare_urls(b)}</li>" for b in bullets) + "</ul>") if bullets else ""
-        sections_html += f'<section class="section prose feature-section">{eyebrow}{heading}{paras}{bullets_html}</section>\n'
+        sections_html += f'<section class="section prose feature-section">{eyebrow}{heading}{paras}{table_html}{bullets_html}</section>\n'
 
     sources = f.get("sources") or []
     sources_html = ""
@@ -3318,6 +3412,9 @@ def main():
     for _f in ARTICLES:
         if _f.get("related_event_slug") and _f["related_event_slug"] not in _event_slugs:
             raise ValueError(f"feature {_f['slug']}: unknown related_event_slug {_f['related_event_slug']!r}")
+        for _ev_slug in (_f.get("related_event_slugs") or []):
+            if _ev_slug not in _event_slugs:
+                raise ValueError(f"feature {_f['slug']}: unknown related_event_slugs item {_ev_slug!r}")
         if _f.get("related_track_slug") and _f["related_track_slug"] not in _track_slugs:
             raise ValueError(f"feature {_f['slug']}: unknown related_track_slug {_f['related_track_slug']!r}")
     NEWS_ARCHIVE = len(PUBLISHED_ARTICLES) >= NEWS_ARCHIVE_MIN

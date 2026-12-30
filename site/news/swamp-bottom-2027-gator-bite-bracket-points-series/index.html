@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script>
+/* Consent-gated Google tags — Basic Consent Mode.
+   Analytics and advertising consent are respected SEPARATELY:
+   - Google Analytics (gtag.js + GA config) loads when the analytics
+     purpose (analyticsStorage) is allowed, even if advertising is denied.
+   - The AdSense tag loads when the advertising purposes (adStorage,
+     adUserData, adPersonalization) are all allowed, even if analytics
+     is denied.
+   A purpose is allowed when its consent-mode value is GRANTED,
+   NOT_APPLICABLE (EU regulations do not apply to this visitor, e.g. a
+   US visitor — no consent message is shown and the tags load without
+   waiting for a decision), or NOT_CONFIGURED. DENIED or UNKNOWN blocks
+   that purpose's tags. No Google tag loads before Funding Choices
+   reports consent-mode data. Do NOT rely on gtag consent defaults set
+   to 'denied' — the tags are not loaded at all until consent is
+   confirmed for that purpose. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var analyticsLoaded = false;
+  var adsLoaded = false;
+  function purposeAllowed(v) {
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    return v === E.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED;
+  }
+  function consentValues() {
+    try { return window.googlefc.getGoogleConsentModeValues(); } catch (e) { return null; }
+  }
+  function adsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.adStoragePurposeConsentStatus) &&
+           purposeAllowed(s.adUserDataPurposeConsentStatus) &&
+           purposeAllowed(s.adPersonalizationPurposeConsentStatus);
+  }
+  function analyticsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.analyticsStoragePurposeConsentStatus);
+  }
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    var s = consentValues();
+    var adsOk = adsAllowed(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': adsOk ? 'granted' : 'denied',
+      'ad_user_data': adsOk ? 'granted' : 'denied',
+      'ad_personalization': adsOk ? 'granted' : 'denied',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+    try { window.dispatchEvent(new Event('gsd:analytics-ready')); } catch (e) { /* ignore */ }
+  }
+  function loadAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function evaluateAndLoad() {
+    var s = consentValues();
+    if (!s) return;
+    if (analyticsAllowed(s)) loadAnalytics();
+    if (adsAllowed(s)) loadAds();
+  }
+  function deleteCookiesMatching(re) {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (re.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  /* Analytics cookies: _ga, _ga_<container>, _gid, _gat. The pattern
+     deliberately excludes _gac* / _gcl* (advertising click cookies). */
+  var ANALYTICS_COOKIE_RE = /^(_ga$|_ga_|_gid|_gat)/;
+  /* Advertising cookies: _gac*, _gcl*, __gads, __gpi, __eoi. */
+  var AD_COOKIE_RE = /^(_gac|_gcl|__gads|__gpi|__eoi)/;
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try { evaluateAndLoad(); } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        var s = consentValues();
+        if (!s) return;
+        var needReload = false;
+        if (analyticsLoaded && !analyticsAllowed(s)) {
+          deleteCookiesMatching(ANALYTICS_COOKIE_RE);
+          needReload = true;
+        }
+        if (adsLoaded && !adsAllowed(s)) {
+          deleteCookiesMatching(AD_COOKIE_RE);
+          needReload = true;
+        }
+        if (needReload) {
+          /* Reload so the page runs with only the still-allowed tags. */
+          window.location.reload();
+        } else {
+          /* No withdrawal — a purpose may have been newly granted. */
+          try { evaluateAndLoad(); } catch (e) { /* ignore */ }
+        }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swamp Bottom 2027 Gator Bite Bracket Points Series: Schedule, Payouts &amp; Rules</title>
+<meta name="description" content="Complete 9-date schedule, class payouts ($3,000 Box, $2,000 Footbrake, $1,000 Quick 16), entry fees, buybacks, $20 spectator gate &amp; $30 hookups for Swamp Bottom Dragstrip&#x27;s 2027 Gator Bite Series in Columbia, MS.">
+<link rel="canonical" href="https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Gulf South Drags">
+<meta property="og:title" content="Swamp Bottom 2027 Gator Bite Bracket Points Series: Schedule, Payouts &amp; Rules">
+<meta property="og:description" content="Complete 9-date schedule, class payouts ($3,000 Box, $2,000 Footbrake, $1,000 Quick 16), entry fees, buybacks, $20 spectator gate &amp; $30 hookups for Swamp Bottom Dragstrip&#x27;s 2027 Gator Bite Series in Columbia, MS.">
+<meta property="og:url" content="https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://gulfsouthdrags.com/assets/gulfsouthdrags-homepage-banner.png">
+<meta property="og:image:width" content="2032">
+<meta property="og:image:height" content="774">
+<meta property="og:image:alt" content="Gulf South Drags — Know Before You Tow.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Swamp Bottom 2027 Gator Bite Bracket Points Series: Schedule, Payouts &amp; Rules">
+<meta name="twitter:description" content="Complete 9-date schedule, class payouts ($3,000 Box, $2,000 Footbrake, $1,000 Quick 16), entry fees, buybacks, $20 spectator gate &amp; $30 hookups for Swamp Bottom Dragstrip&#x27;s 2027 Gator Bite Series in Columbia, MS.">
+<meta name="twitter:image" content="https://gulfsouthdrags.com/assets/gulfsouthdrags-homepage-banner.png">
+<meta name="twitter:image:alt" content="Gulf South Drags — Know Before You Tow.">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Gulf South Drags">
+<meta property="article:published_time" content="2026-12-29">
+<meta property="article:modified_time" content="2026-12-29">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261229-gator-bite-v1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Crect width='26' height='64' fill='%2314181c'/%3E%3Ccircle cx='6' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='13' cy='26' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='40' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14181c">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Swamp Bottom Dragstrip Announces 2027 Gator Bite Saturday Bracket Points Series","description":"Complete 9-date schedule, class payouts ($3,000 Box, $2,000 Footbrake, $1,000 Quick 16), entry fees, buybacks, $20 spectator gate & $30 hookups for Swamp Bottom Dragstrip's 2027 Gator Bite Series in Columbia, MS.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Organization","name":"Gulf South Drags"},"publisher":{"@type":"Organization","name":"Gulf South Drags"},"image":"https://gulfsouthdrags.com/assets/gulfsouthdrags-homepage-banner.png","mainEntityOfPage":"https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/","articleSection":"Track Spotlight","about":[{"@type":"SportsActivityLocation","name":"Swamp Bottom Dragstrip","url":"https://gulfsouthdrags.com/tracks/swamp-bottom-dragstrip/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gulf South Drags","item":"https://gulfsouthdrags.com/"},{"@type":"ListItem","position":2,"name":"News","item":"https://gulfsouthdrags.com/news/"},{"@type":"ListItem","position":3,"name":"Swamp Bottom Dragstrip Announces 2027 Gator Bite Saturday Bracket Points Series","item":"https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What are the 2027 Swamp Bottom Dragstrip Gator Bite Saturday Bracket Points Series dates?","acceptedAnswer":{"@type":"Answer","text":"Nine Saturdays split into three mini-seasons: Spring Season (March 27, April 17, May 22 Spring Points Final), Summer Season (June 12, July 17, August 14 Summer Points Final), and Fall Season (September 11, October 23, November 6 Fall Points Final / Championship)."}},{"@type":"Question","name":"What are the Box and Footbrake payouts, entry fees, and car-count requirements?","acceptedAnswer":{"@type":"Answer","text":"Box pays $3,000 win, $1,000 runner-up, $300 semis, and $150 quarters based on 60 cars with a purse increase at 70+ cars ($75 C/D entry, $50 buyback 1st or 2nd). Footbrake pays $2,000 win, $750 runner-up, $200 semis, and $100 quarters based on 40 cars with a purse increase at 60+ cars ($60 C/D entry, $40 buyback 1st or 2nd)."}},{"@type":"Question","name":"How does Swamp Bottom's $1,000 Quick 16 shootout work?","acceptedAnswer":{"@type":"Answer","text":"Quick 16 pairs the 8 quickest doorcars and 8 quickest dragsters for a $1,000 purse ($800 win / $200 runner-up). Entry is free with a Saturday Electronics tech card. The Quick 16 winner advances into 5th round Electronics, and 1st and 2nd round losers can buy back into Electronics."}},{"@type":"Question","name":"What are the Sportsman, Junior Dragster, and Motorcycle details?","acceptedAnswer":{"@type":"Answer","text":"Sportsman runs 1/4 mile (7.40 / 1/8th dial or slower) paying $300 win / $100 RU / $40 semis / $20 quarters based on 10 cars ($40 C/D, $20 buyback 1st or 2nd). Junior Dragster pays $400 win / $200 RU / $100 semis / $25 quarters based on 10 cars ($40 C/D, $30 buyback 1st or 2nd). All Run Motorcycle ($40 C/D) and Hand Clutch Motorcycle ($30 C/D) pay 100% payback."}},{"@type":"Question","name":"How much is spectator admission and electrical/water hookups at Swamp Bottom Dragstrip?","acceptedAnswer":{"@type":"Answer","text":"Spectators are $20 with kids 11 and under free. Electrical and water hookups are $30 on a first-come, first-served basis."}},{"@type":"Question","name":"Are the Nick Floyd 3-day Mulligan races at Swamp Bottom confirmed?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Swamp Bottom Dragstrip stated on December 29, 2026 that they are working with Nick Floyd to host some of his three-day 'Mulligan' races in 2027, so those events are tracked as pending announcements only until official dates are released."}}]}</script>
+</head>
+<body>
+<header class="masthead wrap">
+<a class="wordmark" href="/"><svg class="tree" viewBox="0 0 26 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect x="10" y="0" width="6" height="64" rx="1" fill="#0d1114"/>
+<circle cx="6" cy="6" r="3.4" fill="#ffc94f"/><circle cx="20" cy="6" r="3.4" fill="#ffc94f"/>
+<circle cx="6" cy="15" r="3.4" fill="#ffc94f"/><circle cx="20" cy="15" r="3.4" fill="#ffc94f"/>
+<circle cx="13" cy="26" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="37" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="48" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="59" r="4.9" fill="#3ceb72"/>
+</svg><span class="wm-text">Gulf South<em>Drags</em></span></a>
+<nav class="topnav">
+<a href="/#race-next">Race next</a>
+<a href="/news/">News</a>
+<a href="/tow-report/">Tow report</a>
+<a href="/winners-circle/">Winners</a>
+<a href="/#tracks">Tracks</a>
+<a href="/#intel">Racer intel</a>
+<a href="/#series-list">Series</a>
+</nav>
+<span class="stamp">Checked <time datetime="2026-12-29">29 December 2026</time></span>
+</header>
+
+<main class="wrap tow-report-page feature-page">
+<a class="back" href="/news/">&larr; News</a>
+<section class="tow-web-hero feature-hero-block">
+<div class="feature-text-hero" role="img" aria-label="Swamp Bottom Dragstrip Announces 2027 Gator Bite Saturday Bracket Points Series — Gulf South Drags Race Spotlight">
+<span class="feature-text-hero-kicker">Track Spotlight</span>
+<span class="feature-text-hero-brand">Gulf South<em>Drags</em></span>
+<span class="feature-text-hero-rule" aria-hidden="true"></span>
+<span class="feature-text-hero-tag">Know before you tow</span>
+</div>
+<div class="tow-web-hero-copy">
+<span class="tow-report-kicker">GSD Track Spotlight | 29 December 2026</span>
+<h1>Swamp Bottom Dragstrip Announces 2027 Gator Bite Saturday Bracket Points Series</h1>
+<p>Nine Saturday points races across Spring, Summer, and Fall mini-seasons in Columbia, Mississippi — headlined by $3,000-to-win Box, $2,000-to-win Footbrake, a $1,000 Quick 16 shootout, $20 spectator admission, and $30 electrical and water hookups.</p>
+<p class="tow-report-meta">Published 29 December 2026 &middot; Checked 29 December 2026</p>
+<p class="tow-web-trust"><strong>Sponsors can buy exposure.</strong> Nobody can buy the truth.</p>
+</div>
+</section>
+<section class="section prose feature-section"><span class="tow-report-kicker">Columbia, Mississippi · Official Dec 29 Announcement</span><h2>Swamp Bottom&#x27;s Inaugural Full-Season Bracket Program</h2><p>Swamp Bottom Dragstrip has published the full structure for its 2027 bracket racing program: the Gator Bite Saturday Bracket Points Series, running nine Saturday dates from March 27 through November 6, 2027 at the Columbia, Mississippi quarter-mile concrete facility (1964 Highway 43 S, Columbia, MS 39429).</p><p>Rather than running a single uninterrupted points stretch, the schedule is split into three distinct three-race mini-seasons — Spring Season, Summer Season, and Fall Season — closing with the November 6 Fall Points Final / Championship. That structure gives South Mississippi, Louisiana, and Alabama bracket racers clear seasonal goals while letting the newly opened NHRA Division 4 track build steady weekend car counts.</p><p>Every figure below is verified directly against Swamp Bottom Dragstrip&#x27;s December 29, 2026 official Facebook announcement and season flyer. Gate opening times and time-trial schedules were not included on the season flyer — check the track&#x27;s official page before towing on race week.</p></section>
+<section class="section prose feature-section"><span class="tow-report-kicker">Nine Saturday Dates</span><h2>Complete 2027 Gator Bite Season Schedule</h2><p>All nine Gator Bite Saturday Bracket Points Series rounds are now on the Gulf South Drags calendar. Select any round below to view its individual event card and gate/pricing reference:</p><div class="gsd-table-wrap"><table class="gsd-data-table"><caption>2027 Swamp Bottom Dragstrip Gator Bite Saturday Bracket Points Series Schedule</caption><thead><tr><th>Mini-Season</th><th>Date (2027)</th><th>Round</th><th>Calendar Page</th></tr></thead><tbody><tr><td><strong>Spring Season</strong></td><td>Saturday, Mar 27</td><td>Spring Points Race #1</td><td><a href="/events/swamp-bottom-gator-bite-spring-1-2027/">Event details</a></td></tr><tr><td><strong>Spring Season</strong></td><td>Saturday, Apr 17</td><td>Spring Points Race #2</td><td><a href="/events/swamp-bottom-gator-bite-spring-2-2027/">Event details</a></td></tr><tr><td><strong>Spring Season</strong></td><td>Saturday, May 22</td><td>Spring Points Final (End of Spring Season)</td><td><a href="/events/swamp-bottom-gator-bite-spring-final-2027/">Event details</a></td></tr><tr><td><strong>Summer Season</strong></td><td>Saturday, Jun 12</td><td>Summer Points Race #1</td><td><a href="/events/swamp-bottom-gator-bite-summer-1-2027/">Event details</a></td></tr><tr><td><strong>Summer Season</strong></td><td>Saturday, Jul 17</td><td>Summer Points Race #2</td><td><a href="/events/swamp-bottom-gator-bite-summer-2-2027/">Event details</a></td></tr><tr><td><strong>Summer Season</strong></td><td>Saturday, Aug 14</td><td>Summer Points Final (End of Summer Season)</td><td><a href="/events/swamp-bottom-gator-bite-summer-final-2027/">Event details</a></td></tr><tr><td><strong>Fall Season</strong></td><td>Saturday, Sep 11</td><td>Fall Points Race #1</td><td><a href="/events/swamp-bottom-gator-bite-fall-1-2027/">Event details</a></td></tr><tr><td><strong>Fall Season</strong></td><td>Saturday, Oct 23</td><td>Fall Points Race #2</td><td><a href="/events/swamp-bottom-gator-bite-fall-2-2027/">Event details</a></td></tr><tr><td><strong>Fall Season</strong></td><td>Saturday, Nov 6</td><td>Fall Points Final / Championship (End of Fall Season)</td><td><a href="/events/swamp-bottom-gator-bite-fall-final-2027/">Event details</a></td></tr></tbody></table></div></section>
+<section class="section prose feature-section"><span class="tow-report-kicker">Classes, Payouts &amp; Car Counts</span><h2>2027 Bracket Classes, Entry Fees, Buybacks &amp; Purse Structure</h2><p>The regular Saturday card covers six bracket categories — Box, Footbrake, Sportsman (1/4 mile), Junior Dragster, All Run Motorcycle, and Hand Clutch Motorcycle — with advertised car-count baselines and purse increase triggers clearly posted on the flyer.</p><div class="gsd-table-wrap"><table class="gsd-data-table"><caption>2027 Gator Bite Series Class Payouts, Entry Fees, Buybacks and Car-Count Requirements</caption><thead><tr><th>Class</th><th>Advertised Payouts</th><th>Entry (C/D)</th><th>Buyback</th><th>Car-Count &amp; Rules Basis</th></tr></thead><tbody><tr><td><strong>Box</strong></td><td>Win $3,000 · RU $1,000 · Semis $300 · Quarters $150</td><td>$75</td><td>$50 (1st or 2nd)</td><td>Based on 60 cars · Purse increase @ 70+ cars</td></tr><tr><td><strong>Footbrake</strong></td><td>Win $2,000 · RU $750 · Semis $200 · Quarters $100</td><td>$60</td><td>$40 (1st or 2nd)</td><td>Based on 40 cars · Purse increase @ 60+ cars</td></tr><tr><td><strong>Sportsman (1/4 Mile)</strong></td><td>Win $300 · RU $100 · Semis $40 · Quarters $20</td><td>$40</td><td>$20 (1st or 2nd)</td><td>Based on 10 cars · 7.40 / 1/8th dial or slower</td></tr><tr><td><strong>Junior Dragster</strong></td><td>Win $400 · RU $200 · Semis $100 · Quarters $25</td><td>$40</td><td>$30 (1st or 2nd)</td><td>Based on 10 cars</td></tr><tr><td><strong>All Run Motorcycle</strong></td><td>100% Payback</td><td>$40</td><td>—</td><td>100% payback</td></tr><tr><td><strong>Hand Clutch Motorcycle</strong></td><td>100% Payback</td><td>$30</td><td>—</td><td>100% payback</td></tr></tbody></table></div><ul><li>Box ($75 C/D, $50 1st or 2nd round buyback) pays down to quarters on a 60-car count and steps up with a purse increase at 70+ cars.</li><li>Footbrake ($60 C/D, $40 1st or 2nd round buyback) pays down to quarters on a 40-car count and steps up with a purse increase at 60+ cars.</li><li>Sportsman runs the full 1/4 mile with a 7.40 (1/8-mile dial) or slower cutoff ($40 C/D, $20 buyback 1st or 2nd, based on 10 cars).</li><li>Junior Dragster runs on a 10-car basis ($40 C/D, $30 buyback 1st or 2nd) paying $400 win, $200 runner-up, $100 semis, and $25 quarters.</li><li>Both motorcycle classes — All Run Motorcycle ($40 C/D) and Hand Clutch Motorcycle ($30 C/D) — pay 100% payback.</li></ul></section>
+<section class="section prose feature-section"><span class="tow-report-kicker">Bonus Shootout</span><h2>Quick 16 — $1,000 Purse Rules</h2><p>Alongside the six points classes, Swamp Bottom is putting a $1,000 Quick 16 shootout on the Saturday card with free entry included for Saturday Electronics racers:</p><ul><li>Field composition: 8 quickest doorcars and 8 quickest dragsters.</li><li>Entry fee: FREE entry with a Saturday Electronics tech card.</li><li>Payout: $800 to the winner and $200 to the runner-up.</li><li>Eliminations crossover: The Quick 16 winner advances into 5th round Electronics.</li><li>Buyback option: 1st and 2nd round Quick 16 losers can buy back into Electronics.</li></ul></section>
+<section class="section prose feature-section"><span class="tow-report-kicker">Gate, Hookups &amp; Towing Intel</span><h2>Spectator Admission, Hookups &amp; Track Details</h2><p>For families, crews, and racers planning an overnight tow to Columbia, the December 29 flyer also confirms two key trackside numbers that had previously been unverified:</p><ul><li>Spectator admission: $20 — kids 11 and under get in FREE.</li><li>Electrical and water hookups: $30, first come, first served (upgrading Swamp Bottom&#x27;s hookup status on Gulf South Drags from unconfirmed to confirmed).</li><li>Track location: Swamp Bottom Dragstrip, 1964 Highway 43 S, Columbia, MS 39429 — 1/4-mile concrete surface, NHRA South Central Division 4 member track.</li><li>Full track guide, phone numbers, and updated schedule live on the Swamp Bottom Dragstrip track page: <a href="https://gulfsouthdrags.com/tracks/swamp-bottom-dragstrip/">https://gulfsouthdrags.com/tracks/swamp-bottom-dragstrip/</a>.</li></ul></section>
+<section class="section prose feature-section"><span class="tow-report-kicker">Pending Announcements — Unconfirmed Dates</span><h2>Potential Nick Floyd 3-Day &#x27;Mulligan&#x27; Races &amp; Other 2027 Plans</h2><p>In its December 29 post, Swamp Bottom Dragstrip emphasized that the nine-race Gator Bite points program will not be the only bracket racing on the 2027 calendar. Track management stated they are working with Nick Floyd to host some of his three-day &#x27;Mulligan&#x27; bracket races at Swamp Bottom in 2027.</p><p>Those potential Nick Floyd three-day Mulligan races are strictly pending announcements at this time — no dates, class structures, or payouts have been published yet, and they have not been added to the confirmed calendar. Track management also noted that larger-payout bracket events will follow once the track proves car counts, and told fans to watch for upcoming updates on a Fat Tuesday event, Pro Mods, and No Preps.</p><p>As soon as Swamp Bottom posts confirmed dates, gate times, or flyers for those events, Gulf South Drags will verify them and update the Swamp Bottom track page and Weekend Tow Report.</p></section>
+<section class="section faq prose"><h2>Common questions</h2><h3>What are the 2027 Swamp Bottom Dragstrip Gator Bite Saturday Bracket Points Series dates?</h3><p>Nine Saturdays split into three mini-seasons: Spring Season (March 27, April 17, May 22 Spring Points Final), Summer Season (June 12, July 17, August 14 Summer Points Final), and Fall Season (September 11, October 23, November 6 Fall Points Final / Championship).</p><h3>What are the Box and Footbrake payouts, entry fees, and car-count requirements?</h3><p>Box pays $3,000 win, $1,000 runner-up, $300 semis, and $150 quarters based on 60 cars with a purse increase at 70+ cars ($75 C/D entry, $50 buyback 1st or 2nd). Footbrake pays $2,000 win, $750 runner-up, $200 semis, and $100 quarters based on 40 cars with a purse increase at 60+ cars ($60 C/D entry, $40 buyback 1st or 2nd).</p><h3>How does Swamp Bottom&#x27;s $1,000 Quick 16 shootout work?</h3><p>Quick 16 pairs the 8 quickest doorcars and 8 quickest dragsters for a $1,000 purse ($800 win / $200 runner-up). Entry is free with a Saturday Electronics tech card. The Quick 16 winner advances into 5th round Electronics, and 1st and 2nd round losers can buy back into Electronics.</p><h3>What are the Sportsman, Junior Dragster, and Motorcycle details?</h3><p>Sportsman runs 1/4 mile (7.40 / 1/8th dial or slower) paying $300 win / $100 RU / $40 semis / $20 quarters based on 10 cars ($40 C/D, $20 buyback 1st or 2nd). Junior Dragster pays $400 win / $200 RU / $100 semis / $25 quarters based on 10 cars ($40 C/D, $30 buyback 1st or 2nd). All Run Motorcycle ($40 C/D) and Hand Clutch Motorcycle ($30 C/D) pay 100% payback.</p><h3>How much is spectator admission and electrical/water hookups at Swamp Bottom Dragstrip?</h3><p>Spectators are $20 with kids 11 and under free. Electrical and water hookups are $30 on a first-come, first-served basis.</p><h3>Are the Nick Floyd 3-day Mulligan races at Swamp Bottom confirmed?</h3><p>Not yet. Swamp Bottom Dragstrip stated on December 29, 2026 that they are working with Nick Floyd to host some of his three-day &#x27;Mulligan&#x27; races in 2027, so those events are tracked as pending announcements only until official dates are released.</p></section><section class="section prose feature-sources"><h2>Reporting Sources</h2><ul><li><a href="https://www.facebook.com/p/Swamp-Bottom-Dragstrip-61584225699627/" rel="noopener noreferrer">Swamp Bottom Dragstrip Official Facebook Page (Dec 29, 2026 Gator Bite Series Announcement &amp; Flyer)</a></li><li><a href="https://swampbottomdragstrip.com/" rel="noopener noreferrer">Swamp Bottom Dragstrip Official Website</a></li></ul><p>All nine race dates, class payouts, car-count requirements, entry fees, buybacks, Quick 16 rules, $20 spectator admission, $30 hookups, and pending Nick Floyd three-day Mulligan note are verified directly against Swamp Bottom Dragstrip&#x27;s official December 29, 2026 Facebook post and flyer. Confirm race-day gate times directly with the track before towing.</p></section>
+<section class="section feature-related"><h2>Keep digging</h2><a class="event-card" href="/tracks/swamp-bottom-dragstrip/"><span class="event-when">Track guide</span><span class="event-name">Swamp Bottom Dragstrip — Columbia, MS</span></a><a class="event-card" href="/winners-circle/"><span class="event-when">Results</span><span class="event-name">Winner&rsquo;s Circle</span></a><a class="event-card" href="/tow-report/"><span class="event-when">Briefing</span><span class="event-name">Weekend Tow Report archive</span></a></section>
+<section class="section tow-share" data-article-share aria-label="Share this story">
+<div class="tow-share-head">
+<span class="tow-report-kicker tow-blue-kicker">Share this story</span>
+<h2>Share the Race Spotlight</h2>
+<p>Know a racer who should read this? Pass it along.</p>
+</div>
+<div class="tow-share-actions">
+<button type="button" class="tow-share-btn tow-share-native" data-share-native data-share-channel="native" data-share-title="Swamp Bottom Dragstrip Announces 2027 Gator Bite Saturday Bracket Points Series" data-share-text="Swamp Bottom Dragstrip Announces 2027 Gator Bite Saturday Bracket Points Series" data-article-slug="swamp-bottom-2027-gator-bite-bracket-points-series" data-share-url="https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/" hidden><span>Share</span></button>
+<a class="tow-share-btn tow-share-fb" data-share-link data-share-channel="facebook" data-article-slug="swamp-bottom-2027-gator-bite-bracket-points-series" data-share-url="https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fgulfsouthdrags.com%2Fnews%2Fswamp-bottom-2027-gator-bite-bracket-points-series%2F" target="_blank" rel="noopener noreferrer"><span>Facebook</span></a>
+<a class="tow-share-btn tow-share-x" data-share-link data-share-channel="x" data-article-slug="swamp-bottom-2027-gator-bite-bracket-points-series" data-share-url="https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/" href="https://x.com/intent/tweet?text=Swamp%20Bottom%20Dragstrip%20Announces%202027%20Gator%20Bite%20Saturday%20Bracket%20Points%20Series%20%E2%80%94%20Gulf%20South%20Drags&amp;url=https%3A%2F%2Fgulfsouthdrags.com%2Fnews%2Fswamp-bottom-2027-gator-bite-bracket-points-series%2F" target="_blank" rel="noopener noreferrer"><span>X</span></a>
+<a class="tow-share-btn tow-share-sms" data-share-link data-share-channel="sms" data-article-slug="swamp-bottom-2027-gator-bite-bracket-points-series" data-share-url="https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/" href="sms:?&amp;body=Swamp%20Bottom%20Dragstrip%20Announces%202027%20Gator%20Bite%20Saturday%20Bracket%20Points%20Series%20https%3A%2F%2Fgulfsouthdrags.com%2Fnews%2Fswamp-bottom-2027-gator-bite-bracket-points-series%2F"><span>Text message</span></a>
+<a class="tow-share-btn tow-share-email" data-share-link data-share-channel="email" data-article-slug="swamp-bottom-2027-gator-bite-bracket-points-series" data-share-url="https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/" href="mailto:?subject=Swamp%20Bottom%20Dragstrip%20Announces%202027%20Gator%20Bite%20Saturday%20Bracket%20Points%20Series&amp;body=Swamp%20Bottom%20Dragstrip%20Announces%202027%20Gator%20Bite%20Saturday%20Bracket%20Points%20Series%0A%0ANine%20Saturday%20points%20races%20across%20Spring%2C%20Summer%2C%20and%20Fall%20mini-seasons%20in%20Columbia%2C%20Mississippi%20%E2%80%94%20headlined%20by%20%243%2C000-to-win%20Box%2C%20%242%2C000-to-win%20Footbrake%2C%20a%20%241%2C000%20Quick%2016%20shootout%2C%20%2420%20spectator%20admission%2C%20and%20%2430%20electrical%20and%20water%20hookups.%0A%0Ahttps%3A%2F%2Fgulfsouthdrags.com%2Fnews%2Fswamp-bottom-2027-gator-bite-bracket-points-series%2F"><span>Email</span></a>
+<button type="button" class="tow-share-btn tow-share-copy" data-share-copy data-share-channel="copy_link" data-article-slug="swamp-bottom-2027-gator-bite-bracket-points-series" data-share-url="https://gulfsouthdrags.com/news/swamp-bottom-2027-gator-bite-bracket-points-series/"><span>Copy link</span></button>
+</div>
+<p class="tow-share-status" data-share-status role="status" aria-live="polite"></p>
+</section>
+<script>
+(function(){
+  if (window.__gsdFeatureShareInit) return;
+  window.__gsdFeatureShareInit = true;
+  function sendShare(channel, el){
+    // Consent-gated: gtag exists only after analytics consent (or N/A).
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', 'share', {
+      method: channel,
+      content_type: 'news_article',
+      item_id: el.getAttribute('data-article-slug') || '',
+      share_url: el.getAttribute('data-share-url') || ''
+    });
+  }
+  document.querySelectorAll('[data-article-share]').forEach(function(bar){
+    var status = bar.querySelector('[data-share-status]');
+    function show(msg){
+      if (!status) return;
+      status.textContent = msg;
+      setTimeout(function(){ status.textContent = ''; }, 3000);
+    }
+    var nativeBtn = bar.querySelector('[data-share-native]');
+    if (nativeBtn && typeof navigator.share === 'function') {
+      nativeBtn.hidden = false;
+      nativeBtn.addEventListener('click', function(){
+        navigator.share({
+          title: nativeBtn.getAttribute('data-share-title') || document.title,
+          text: nativeBtn.getAttribute('data-share-text') || '',
+          url: nativeBtn.getAttribute('data-share-url') || window.location.href
+        }).then(function(){ sendShare('native', nativeBtn); show('Shared.'); },
+          function(err){ if (!err || err.name !== 'AbortError') show('Could not open system share sheet. Try Copy link instead.'); });
+      });
+    }
+    bar.querySelectorAll('[data-share-link]').forEach(function(link){
+      link.addEventListener('click', function(){
+        sendShare(link.getAttribute('data-share-channel') || 'link', link);
+      });
+    });
+    var copyBtn = bar.querySelector('[data-share-copy]');
+    if (copyBtn) copyBtn.addEventListener('click', function(){
+      var url = copyBtn.getAttribute('data-share-url') || window.location.href;
+      var done = function(){ sendShare('copy_link', copyBtn); show('Link copied to clipboard.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function(){ show('Copy failed. Copy the link from your browser address bar.'); });
+      } else { show('Copy failed. Copy the link from your browser address bar.'); }
+    });
+  });
+})();
+</script>
+<aside class="sponsor-placement wrap" aria-label="Sponsored placement">
+<p class="sponsor-label">Sponsored &middot; Founding Trackside Partner</p>
+<a class="sponsor-banner-link" data-sponsor-click data-sponsor-impression data-sponsor="revmind" data-placement="article-swamp-bottom-2027-gator-bite-bracket-points-series" href="https://redstoneperformancenutrition.com/products/rp-revmind?utm_source=gulf_south_drags&amp;utm_medium=sponsorship&amp;utm_campaign=revmind_founding_partner&amp;utm_content=partner_link&amp;selling_plan=1245478961&amp;variant=40914412044337" rel="sponsored noopener" target="_blank">
+<img class="sponsor-banner" src="/assets/revmind/revmind-banner.jpg" width="1600" height="709" alt="RevMind by Redstone Performance Nutrition — sponsored placement" loading="lazy" decoding="async">
+</a>
+<p class="sponsor-note">RevMind describes its focus supplement as &ldquo;composure under pressure,&rdquo; &ldquo;mental clarity,&rdquo; and &ldquo;pharmacist formulated.&rdquo; Product claims are RevMind&rsquo;s, not independently verified by Gulf South Drags. <a href="/partners/revmind/">Partner profile</a></p>
+</aside>
+<script>
+(function(){
+  var state = window.__gsdSponsorState = window.__gsdSponsorState || {
+    pending: [],
+    sent: {},
+    listenerBound: false
+  };
+  function impressionKey(el){
+    return (el.getAttribute('data-sponsor') || '') + '|' + (el.getAttribute('data-placement') || '');
+  }
+  function send(name, el){
+    // gtag exists only after analytics consent (or consent not applicable).
+    if (typeof window.gtag !== 'function') return false;
+    window.gtag('event', name, {
+      sponsor: el.getAttribute('data-sponsor') || '',
+      placement: el.getAttribute('data-placement') || '',
+      link_url: el.href || ''
+    });
+    return true;
+  }
+  function emitImpression(el){
+    var key = impressionKey(el);
+    if (state.sent[key]) return;
+    if (send('sponsor_impression', el)) {
+      state.sent[key] = true;
+    } else if (state.pending.indexOf(el) === -1) {
+      state.pending.push(el);
+    }
+  }
+  function flushPending(){
+    if (typeof window.gtag !== 'function' || !state.pending.length) return;
+    var queue = state.pending.slice();
+    state.pending.length = 0;
+    queue.forEach(function(el){ emitImpression(el); });
+  }
+  if (!state.listenerBound) {
+    state.listenerBound = true;
+    window.addEventListener('gsd:analytics-ready', flushPending);
+  }
+  document.querySelectorAll('[data-sponsor-click]').forEach(function(el){
+    if (el.__gsdSponsorClickBound) return;
+    el.__gsdSponsorClickBound = true;
+    el.addEventListener('click', function(){ send('sponsor_click', el); });
+  });
+  if ('IntersectionObserver' in window) {
+    document.querySelectorAll('[data-sponsor-impression]').forEach(function(el){
+      if (el.__gsdSponsorImpressionBound) return;
+      el.__gsdSponsorImpressionBound = true;
+      var seen = false;
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if (en.isIntersecting && !seen) {
+            seen = true;
+            emitImpression(el);
+            io.disconnect();
+          }
+        });
+      }, {threshold: 0.5});
+      io.observe(el);
+    });
+  }
+})();
+</script>
+<aside class="founding-partner wrap" aria-label="Founding Trackside Partner opportunity">
+<div>
+<span class="partner-kicker">Founding Trackside Partner</span>
+<strong>Reach racers while they are deciding where to tow.</strong>
+<p>One of three founding partner positions is sold &mdash; two remain at $350 upfront for 12 months.</p>
+</div>
+<a class="btn btn-ghost partner-btn" href="/partners/">See the founding partner offer &rarr;</a>
+</aside>
+<section class="tow-report tow-report-compact" id="tow-report">
+<div class="tow-report-inner">
+<div class="tow-report-copy">
+<span class="tow-report-kicker">Know before you tow</span>
+<h2>Get the Weekend Tow Report</h2>
+<p>Confirmed races, schedule changes and the things worth checking before you hook up the trailer.</p>
+</div>
+<div class="tow-report-form-wrap">
+<form class="lead-form" method="post" action="/api/lead">
+<input type="hidden" name="kind" value="tow_report">
+<input type="hidden" name="source" value="article-swamp-bottom-2027-gator-bite-bracket-points-series">
+<input class="hp-field" type="text" name="fax_number" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+<label class="sr-only" for="lead-email-article-swamp-bottom-2027-gator-bite-bracket-points-series">Email address</label>
+<input id="lead-email-article-swamp-bottom-2027-gator-bite-bracket-points-series" type="email" name="email" placeholder="you@example.com" autocomplete="email" required maxlength="254">
+<button class="btn" type="submit">Send me the Tow Report</button>
+</form>
+<p class="lead-note">Free. No generic racing-news blast — just useful Gulf South tow intel. Your email is not sold.</p>
+</div>
+</div>
+</section>
+<section class="correction"><h2>How this story works</h2><p>We publish what we can verify and mark what we cannot. Sponsorship buys clearly labeled exposure only — it does not influence this story. Sponsors can buy exposure. Nobody can buy the truth.</p></section>
+</main>
+
+<footer class="wrap">
+<p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
+<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
+<p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
+<p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
+</footer>
+</body>
+</html>

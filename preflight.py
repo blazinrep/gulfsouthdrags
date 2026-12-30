@@ -278,6 +278,9 @@ def check_articles(root, rep, track_slugs, event_slugs):
             continue
         if a.get("related_event_slug") and a["related_event_slug"] not in event_slugs:
             rep.err(f"article {slug}: unknown related_event_slug {a['related_event_slug']!r}")
+        for ev_slug in (a.get("related_event_slugs") or []):
+            if ev_slug not in event_slugs:
+                rep.err(f"article {slug}: unknown related_event_slugs item {ev_slug!r}")
         if a.get("related_track_slug") and a["related_track_slug"] not in track_slugs:
             rep.err(f"article {slug}: unknown related_track_slug {a['related_track_slug']!r}")
         if a["published"]:
