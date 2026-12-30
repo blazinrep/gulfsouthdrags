@@ -1987,3 +1987,47 @@ main.winners-circle table tbody tr:nth-child(even) {
   .feature-text-hero { aspect-ratio: auto; min-height: 190px; }
   .feature-card-body { padding: 0.95rem 1rem 1.1rem; }
 }
+
+/* Structured track bracket programs & mobile-friendly editorial tables (2026-12-29) */
+.gsd-program { background: var(--paper-2); border-top: 4px solid var(--orange);
+  border-radius: 6px; padding: 1.4rem 1.5rem; margin-top: 2rem; }
+.gsd-program h2 { margin-top: 0.25rem; }
+.gsd-program-intro { max-width: 66ch; margin-top: 0.4rem; }
+.gsd-program-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem; margin: 1.1rem 0 1.25rem; }
+.gsd-program-stat { background: #14181c; color: #fff; border-top: 3px solid var(--gold);
+  border-radius: 5px; padding: 0.85rem 0.95rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.gsd-program-stat-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #b9c6d1; font-weight: 700; }
+.gsd-program-stat strong { font-family: "Barlow Condensed", sans-serif; font-weight: 800;
+  font-size: 1.75rem; line-height: 1.05; color: var(--gold); }
+.gsd-program-stat small { font-size: 0.82rem; color: #d5dfe7; }
+.gsd-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin: 1rem 0 1.25rem; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+.gsd-data-table { width: 100%; border-collapse: collapse; font-size: 0.94rem; text-align: left; }
+.gsd-data-table caption { text-align: left; padding: 0.6rem 0.85rem; font-size: 0.82rem;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475866;
+  background: var(--paper-2); border-bottom: 1px solid var(--line); }
+.gsd-data-table th { background: #14181c; color: #fff; font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.88rem;
+  padding: 0.65rem 0.75rem; white-space: nowrap; }
+.gsd-data-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--line);
+  vertical-align: top; color: var(--ink); }
+.gsd-data-table tbody tr:nth-child(even) { background: rgba(20, 24, 28, 0.03); }
+.gsd-data-table tbody tr:last-child td { border-bottom: 0; }
+.gsd-data-table a { color: var(--blue); font-weight: 700; text-decoration: underline; }
+.gsd-program-callout { background: #fff; border-left: 4px solid var(--blue);
+  border-radius: 4px; padding: 0.95rem 1.1rem; margin: 1.1rem 0; }
+.gsd-program-callout h3 { margin: 0 0 0.45rem; font-family: "Barlow Condensed", sans-serif;
+  font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.gsd-program-callout ul { margin: 0; padding-left: 1.2rem; }
+.gsd-program-callout li { margin: 0.25rem 0; }
+.gsd-pending-note { background: #fff8e6; border-left: 4px solid var(--gold);
+  border-radius: 4px; padding: 0.85rem 1rem; margin: 1rem 0 0; font-size: 0.93rem; color: var(--ink); }
+.gsd-program-cta { margin: 1.15rem 0 0; }
+@media (max-width: 720px) {
+  .gsd-program { padding: 1.05rem 1rem; }
+  .gsd-program-strip { grid-template-columns: 1fr; }
+  .gsd-data-table { font-size: 0.86rem; }
+  .gsd-data-table th, .gsd-data-table td { padding: 0.5rem 0.55rem; }
+}

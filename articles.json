@@ -1,10 +1,298 @@
 {
   "_comment": "Data-driven editorial articles at /news/<slug>/. Categories: Race Spotlight, Driver Spotlight, Track Spotlight, Racing 101. published=false excluded everywhere. homepage_article.slug features one published story.",
   "homepage_article": {
-    "slug": "gulfport-junior-dragster-christmas-on-the-coast-2026-results",
+    "slug": "swamp-bottom-2027-gator-bite-bracket-points-series",
+    "secondary_slugs": [
+      "gulfport-junior-dragster-christmas-on-the-coast-2026-results"
+    ],
     "expires": null
   },
   "articles": [
+    {
+      "slug": "swamp-bottom-2027-gator-bite-bracket-points-series",
+      "published": true,
+      "category": "Track Spotlight",
+      "title": "Swamp Bottom Dragstrip Announces 2027 Gator Bite Saturday Bracket Points Series",
+      "dek": "Nine Saturday points races across Spring, Summer, and Fall mini-seasons in Columbia, Mississippi — headlined by $3,000-to-win Box, $2,000-to-win Footbrake, a $1,000 Quick 16 shootout, $20 spectator admission, and $30 electrical and water hookups.",
+      "seo_title": "Swamp Bottom 2027 Gator Bite Bracket Points Series: Schedule, Payouts & Rules",
+      "meta_description": "Complete 9-date schedule, class payouts ($3,000 Box, $2,000 Footbrake, $1,000 Quick 16), entry fees, buybacks, $20 spectator gate & $30 hookups for Swamp Bottom Dragstrip's 2027 Gator Bite Series in Columbia, MS.",
+      "date": "2026-12-29",
+      "checked": "2026-12-29",
+      "author": "",
+      "hero": {
+        "image": null,
+        "alt": "",
+        "credit": "",
+        "width": 1200,
+        "height": 630
+      },
+      "sections": [
+        {
+          "eyebrow": "Columbia, Mississippi · Official Dec 29 Announcement",
+          "heading": "Swamp Bottom's Inaugural Full-Season Bracket Program",
+          "paragraphs": [
+            "Swamp Bottom Dragstrip has published the full structure for its 2027 bracket racing program: the Gator Bite Saturday Bracket Points Series, running nine Saturday dates from March 27 through November 6, 2027 at the Columbia, Mississippi quarter-mile concrete facility (1964 Highway 43 S, Columbia, MS 39429).",
+            "Rather than running a single uninterrupted points stretch, the schedule is split into three distinct three-race mini-seasons — Spring Season, Summer Season, and Fall Season — closing with the November 6 Fall Points Final / Championship. That structure gives South Mississippi, Louisiana, and Alabama bracket racers clear seasonal goals while letting the newly opened NHRA Division 4 track build steady weekend car counts.",
+            "Every figure below is verified directly against Swamp Bottom Dragstrip's December 29, 2026 official Facebook announcement and season flyer. Gate opening times and time-trial schedules were not included on the season flyer — check the track's official page before towing on race week."
+          ]
+        },
+        {
+          "eyebrow": "Nine Saturday Dates",
+          "heading": "Complete 2027 Gator Bite Season Schedule",
+          "paragraphs": [
+            "All nine Gator Bite Saturday Bracket Points Series rounds are now on the Gulf South Drags calendar. Select any round below to view its individual event card and gate/pricing reference:"
+          ],
+          "table": {
+            "caption": "2027 Swamp Bottom Dragstrip Gator Bite Saturday Bracket Points Series Schedule",
+            "headers": [
+              "Mini-Season",
+              "Date (2027)",
+              "Round",
+              "Calendar Page"
+            ],
+            "rows": [
+              [
+                "Spring Season",
+                "Saturday, Mar 27",
+                "Spring Points Race #1",
+                {
+                  "text": "Event details",
+                  "href": "/events/swamp-bottom-gator-bite-spring-1-2027/"
+                }
+              ],
+              [
+                "Spring Season",
+                "Saturday, Apr 17",
+                "Spring Points Race #2",
+                {
+                  "text": "Event details",
+                  "href": "/events/swamp-bottom-gator-bite-spring-2-2027/"
+                }
+              ],
+              [
+                "Spring Season",
+                "Saturday, May 22",
+                "Spring Points Final (End of Spring Season)",
+                {
+                  "text": "Event details",
+                  "href": "/events/swamp-bottom-gator-bite-spring-final-2027/"
+                }
+              ],
+              [
+                "Summer Season",
+                "Saturday, Jun 12",
+                "Summer Points Race #1",
+                {
+                  "text": "Event details",
+                  "href": "/events/swamp-bottom-gator-bite-summer-1-2027/"
+                }
+              ],
+              [
+                "Summer Season",
+                "Saturday, Jul 17",
+                "Summer Points Race #2",
+                {
+                  "text": "Event details",
+                  "href": "/events/swamp-bottom-gator-bite-summer-2-2027/"
+                }
+              ],
+              [
+                "Summer Season",
+                "Saturday, Aug 14",
+                "Summer Points Final (End of Summer Season)",
+                {
+                  "text": "Event details",
+                  "href": "/events/swamp-bottom-gator-bite-summer-final-2027/"
+                }
+              ],
+              [
+                "Fall Season",
+                "Saturday, Sep 11",
+                "Fall Points Race #1",
+                {
+                  "text": "Event details",
+                  "href": "/events/swamp-bottom-gator-bite-fall-1-2027/"
+                }
+              ],
+              [
+                "Fall Season",
+                "Saturday, Oct 23",
+                "Fall Points Race #2",
+                {
+                  "text": "Event details",
+                  "href": "/events/swamp-bottom-gator-bite-fall-2-2027/"
+                }
+              ],
+              [
+                "Fall Season",
+                "Saturday, Nov 6",
+                "Fall Points Final / Championship (End of Fall Season)",
+                {
+                  "text": "Event details",
+                  "href": "/events/swamp-bottom-gator-bite-fall-final-2027/"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "eyebrow": "Classes, Payouts & Car Counts",
+          "heading": "2027 Bracket Classes, Entry Fees, Buybacks & Purse Structure",
+          "paragraphs": [
+            "The regular Saturday card covers six bracket categories — Box, Footbrake, Sportsman (1/4 mile), Junior Dragster, All Run Motorcycle, and Hand Clutch Motorcycle — with advertised car-count baselines and purse increase triggers clearly posted on the flyer."
+          ],
+          "table": {
+            "caption": "2027 Gator Bite Series Class Payouts, Entry Fees, Buybacks and Car-Count Requirements",
+            "headers": [
+              "Class",
+              "Advertised Payouts",
+              "Entry (C/D)",
+              "Buyback",
+              "Car-Count & Rules Basis"
+            ],
+            "rows": [
+              [
+                "Box",
+                "Win $3,000 · RU $1,000 · Semis $300 · Quarters $150",
+                "$75",
+                "$50 (1st or 2nd)",
+                "Based on 60 cars · Purse increase @ 70+ cars"
+              ],
+              [
+                "Footbrake",
+                "Win $2,000 · RU $750 · Semis $200 · Quarters $100",
+                "$60",
+                "$40 (1st or 2nd)",
+                "Based on 40 cars · Purse increase @ 60+ cars"
+              ],
+              [
+                "Sportsman (1/4 Mile)",
+                "Win $300 · RU $100 · Semis $40 · Quarters $20",
+                "$40",
+                "$20 (1st or 2nd)",
+                "Based on 10 cars · 7.40 / 1/8th dial or slower"
+              ],
+              [
+                "Junior Dragster",
+                "Win $400 · RU $200 · Semis $100 · Quarters $25",
+                "$40",
+                "$30 (1st or 2nd)",
+                "Based on 10 cars"
+              ],
+              [
+                "All Run Motorcycle",
+                "100% Payback",
+                "$40",
+                "—",
+                "100% payback"
+              ],
+              [
+                "Hand Clutch Motorcycle",
+                "100% Payback",
+                "$30",
+                "—",
+                "100% payback"
+              ]
+            ]
+          },
+          "bullets": [
+            "Box ($75 C/D, $50 1st or 2nd round buyback) pays down to quarters on a 60-car count and steps up with a purse increase at 70+ cars.",
+            "Footbrake ($60 C/D, $40 1st or 2nd round buyback) pays down to quarters on a 40-car count and steps up with a purse increase at 60+ cars.",
+            "Sportsman runs the full 1/4 mile with a 7.40 (1/8-mile dial) or slower cutoff ($40 C/D, $20 buyback 1st or 2nd, based on 10 cars).",
+            "Junior Dragster runs on a 10-car basis ($40 C/D, $30 buyback 1st or 2nd) paying $400 win, $200 runner-up, $100 semis, and $25 quarters.",
+            "Both motorcycle classes — All Run Motorcycle ($40 C/D) and Hand Clutch Motorcycle ($30 C/D) — pay 100% payback."
+          ]
+        },
+        {
+          "eyebrow": "Bonus Shootout",
+          "heading": "Quick 16 — $1,000 Purse Rules",
+          "paragraphs": [
+            "Alongside the six points classes, Swamp Bottom is putting a $1,000 Quick 16 shootout on the Saturday card with free entry included for Saturday Electronics racers:"
+          ],
+          "bullets": [
+            "Field composition: 8 quickest doorcars and 8 quickest dragsters.",
+            "Entry fee: FREE entry with a Saturday Electronics tech card.",
+            "Payout: $800 to the winner and $200 to the runner-up.",
+            "Eliminations crossover: The Quick 16 winner advances into 5th round Electronics.",
+            "Buyback option: 1st and 2nd round Quick 16 losers can buy back into Electronics."
+          ]
+        },
+        {
+          "eyebrow": "Gate, Hookups & Towing Intel",
+          "heading": "Spectator Admission, Hookups & Track Details",
+          "paragraphs": [
+            "For families, crews, and racers planning an overnight tow to Columbia, the December 29 flyer also confirms two key trackside numbers that had previously been unverified:"
+          ],
+          "bullets": [
+            "Spectator admission: $20 — kids 11 and under get in FREE.",
+            "Electrical and water hookups: $30, first come, first served (upgrading Swamp Bottom's hookup status on Gulf South Drags from unconfirmed to confirmed).",
+            "Track location: Swamp Bottom Dragstrip, 1964 Highway 43 S, Columbia, MS 39429 — 1/4-mile concrete surface, NHRA South Central Division 4 member track.",
+            "Full track guide, phone numbers, and updated schedule live on the Swamp Bottom Dragstrip track page: https://gulfsouthdrags.com/tracks/swamp-bottom-dragstrip/."
+          ]
+        },
+        {
+          "eyebrow": "Pending Announcements — Unconfirmed Dates",
+          "heading": "Potential Nick Floyd 3-Day 'Mulligan' Races & Other 2027 Plans",
+          "paragraphs": [
+            "In its December 29 post, Swamp Bottom Dragstrip emphasized that the nine-race Gator Bite points program will not be the only bracket racing on the 2027 calendar. Track management stated they are working with Nick Floyd to host some of his three-day 'Mulligan' bracket races at Swamp Bottom in 2027.",
+            "Those potential Nick Floyd three-day Mulligan races are strictly pending announcements at this time — no dates, class structures, or payouts have been published yet, and they have not been added to the confirmed calendar. Track management also noted that larger-payout bracket events will follow once the track proves car counts, and told fans to watch for upcoming updates on a Fat Tuesday event, Pro Mods, and No Preps.",
+            "As soon as Swamp Bottom posts confirmed dates, gate times, or flyers for those events, Gulf South Drags will verify them and update the Swamp Bottom track page and Weekend Tow Report."
+          ]
+        }
+      ],
+      "faqs": [
+        [
+          "What are the 2027 Swamp Bottom Dragstrip Gator Bite Saturday Bracket Points Series dates?",
+          "Nine Saturdays split into three mini-seasons: Spring Season (March 27, April 17, May 22 Spring Points Final), Summer Season (June 12, July 17, August 14 Summer Points Final), and Fall Season (September 11, October 23, November 6 Fall Points Final / Championship)."
+        ],
+        [
+          "What are the Box and Footbrake payouts, entry fees, and car-count requirements?",
+          "Box pays $3,000 win, $1,000 runner-up, $300 semis, and $150 quarters based on 60 cars with a purse increase at 70+ cars ($75 C/D entry, $50 buyback 1st or 2nd). Footbrake pays $2,000 win, $750 runner-up, $200 semis, and $100 quarters based on 40 cars with a purse increase at 60+ cars ($60 C/D entry, $40 buyback 1st or 2nd)."
+        ],
+        [
+          "How does Swamp Bottom's $1,000 Quick 16 shootout work?",
+          "Quick 16 pairs the 8 quickest doorcars and 8 quickest dragsters for a $1,000 purse ($800 win / $200 runner-up). Entry is free with a Saturday Electronics tech card. The Quick 16 winner advances into 5th round Electronics, and 1st and 2nd round losers can buy back into Electronics."
+        ],
+        [
+          "What are the Sportsman, Junior Dragster, and Motorcycle details?",
+          "Sportsman runs 1/4 mile (7.40 / 1/8th dial or slower) paying $300 win / $100 RU / $40 semis / $20 quarters based on 10 cars ($40 C/D, $20 buyback 1st or 2nd). Junior Dragster pays $400 win / $200 RU / $100 semis / $25 quarters based on 10 cars ($40 C/D, $30 buyback 1st or 2nd). All Run Motorcycle ($40 C/D) and Hand Clutch Motorcycle ($30 C/D) pay 100% payback."
+        ],
+        [
+          "How much is spectator admission and electrical/water hookups at Swamp Bottom Dragstrip?",
+          "Spectators are $20 with kids 11 and under free. Electrical and water hookups are $30 on a first-come, first-served basis."
+        ],
+        [
+          "Are the Nick Floyd 3-day Mulligan races at Swamp Bottom confirmed?",
+          "Not yet. Swamp Bottom Dragstrip stated on December 29, 2026 that they are working with Nick Floyd to host some of his three-day 'Mulligan' races in 2027, so those events are tracked as pending announcements only until official dates are released."
+        ]
+      ],
+      "related_event_slug": null,
+      "related_event_slugs": [
+        "swamp-bottom-gator-bite-spring-1-2027",
+        "swamp-bottom-gator-bite-spring-2-2027",
+        "swamp-bottom-gator-bite-spring-final-2027",
+        "swamp-bottom-gator-bite-summer-1-2027",
+        "swamp-bottom-gator-bite-summer-2-2027",
+        "swamp-bottom-gator-bite-summer-final-2027",
+        "swamp-bottom-gator-bite-fall-1-2027",
+        "swamp-bottom-gator-bite-fall-2-2027",
+        "swamp-bottom-gator-bite-fall-final-2027"
+      ],
+      "related_track_slug": "swamp-bottom-dragstrip",
+      "sources": [
+        {
+          "label": "Swamp Bottom Dragstrip Official Facebook Page (Dec 29, 2026 Gator Bite Series Announcement & Flyer)",
+          "url": "https://www.facebook.com/p/Swamp-Bottom-Dragstrip-61584225699627/"
+        },
+        {
+          "label": "Swamp Bottom Dragstrip Official Website",
+          "url": "https://swampbottomdragstrip.com/"
+        }
+      ],
+      "sources_note": "All nine race dates, class payouts, car-count requirements, entry fees, buybacks, Quick 16 rules, $20 spectator admission, $30 hookups, and pending Nick Floyd three-day Mulligan note are verified directly against Swamp Bottom Dragstrip's official December 29, 2026 Facebook post and flyer. Confirm race-day gate times directly with the track before towing.",
+      "correction": null,
+      "recheck_note": null
+    },
     {
       "slug": "gulfport-junior-dragster-christmas-on-the-coast-2026-results",
       "published": true,

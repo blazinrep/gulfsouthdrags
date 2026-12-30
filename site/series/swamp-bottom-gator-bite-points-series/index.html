@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Funding Choices (Google Privacy & Messaging CMP) — loads the consent message.
+     No AdSense or Analytics tag loads until consent is granted (see below). -->
+<script async src="https://fundingchoicesmessages.google.com/i/pub-7308855805307493?ers=1"></script>
+<script>(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();</script>
+<script>
+/* Consent-gated Google tags — Basic Consent Mode.
+   Analytics and advertising consent are respected SEPARATELY:
+   - Google Analytics (gtag.js + GA config) loads when the analytics
+     purpose (analyticsStorage) is allowed, even if advertising is denied.
+   - The AdSense tag loads when the advertising purposes (adStorage,
+     adUserData, adPersonalization) are all allowed, even if analytics
+     is denied.
+   A purpose is allowed when its consent-mode value is GRANTED,
+   NOT_APPLICABLE (EU regulations do not apply to this visitor, e.g. a
+   US visitor — no consent message is shown and the tags load without
+   waiting for a decision), or NOT_CONFIGURED. DENIED or UNKNOWN blocks
+   that purpose's tags. No Google tag loads before Funding Choices
+   reports consent-mode data. Do NOT rely on gtag consent defaults set
+   to 'denied' — the tags are not loaded at all until consent is
+   confirmed for that purpose. */
+window.googlefc = window.googlefc || {};
+window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+(function () {
+  var ADSENSE_CLIENT = 'ca-pub-7308855805307493';
+  var GA_ID = 'G-0HMR00W28S';
+  var analyticsLoaded = false;
+  var adsLoaded = false;
+  function purposeAllowed(v) {
+    var E = window.googlefc.ConsentModePurposeStatusEnum;
+    if (!E) return false;
+    return v === E.CONSENT_MODE_PURPOSE_STATUS_GRANTED ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_APPLICABLE ||
+           v === E.CONSENT_MODE_PURPOSE_STATUS_NOT_CONFIGURED;
+  }
+  function consentValues() {
+    try { return window.googlefc.getGoogleConsentModeValues(); } catch (e) { return null; }
+  }
+  function adsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.adStoragePurposeConsentStatus) &&
+           purposeAllowed(s.adUserDataPurposeConsentStatus) &&
+           purposeAllowed(s.adPersonalizationPurposeConsentStatus);
+  }
+  function analyticsAllowed(s) {
+    if (!s) return false;
+    return purposeAllowed(s.analyticsStoragePurposeConsentStatus);
+  }
+  function loadAnalytics() {
+    if (analyticsLoaded) return;
+    analyticsLoaded = true;
+    var s = consentValues();
+    var adsOk = adsAllowed(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      'ad_storage': adsOk ? 'granted' : 'denied',
+      'ad_user_data': adsOk ? 'granted' : 'denied',
+      'ad_personalization': adsOk ? 'granted' : 'denied',
+      'analytics_storage': 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID);
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(g);
+    try { window.dispatchEvent(new Event('gsd:analytics-ready')); } catch (e) { /* ignore */ }
+  }
+  function loadAds() {
+    if (adsLoaded) return;
+    adsLoaded = true;
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADSENSE_CLIENT;
+    a.setAttribute('crossorigin', 'anonymous');
+    document.head.appendChild(a);
+  }
+  function evaluateAndLoad() {
+    var s = consentValues();
+    if (!s) return;
+    if (analyticsAllowed(s)) loadAnalytics();
+    if (adsAllowed(s)) loadAds();
+  }
+  function deleteCookiesMatching(re) {
+    var names = [];
+    var cookies = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < cookies.length; i++) {
+      var name = cookies[i].split('=')[0].trim();
+      if (re.test(name)) names.push(name);
+    }
+    var hosts = [window.location.hostname];
+    var parts = window.location.hostname.split('.');
+    if (parts.length > 2) hosts.push('.' + parts.slice(-2).join('.'));
+    names.forEach(function (name) {
+      hosts.forEach(function (host) {
+        document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; domain=' + host + ';';
+      });
+      document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
+    });
+  }
+  /* Analytics cookies: _ga, _ga_<container>, _gid, _gat. The pattern
+     deliberately excludes _gac* / _gcl* (advertising click cookies). */
+  var ANALYTICS_COOKIE_RE = /^(_ga$|_ga_|_gid|_gat)/;
+  /* Advertising cookies: _gac*, _gcl*, __gads, __gpi, __eoi. */
+  var AD_COOKIE_RE = /^(_gac|_gcl|__gads|__gpi|__eoi)/;
+  window.googlefc.callbackQueue.push({
+    'CONSENT_MODE_DATA_READY': function () {
+      try { evaluateAndLoad(); } catch (e) { /* consent data unavailable — tags stay unloaded */ }
+    }
+  });
+  window.googlefc.callbackQueue.push({
+    'CONSENT_API_READY': function () {
+      if (typeof window.__tcfapi !== 'function') return;
+      window.__tcfapi('addEventListener', 2.2, function (tcData, success) {
+        if (!success || !tcData) return;
+        if (tcData.eventStatus !== 'useractioncomplete') return;
+        var s = consentValues();
+        if (!s) return;
+        var needReload = false;
+        if (analyticsLoaded && !analyticsAllowed(s)) {
+          deleteCookiesMatching(ANALYTICS_COOKIE_RE);
+          needReload = true;
+        }
+        if (adsLoaded && !adsAllowed(s)) {
+          deleteCookiesMatching(AD_COOKIE_RE);
+          needReload = true;
+        }
+        if (needReload) {
+          /* Reload so the page runs with only the still-allowed tags. */
+          window.location.reload();
+        } else {
+          /* No withdrawal — a purpose may have been newly granted. */
+          try { evaluateAndLoad(); } catch (e) { /* ignore */ }
+        }
+      });
+    }
+  });
+  window.openPrivacySettings = function (e) {
+    if (e) e.preventDefault();
+    window.googlefc = window.googlefc || {};
+    window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+    window.googlefc.callbackQueue.push(function () {
+      window.googlefc.showRevocationMessage();
+    });
+    setTimeout(function () {
+      if (!window.googlefc || typeof window.googlefc.showRevocationMessage !== 'function') {
+        window.location.href = '/privacy/';
+      }
+    }, 1500);
+  };
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swamp Bottom Gator Bite Saturday Bracket Points Series — drag racing series</title>
+<meta name="description" content="The Gator Bite Saturday Bracket Points Series is Swamp Bottom Dragstrip&#x27;s nine-race 2027 bracket championship in Columbia, Mississippi, split into Spring, ">
+<link rel="canonical" href="https://gulfsouthdrags.com/series/swamp-bottom-gator-bite-points-series/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gulf South Drags">
+<meta property="og:title" content="Swamp Bottom Gator Bite Saturday Bracket Points Series — drag racing series">
+<meta property="og:description" content="The Gator Bite Saturday Bracket Points Series is Swamp Bottom Dragstrip&#x27;s nine-race 2027 bracket championship in Columbia, Mississippi, split into Spring, ">
+<meta property="og:url" content="https://gulfsouthdrags.com/series/swamp-bottom-gator-bite-points-series/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Swamp Bottom Gator Bite Saturday Bracket Points Series — drag racing series">
+<meta name="twitter:description" content="The Gator Bite Saturday Bracket Points Series is Swamp Bottom Dragstrip&#x27;s nine-race 2027 bracket championship in Columbia, Mississippi, split into Spring, ">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta name="author" content="Gulf South Drags">
+<meta property="article:modified_time" content="2026-12-29">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=20261229-gator-bite-v1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 64'%3E%3Crect width='26' height='64' fill='%2314181c'/%3E%3Ccircle cx='6' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='20' cy='7' r='3' fill='%23ffb020'/%3E%3Ccircle cx='13' cy='26' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='40' r='4.5' fill='%23f26b1d'/%3E%3Ccircle cx='13' cy='55' r='4.5' fill='%2322b14c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#14181c">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsOrganization","@id":"https://gulfsouthdrags.com/series/swamp-bottom-gator-bite-points-series/#series","name":"Swamp Bottom Gator Bite Saturday Bracket Points Series","url":"https://gulfsouthdrags.com/series/swamp-bottom-gator-bite-points-series/","sport":"Drag racing","description":"The Gator Bite Saturday Bracket Points Series is Swamp Bottom Dragstrip's nine-race 2027 bracket championship in Columbia, Mississippi, split into Spring, Summer, and Fall three-race mini-seasons featuring $3,000-to-win Box, $2,000-to-win Footbrake, and a $1,000 Quick 16 shootout.","areaServed":"Columbia, Mississippi (South Central Division 4)","sameAs":["https://www.facebook.com/p/Swamp-Bottom-Dragstrip-61584225699627/"]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tracks","item":"https://gulfsouthdrags.com/"},{"@type":"ListItem","position":2,"name":"Series","item":"https://gulfsouthdrags.com/#series-list"},{"@type":"ListItem","position":3,"name":"Swamp Bottom Gator Bite Saturday Bracket Points Series","item":"https://gulfsouthdrags.com/series/swamp-bottom-gator-bite-points-series/"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where does Swamp Bottom Gator Bite Saturday Bracket Points Series race?","acceptedAnswer":{"@type":"Answer","text":"It races at Swamp Bottom Dragstrip in Columbia, MS."}},{"@type":"Question","name":"Who sanctions Swamp Bottom Gator Bite Saturday Bracket Points Series?","acceptedAnswer":{"@type":"Answer","text":"Track Bracket Points Series (NHRA Member Track)."}}]}</script>
+</head>
+<body>
+<header class="masthead wrap">
+<a class="wordmark" href="/"><svg class="tree" viewBox="0 0 26 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<rect x="10" y="0" width="6" height="64" rx="1" fill="#0d1114"/>
+<circle cx="6" cy="6" r="3.4" fill="#ffc94f"/><circle cx="20" cy="6" r="3.4" fill="#ffc94f"/>
+<circle cx="6" cy="15" r="3.4" fill="#ffc94f"/><circle cx="20" cy="15" r="3.4" fill="#ffc94f"/>
+<circle cx="13" cy="26" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="37" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="48" r="4.7" fill="#ff8b23"/>
+<circle cx="13" cy="59" r="4.9" fill="#3ceb72"/>
+</svg><span class="wm-text">Gulf South<em>Drags</em></span></a>
+<nav class="topnav">
+<a href="/#race-next">Race next</a>
+<a href="/news/">News</a>
+<a href="/tow-report/">Tow report</a>
+<a href="/winners-circle/">Winners</a>
+<a href="/#tracks">Tracks</a>
+<a href="/#intel">Racer intel</a>
+<a href="/#series-list">Series</a>
+</nav>
+<span class="stamp">Checked <time datetime="2026-12-29">29 December 2026</time></span>
+</header>
+
+<main class="wrap">
+<a class="back" href="/">&larr; All tracks</a>
+<div class="track-head">
+<h1>Swamp Bottom Gator Bite Saturday Bracket Points Series</h1>
+
+<p class="track-where">Columbia, Mississippi (South Central Division 4)</p>
+</div>
+<p class="answer">The Gator Bite Saturday Bracket Points Series is Swamp Bottom Dragstrip&#x27;s nine-race 2027 bracket championship in Columbia, Mississippi, split into Spring, Summer, and Fall three-race mini-seasons featuring $3,000-to-win Box, $2,000-to-win Footbrake, and a $1,000 Quick 16 shootout.</p>
+
+<section class="section prose"><h2>About this series</h2><p>Announced December 29, 2026, the 2027 Gator Bite Saturday Bracket Points Series runs nine Saturdays: Spring Season (March 27, April 17, May 22), Summer Season (June 12, July 17, August 14), and Fall Season (September 11, October 23, November 6 Fall Points Final / Championship).</p><p>Classes and advertised payouts: Box ($3,000 win / $1,000 RU / $300 semis / $150 quarters; $75 C/D, $50 buyback 1st or 2nd; based on 60 cars with purse increase at 70+ cars), Footbrake ($2,000 win / $750 RU / $200 semis / $100 quarters; $60 C/D, $40 buyback 1st or 2nd; based on 40 cars with purse increase at 60+ cars), Sportsman 1/4-mile 7.40/1/8th dial or slower ($300 win / $100 RU / $40 semis / $20 quarters; $40 C/D, $20 buyback 1st or 2nd; based on 10 cars), Junior Dragster ($400 win / $200 RU / $100 semis / $25 quarters; $40 C/D, $30 buyback 1st or 2nd; based on 10 cars), All Run Motorcycle ($40 C/D, 100% payback), and Hand Clutch Motorcycle ($30 C/D, 100% payback). Quick 16 ($1,000 purse: $800 win / $200 RU) matches the 8 quickest doorcars and 8 quickest dragsters, is free with a Saturday Electronics tech card, advances the winner into 5th round Electronics, and lets 1st and 2nd round losers buy back into Electronics.</p><p>Spectator admission is $20 with kids 11 and under free; electrical and water hookups are $30 first come, first served. Track management also noted pending discussions with Nick Floyd to host three-day &#x27;Mulligan&#x27; bracket races in 2027 (dates unannounced).</p></section>
+<section class="list"><h2>Host tracks</h2><a class="row" href="/tracks/swamp-bottom-dragstrip/"><span class="row-num">&bull;</span><span><span class="row-name">Swamp Bottom Dragstrip</span><span class="row-meta">1/4 mile &middot; Columbia, MS</span></span><span class="row-dist">34 mi</span></a></section>
+<section class="section faq prose"><h2>Common questions</h2><h3>Where does Swamp Bottom Gator Bite Saturday Bracket Points Series race?</h3><p>It races at Swamp Bottom Dragstrip in Columbia, MS.</p><h3>Who sanctions Swamp Bottom Gator Bite Saturday Bracket Points Series?</h3><p>Track Bracket Points Series (NHRA Member Track).</p></section>
+<section class="correction">
+<h2>Got the schedule?</h2>
+<p>Series schedules are the hardest thing to find in regional drag racing. If you have this one, send it over and it goes up the same week.</p>
+</section>
+</main>
+
+<footer class="wrap">
+<p>Gulf South Drags lists drag strips in Mississippi, Louisiana and Alabama. Every listing carries the date we last checked it. Schedules change and tracks rain out &mdash; call ahead before you load the trailer.</p>
+<p class="footer-links"><a href="/winners-circle/">Winner&rsquo;s Circle</a> &middot; <a href="/tow-report/">Weekend Tow Report archive</a> &middot; <a href="/partners/">Founding Trackside Partners</a> &middot; <a href="/privacy/">Privacy Policy</a> &middot; <a href="/privacy/" onclick="if(window.openPrivacySettings){openPrivacySettings(event);return false;}">Privacy settings</a></p>
+<p>Site built by <a href="https://gilldigitalsolutions.com">Gill Digital Solutions</a>.</p>
+<p>Race info to share? Email <a href="mailto:towreport@gulfsouthdrags.com">towreport@gulfsouthdrags.com</a> &mdash; track, date, and a link to the announcement.</p>
+<p>Not affiliated with NHRA, IHRA, WDRA or any track listed here.</p>
+</footer>
+</body>
+</html>
