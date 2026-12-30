@@ -2702,6 +2702,63 @@
       "verified": "2026-12-09"
     },
     {
+      "slug": "swamp-bottom-heads-up-bash-jan-2-2027",
+      "name": "Heads Up Bash — Swamp Bottom Dragstrip",
+      "track_slug": "swamp-bottom-dragstrip",
+      "track_name": "Swamp Bottom Dragstrip",
+      "city": "Columbia",
+      "state": "MS",
+      "start_iso": "2027-01-02",
+      "end_iso": "2027-01-02",
+      "dates": "Saturday 2 January 2027",
+      "event_type": "drag",
+      "major_event": false,
+      "series_slugs": [],
+      "verified": "2026-12-28",
+      "source": "Swamp Bottom Dragstrip flyer post December 22, 2026; Brian Tunink updated flyer December 24, 2026; Swamp Bottom Dragstrip payout update December 28, 2026 (Street Truck and RWYB Full Size Truck raised to $750 to win).",
+      "source_display": "Swamp Bottom Dragstrip flyer and Dec 28, 2026 payout update",
+      "summary": "Swamp Bottom Dragstrip's Heads Up Bash in Columbia, MS on Saturday, January 2, 2027 — 28X Door Cars $2,500 guaranteed, Full Size Street Truck and RWYB Full Size Truck $750 to win, Daily Driver $400, and RWYB Bikes. Gates 10 AM, kids bike race 11 AM, track hot 1 PM; spectators $20, kids 10 and under free.",
+      "schedule": [
+        [
+          "Saturday 2 January 2027",
+          "Gates open 10 AM. Kids bike race (ages 3–12) 11 AM. Track hot 1 PM."
+        ],
+        [
+          "Location",
+          "Swamp Bottom Dragstrip, 1964 Hwy 43 S, Columbia, MS."
+        ]
+      ],
+      "prices": [
+        [
+          "Spectators",
+          "$20 (kids 10 and under free)"
+        ],
+        [
+          "28X Door Cars Only",
+          "$100 entry · $2,500 guaranteed to win / $500 runner-up"
+        ],
+        [
+          "Full Size Street Truck Shootout",
+          "$40 car/driver · $750 to win / $100 runner-up (Marceaux Racing)"
+        ],
+        [
+          "RWYB Full Size Truck",
+          "$50 car/driver · $750 to win"
+        ],
+        [
+          "Daily Driver",
+          "$40 entry · $400 to win / $100 runner-up (J-Bros Diesel LLC)"
+        ],
+        [
+          "RWYB Bikes",
+          "$40 buy-in · $500 on top of purse, split 60/20/10/10"
+        ]
+      ],
+      "detail": "Heads Up Bash at Swamp Bottom Dragstrip, 1964 Hwy 43 S, Columbia, Mississippi, on Saturday, January 2, 2027. Gates open 10 AM, the kids bike race for ages 3–12 runs at 11 AM, and the track goes hot at 1 PM. Spectators are $20 and kids 10 and under are free.\n\nClasses and advertised payouts: 28X Door Cars Only ($100 entry, $2,500 guaranteed to win, $500 runner-up); Full Size Street Truck Shootout ($40 car/driver, $750 to win, $100 runner-up, Marceaux Racing); RWYB Full Size Truck ($50 car/driver, $750 to win); Daily Driver ($40 entry, $400 to win, $100 runner-up, sponsored by J-Bros Diesel LLC); and RWYB Bikes ($40 buy-in, $500 on top of the purse, split 60/20/10/10). The $750 Street Truck and RWYB Full Size Truck payouts reflect Swamp Bottom's December 28, 2026 sponsorship update, replacing the earlier $500 figures.\n\nConfirm race-day details with Swamp Bottom Dragstrip before towing.",
+      "meta_title": "Heads Up Bash Jan 2, 2027 — Swamp Bottom Dragstrip, Columbia MS",
+      "meta_description": "Swamp Bottom Dragstrip Heads Up Bash, Saturday Jan 2, 2027 in Columbia, MS: 28X $2,500 guaranteed, Street Truck and RWYB Truck $750 to win, Daily Driver $400. Gates 10 AM, track hot 1 PM, spectators $20."
+    },
+    {
       "slug": "swamp-bottom-gator-bite-spring-1-2027",
       "name": "Gator Bite Spring Points Race #1 — Swamp Bottom Dragstrip",
       "track_slug": "swamp-bottom-dragstrip",
