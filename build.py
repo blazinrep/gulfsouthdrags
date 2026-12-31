@@ -2078,6 +2078,7 @@ def build_track(t, events):
 </div>
 <p class="answer">{e(answer)}</p>
 {alert}
+{tow_report_signup("track-" + t["slug"], compact=True)}
 <dl class="facts">{rows}</dl>
 <section class="section prose"><h2>About this track</h2>{notes}</section>
 {program_html}
@@ -2088,7 +2089,6 @@ def build_track(t, events):
 {past_html}
 {article_backlink_html("track", t["slug"])}
 {faq_html}
-{tow_report_signup("track-" + t["slug"], compact=True)}
 <section class="correction">
 <h2>Know better?</h2>
 <p>Schedules move and tracks rain out. If anything on this page is out of date, tell us and it gets fixed.</p>
