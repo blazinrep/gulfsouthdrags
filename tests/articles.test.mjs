@@ -164,7 +164,8 @@ test('5. Thanks generate_lead is consent-gated, kind-keyed, and fires once', () 
     .map((m) => m[1]).find((s) => s.includes('generate_lead'));
   assert.ok(script, 'generate_lead script present');
 
-  function simulate({ kind, grantConsent }) {
+  assert.equal(simulate({kind: 'partner', grantConsent: true, receipt: false}).length, 0);
+  function simulate({ kind, grantConsent, receipt = true }) {
     const events = [];
     const listeners = {};
     const store = {};
@@ -178,7 +179,7 @@ test('5. Thanks generate_lead is consent-gated, kind-keyed, and fires once', () 
     };
     const ctx = vm.createContext({
       window: windowObj,
-      document: { getElementById: () => el },
+      document: { cookie: receipt ? 'gsd_new=' + kind : '', getElementById: () => el },
       location: { search: kind ? `?kind=${kind}` : '' },
       URLSearchParams,
     });
